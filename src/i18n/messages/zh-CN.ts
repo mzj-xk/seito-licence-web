@@ -27,9 +27,9 @@ export const zhCN = {
     },
     category: {
       urgent: '紧急',
-      booked_today: '有预约时间',
+      booked_today: '有预订时间',
       no_ma: '没有保养客户',
-      booked_future: '有预约时间但不是今天',
+      booked_future: '有预订时间但不是今天',
       normal: '普通维修项目',
     },
     status: {

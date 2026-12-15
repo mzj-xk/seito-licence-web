@@ -409,18 +409,22 @@ onMounted(load)
 }
 
 .card--urgent {
-  border-color: #d32f2f;
+  border-color: var(--job-urgent-border);
 }
 
 .card--booked_today {
-  border-color: #2e7d32;
+  border-color: var(--job-booked-today-border);
 }
 
 .card--no_ma {
-  border-color: #1565c0;
+  border-color: var(--job-no-ma-border);
 }
 
 .card--booked_future {
-  border-color: #f9a825;
+  border-color: var(--job-booked-future-border);
+}
+
+.card--normal {
+  border-color: var(--job-normal-border);
 }
 </style>

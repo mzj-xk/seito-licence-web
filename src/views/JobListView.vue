@@ -259,23 +259,23 @@ function arrivalText(job: JobDetail): string {
 }
 
 .chip--urgent .chip__dot {
-  background: #d32f2f;
+  background: var(--job-urgent-border);
 }
 
 .chip--booked_today .chip__dot {
-  background: #2e7d32;
+  background: var(--job-booked-today-border);
 }
 
 .chip--no_ma .chip__dot {
-  background: #1565c0;
+  background: var(--job-no-ma-border);
 }
 
 .chip--booked_future .chip__dot {
-  background: #f9a825;
+  background: var(--job-booked-future-border);
 }
 
 .chip--normal .chip__dot {
-  background: #9e9e9e;
+  background: var(--job-normal-border);
 }
 
 .cards {
@@ -360,27 +360,27 @@ function arrivalText(job: JobDetail): string {
 }
 
 .card--urgent {
-  border-color: #d32f2f;
-  background: #fdecec;
+  border-color: var(--job-urgent-border);
+  background: var(--job-urgent-bg);
 }
 
 .card--booked_today {
-  border-color: #2e7d32;
-  background: #edf7ee;
+  border-color: var(--job-booked-today-border);
+  background: var(--job-booked-today-bg);
 }
 
 .card--no_ma {
-  border-color: #1565c0;
-  background: #eaf2fb;
+  border-color: var(--job-no-ma-border);
+  background: var(--job-no-ma-bg);
 }
 
 .card--booked_future {
-  border-color: #f9a825;
-  background: #fdf6e3;
+  border-color: var(--job-booked-future-border);
+  background: var(--job-booked-future-bg);
 }
 
 .card--normal {
-  border-color: #9e9e9e;
-  background: #fff;
+  border-color: var(--job-normal-border);
+  background: var(--job-normal-bg);
 }
 </style>
