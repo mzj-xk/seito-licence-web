@@ -2,6 +2,7 @@ import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
+import { ApiError } from '@/api/http'
 import { modelsApi } from '@/api/models'
 import { partsApi } from '@/api/parts'
 import type { PartSummary } from '@/types/part'
@@ -118,6 +119,23 @@ describe('PartListView', () => {
 
     expect(partsApi.remove).toHaveBeenCalledWith('PART-001')
     expect(wrapper.find('[data-testid="part-PART-001"]').exists()).toBe(false)
+  })
+
+  it('删除失败时保留该行并显示具体错误文案', async () => {
+    vi.mocked(partsApi.remove).mockRejectedValue(
+      new ApiError(404105, 'Part PART-001 not found'),
+    )
+    const wrapper = mountList()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="delete-PART-001"]').trigger('click')
+    await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="part-PART-001"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="action-error"]').text()).toContain(
+      '零件不存在',
+    )
   })
 
   it('取消删除时不调用接口', async () => {

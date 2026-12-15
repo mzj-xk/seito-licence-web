@@ -6,6 +6,7 @@ import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
+import { errorMessageKey } from '@/utils/error-message'
 import { JobPriority } from '@/types/job'
 import type { ShopSummary, StaffSummary } from '@/types/job'
 
@@ -86,7 +87,7 @@ async function submit(): Promise<void> {
     </header>
 
     <p v-if="errorCode !== null" class="error" data-testid="form-error">
-      {{ t('common.error') }}
+      {{ t(errorMessageKey(errorCode)) }}
     </p>
 
     <form class="form" novalidate @submit.prevent="submit">

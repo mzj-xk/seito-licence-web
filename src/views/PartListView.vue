@@ -3,8 +3,10 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { errorCodeOf } from '@/api/http'
 import { usePartStore } from '@/stores/parts'
 import { assetUrl } from '@/utils/asset'
+import { errorMessageKey } from '@/utils/error-message'
 import { PART_SORTS, type PartSort, type PartSummary } from '@/types/part'
 
 const { t, locale } = useI18n()
@@ -12,6 +14,7 @@ const store = usePartStore()
 
 const pendingDelete = ref<PartSummary | null>(null)
 const deleting = ref(false)
+const actionErrorCode = ref<number | null>(null)
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -40,12 +43,16 @@ async function confirmDelete(): Promise<void> {
   }
 
   deleting.value = true
+  actionErrorCode.value = null
 
   try {
     await store.remove(pendingDelete.value.code)
+    pendingDelete.value = null
+  } catch (error) {
+    // 删除失败保留弹窗内容与行数据，并把错误码交给视图展示
+    actionErrorCode.value = errorCodeOf(error) ?? 0
   } finally {
     deleting.value = false
-    pendingDelete.value = null
   }
 }
 
@@ -111,12 +118,16 @@ onUnmounted(() => {
       </div>
     </div>
 
+    <p v-if="actionErrorCode !== null" class="error" data-testid="action-error">
+      {{ t(errorMessageKey(actionErrorCode)) }}
+    </p>
+
     <p v-if="store.loading" class="state" data-testid="loading">
       {{ t('common.loading') }}
     </p>
 
     <div v-else-if="store.errorCode !== null" class="state" data-testid="error">
-      <p>{{ t('common.error') }}</p>
+      <p>{{ t(errorMessageKey(store.errorCode)) }}</p>
       <button type="button" class="secondary" @click="store.load()">
         {{ t('common.retry') }}
       </button>
@@ -287,6 +298,15 @@ onUnmounted(() => {
   background: #eaf2fb;
   color: var(--color-primary-strong);
   font-weight: 600;
+}
+
+.error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fdecec;
+  color: #b3261e;
+  font-size: 13px;
 }
 
 .state {

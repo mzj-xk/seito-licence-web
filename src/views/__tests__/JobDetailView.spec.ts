@@ -165,6 +165,6 @@ describe('JobDetailView', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="action-error"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('操作失敗')
+    expect(wrapper.text()).toContain('目前工單狀態不允許此操作')
   })
 })

@@ -6,6 +6,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { jobsApi } from '@/api/jobs'
 import { useJobStore } from '@/stores/jobs'
+import { errorMessageKey } from '@/utils/error-message'
 import type { JobDetail, JobStatus } from '@/types/job'
 
 const { t, d } = useI18n()
@@ -144,7 +145,7 @@ onMounted(load)
     <p v-if="loading" class="state">{{ t('common.loading') }}</p>
 
     <div v-else-if="errorCode !== null && !job" class="state">
-      <p>{{ t('common.error') }}</p>
+      <p>{{ t(errorMessageKey(errorCode)) }}</p>
       <button type="button" class="secondary" @click="load()">
         {{ t('common.retry') }}
       </button>
@@ -214,7 +215,7 @@ onMounted(load)
       </dl>
 
       <p v-if="errorCode !== null" class="error" data-testid="action-error">
-        {{ t('common.error') }}
+        {{ t(errorMessageKey(errorCode)) }}
       </p>
     </article>
 

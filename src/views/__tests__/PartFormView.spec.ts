@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
+import { ApiError } from '@/api/http'
 import { modelsApi } from '@/api/models'
 import { partsApi } from '@/api/parts'
 import { uploadsApi } from '@/api/uploads'
@@ -135,6 +136,23 @@ describe('PartFormView', () => {
     expect(partsApi.update).toHaveBeenCalledWith(
       'PART-001',
       expect.objectContaining({ minStock: 99 }),
+    )
+  })
+
+  it('编号冲突（409101）显示具体错误文案', async () => {
+    vi.mocked(partsApi.create).mockRejectedValue(
+      new ApiError(409101, 'Part PART-009 already exists'),
+    )
+    const { wrapper } = await mountForm('/parts/new')
+
+    await wrapper.get('[data-testid="part-code"]').setValue('PART-009')
+    await wrapper.get('[data-testid="part-name-zh"]').setValue('齒輪')
+    await wrapper.get('[data-testid="part-price"]').setValue('260')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="form-error"]').text()).toContain(
+      '零件編號已存在',
     )
   })
 

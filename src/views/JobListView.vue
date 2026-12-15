@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useJobStore } from '@/stores/jobs'
+import { errorMessageKey } from '@/utils/error-message'
 import { JobCategory } from '@/types/job'
 import type { JobDetail } from '@/types/job'
 
@@ -120,7 +121,7 @@ function arrivalText(job: JobDetail): string {
     </p>
 
     <div v-else-if="store.errorCode !== null" class="state" data-testid="error">
-      <p>{{ t('common.error') }}</p>
+      <p>{{ t(errorMessageKey(store.errorCode)) }}</p>
       <button type="button" class="secondary" @click="store.load()">
         {{ t('common.retry') }}
       </button>

@@ -7,6 +7,7 @@ import { partsApi } from '@/api/parts'
 import { uploadsApi } from '@/api/uploads'
 import { usePartStore } from '@/stores/parts'
 import { assetUrl } from '@/utils/asset'
+import { errorMessageKey } from '@/utils/error-message'
 import { PartStatus } from '@/types/part'
 
 const { t } = useI18n()
@@ -170,7 +171,7 @@ onMounted(async () => {
     </header>
 
     <p v-if="errorCode !== null" class="error" data-testid="form-error">
-      {{ t('common.error') }}
+      {{ t(errorMessageKey(errorCode)) }}
     </p>
 
     <p v-if="loading" class="state">{{ t('common.loading') }}</p>
