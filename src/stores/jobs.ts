@@ -5,6 +5,7 @@ import { errorCodeOf } from '@/api/http'
 import { connectRealtime, type RealtimeConnection } from '@/api/realtime'
 import type {
   CreateJobPayload,
+  UpdateJobPayload,
   JobCloudEvent,
   JobDetail,
   JobStatus,
@@ -40,6 +41,19 @@ export const useJobStore = defineStore('jobs', () => {
   async function create(payload: CreateJobPayload): Promise<JobDetail> {
     const job = await jobsApi.create(payload)
     upsert(job)
+    return job
+  }
+
+  async function update(
+    jobId: string,
+    payload: UpdateJobPayload,
+  ): Promise<JobDetail> {
+    const job = await jobsApi.update(jobId, payload)
+    if (job.status === 'OPEN') {
+      upsert(job)
+    } else {
+      remove(job.jobId)
+    }
     return job
   }
 
@@ -117,6 +131,7 @@ export const useJobStore = defineStore('jobs', () => {
     pendingCount,
     load,
     create,
+    update,
     changeStatus,
     upsert,
     remove,

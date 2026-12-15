@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { jobsApi } from '@/api/jobs'
+import { shopsApi } from '@/api/shops'
+import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import PageState from '@/components/PageState.vue'
-import type { JobDetail, JobStatus } from '@/types/job'
+import { JobPriority } from '@/types/job'
+import type { JobDetail, JobStatus, StaffSummary } from '@/types/job'
+import type { ShopSummary } from '@/types/shop'
 
 const { t, d } = useI18n()
 const route = useRoute()
@@ -21,6 +25,113 @@ const errorCode = ref<number | null>(null)
 
 const menuRef = ref<HTMLDetailsElement | null>(null)
 const pendingStatus = ref<JobStatus | null>(null)
+
+const editing = ref(false)
+const saving = ref(false)
+const discardOpen = ref(false)
+const shops = ref<ShopSummary[]>([])
+const staff = ref<StaffSummary[]>([])
+const form = reactive({
+  shopCode: '',
+  assigneeId: '',
+  problem: '',
+  expectedArriveAt: '',
+  maintenanceType: '',
+  maintenanceNote: '',
+  maintenanceAt: '',
+  priority: 'NORMAL' as JobPriority,
+})
+
+function toInput(iso: string | null): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function fromInput(value: string): string | null {
+  return value ? new Date(value).toISOString() : null
+}
+
+const dirty = computed(() => {
+  const j = job.value
+  if (!j) return false
+  return (
+    form.shopCode !== j.shop.shopCode ||
+    form.assigneeId !== j.assignee.staffId ||
+    form.problem !== j.problem ||
+    form.expectedArriveAt !== toInput(j.expectedArriveAt) ||
+    form.maintenanceType !== (j.maintenanceType ?? '') ||
+    form.maintenanceNote !== (j.maintenanceNote ?? '') ||
+    form.maintenanceAt !== toInput(j.maintenanceAt) ||
+    form.priority !== (j.priority ?? 'NORMAL')
+  )
+})
+
+async function startEdit(): Promise<void> {
+  const j = job.value
+  if (!j) return
+  form.shopCode = j.shop.shopCode
+  form.assigneeId = j.assignee.staffId
+  form.problem = j.problem
+  form.expectedArriveAt = toInput(j.expectedArriveAt)
+  form.maintenanceType = j.maintenanceType ?? ''
+  form.maintenanceNote = j.maintenanceNote ?? ''
+  form.maintenanceAt = toInput(j.maintenanceAt)
+  form.priority = j.priority ?? 'NORMAL'
+  editing.value = true
+  errorCode.value = null
+
+  try {
+    const [shopList, staffList] = await Promise.all([
+      shopsApi.list(),
+      staffApi.list(),
+    ])
+    shops.value = shopList
+    staff.value = staffList
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  }
+}
+
+function cancelEdit(): void {
+  if (dirty.value) {
+    discardOpen.value = true
+    return
+  }
+  editing.value = false
+}
+
+function confirmDiscard(): void {
+  discardOpen.value = false
+  editing.value = false
+}
+
+async function save(): Promise<void> {
+  const j = job.value
+  if (!j || saving.value) return
+
+  saving.value = true
+  errorCode.value = null
+
+  try {
+    job.value = await store.update(j.jobId, {
+      shopCode: form.shopCode,
+      assigneeId: form.assigneeId,
+      problem: form.problem.trim(),
+      expectedArriveAt: fromInput(form.expectedArriveAt),
+      maintenanceType: form.maintenanceType.trim() || null,
+      maintenanceNote: form.maintenanceNote.trim() || null,
+      maintenanceAt: fromInput(form.maintenanceAt),
+      priority: form.priority,
+    })
+    editing.value = false
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    saving.value = false
+  }
+}
 
 const confirmText = computed(() => {
   switch (pendingStatus.value) {
@@ -100,6 +211,16 @@ onMounted(load)
           {{ t('jobs.detail.backToList') }}
         </RouterLink>
 
+        <button
+          v-if="job && !editing"
+          type="button"
+          class="secondary"
+          data-testid="edit-job"
+          @click="startEdit"
+        >
+          {{ t('jobs.detail.edit') }}
+        </button>
+
         <details v-if="job" ref="menuRef" class="menu">
           <summary
             class="secondary menu__trigger"
@@ -166,7 +287,7 @@ onMounted(load)
         </span>
       </div>
 
-      <dl class="fields">
+      <dl v-if="!editing" class="fields">
         <div>
           <dt>{{ t('jobs.detail.shop') }}</dt>
           <dd data-testid="job-shop">{{ job.shop.name }}</dd>
@@ -212,9 +333,131 @@ onMounted(load)
         </div>
       </dl>
 
+      <form
+        v-else
+        class="form"
+        data-testid="job-edit-form"
+        @submit.prevent="save"
+      >
+        <label class="form__field">
+          <span>{{ t('jobs.form.shop') }}</span>
+          <select v-model="form.shopCode" data-testid="edit-shop" required>
+            <option
+              v-for="shop in shops"
+              :key="shop.shopCode"
+              :value="shop.shopCode"
+            >
+              {{ shop.shopCode }} · {{ shop.name }}
+            </option>
+          </select>
+        </label>
+
+        <label class="form__field">
+          <span>{{ t('jobs.form.assignee') }}</span>
+          <select v-model="form.assigneeId" data-testid="edit-assignee" required>
+            <option
+              v-for="member in staff"
+              :key="member.staffId"
+              :value="member.staffId"
+            >
+              {{ member.staffId }} · {{ member.name }}
+            </option>
+          </select>
+        </label>
+
+        <label class="form__field">
+          <span>{{ t('jobs.form.priority') }}</span>
+          <select v-model="form.priority" data-testid="edit-priority">
+            <option :value="JobPriority.Normal">
+              {{ t('jobs.form.priorityNormal') }}
+            </option>
+            <option :value="JobPriority.Urgent">
+              {{ t('jobs.form.priorityUrgent') }}
+            </option>
+          </select>
+        </label>
+
+        <label class="form__field">
+          <span>{{ t('jobs.form.expectedArriveAt') }}</span>
+          <input
+            v-model="form.expectedArriveAt"
+            type="datetime-local"
+            data-testid="edit-arrival"
+          />
+        </label>
+
+        <label class="form__field">
+          <span>{{ t('jobs.form.maintenanceType') }}</span>
+          <input
+            v-model="form.maintenanceType"
+            type="text"
+            maxlength="64"
+            data-testid="edit-maintenance-type"
+          />
+        </label>
+
+        <label class="form__field">
+          <span>{{ t('jobs.form.maintenanceAt') }}</span>
+          <input
+            v-model="form.maintenanceAt"
+            type="datetime-local"
+            data-testid="edit-maintenance-at"
+          />
+        </label>
+
+        <label class="form__field form__field--wide">
+          <span>{{ t('jobs.form.problem') }}</span>
+          <textarea
+            v-model="form.problem"
+            rows="3"
+            maxlength="1000"
+            data-testid="edit-problem"
+            required
+          />
+        </label>
+
+        <label class="form__field form__field--wide">
+          <span>{{ t('jobs.form.maintenanceNote') }}</span>
+          <textarea
+            v-model="form.maintenanceNote"
+            rows="2"
+            maxlength="2000"
+            data-testid="edit-maintenance-note"
+          />
+        </label>
+
+        <div class="form__actions">
+          <button
+            type="button"
+            class="secondary"
+            data-testid="cancel-edit"
+            @click="cancelEdit"
+          >
+            {{ t('jobs.detail.cancelEdit') }}
+          </button>
+          <button
+            type="submit"
+            class="primary"
+            data-testid="save-job"
+            :disabled="saving"
+          >
+            {{ saving ? t('jobs.detail.saving') : t('jobs.detail.save') }}
+          </button>
+        </div>
+      </form>
+
       <ErrorAlert :code="errorCode" test-id="action-error" />
       </article>
     </PageState>
+
+    <ConfirmDialog
+      :open="discardOpen"
+      :message="t('jobs.detail.discardConfirm')"
+      :confirm-label="t('common.confirm')"
+      :cancel-label="t('common.cancel')"
+      @confirm="confirmDiscard"
+      @cancel="discardOpen = false"
+    />
 
     <ConfirmDialog
       :open="pendingStatus !== null"
@@ -245,6 +488,57 @@ onMounted(load)
 .toolbar h1 {
   margin: 0;
   font-size: 22px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.form__field--wide {
+  grid-column: 1 / -1;
+}
+
+.form input,
+.form select,
+.form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.form__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.primary {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-strong);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .toolbar__actions {

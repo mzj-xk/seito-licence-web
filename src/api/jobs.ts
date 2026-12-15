@@ -1,5 +1,10 @@
 import { http } from './http'
-import type { CreateJobPayload, JobDetail, JobStatus } from '@/types/job'
+import type {
+  CreateJobPayload,
+  JobDetail,
+  JobStatus,
+  UpdateJobPayload,
+} from '@/types/job'
 
 export const jobsApi = {
   async listToday(staffId?: string): Promise<JobDetail[]> {
@@ -16,6 +21,10 @@ export const jobsApi = {
 
   create(payload: CreateJobPayload): Promise<JobDetail> {
     return http.post<JobDetail>('/jobs', payload)
+  },
+
+  update(jobId: string, payload: UpdateJobPayload): Promise<JobDetail> {
+    return http.patch<JobDetail>(`/jobs/${encodeURIComponent(jobId)}`, payload)
   },
 
   updateStatus(jobId: string, status: JobStatus): Promise<JobDetail> {

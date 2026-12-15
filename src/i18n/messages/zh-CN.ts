@@ -13,12 +13,12 @@ export const zhCN = {
   },
   nav: {
     jobs: '工单',
-    clients: '客户/门店',
+    clients: '客户与门店',
     parts: '零件',
   },
   clients: {
     list: {
-      title: '客户/门店',
+      title: '客户与门店',
       subtitle: '按客户或门店查看资料',
       count: '共 {count} 个客户',
       chain: '连锁',
@@ -184,6 +184,7 @@ export const zhCN = {
       maintenanceTypePlaceholder: '如：人工及零件 / 只包人工',
       maintenanceNote: '维修备注',
       maintenanceNotePlaceholder: '选填',
+      maintenanceAt: '保养时间',
       priority: '优先级',
       priorityNormal: '普通',
       priorityUrgent: '紧急',
@@ -203,6 +204,11 @@ export const zhCN = {
       assignee: '负责人',
       createdAt: '创建时间',
       status: '状态',
+      edit: '编辑',
+      save: '保存',
+      saving: '保存中…',
+      cancelEdit: '取消编辑',
+      discardConfirm: '放弃未保存的修改？',
       notSet: '未填写',
     },
     validation: {

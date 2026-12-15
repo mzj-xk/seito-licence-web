@@ -15,12 +15,12 @@ export const en: MessageSchema = {
   },
   nav: {
     jobs: 'Jobs',
-    clients: 'Clients / Shops',
+    clients: 'Clients & Shops',
     parts: 'Parts',
   },
   clients: {
     list: {
-      title: 'Clients / Shops',
+      title: 'Clients & Shops',
       subtitle: 'Browse by client or by shop',
       count: '{count} clients',
       chain: 'Chain',
@@ -186,6 +186,7 @@ export const en: MessageSchema = {
       maintenanceTypePlaceholder: 'e.g. labour and parts / labour only',
       maintenanceNote: 'Maintenance note',
       maintenanceNotePlaceholder: 'Optional',
+      maintenanceAt: 'Maintenance time',
       priority: 'Priority',
       priorityNormal: 'Normal',
       priorityUrgent: 'Urgent',
@@ -205,6 +206,11 @@ export const en: MessageSchema = {
       assignee: 'Engineer',
       createdAt: 'Created at',
       status: 'Status',
+      edit: 'Edit',
+      save: 'Save',
+      saving: 'Saving…',
+      cancelEdit: 'Cancel edit',
+      discardConfirm: 'Discard unsaved changes?',
       notSet: 'Not provided',
     },
     validation: {

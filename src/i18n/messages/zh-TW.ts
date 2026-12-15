@@ -15,12 +15,12 @@ export const zhTW: MessageSchema = {
   },
   nav: {
     jobs: '工單',
-    clients: '客戶/門店',
+    clients: '客戶與門店',
     parts: '零件',
   },
   clients: {
     list: {
-      title: '客戶/門店',
+      title: '客戶與門店',
       subtitle: '按客戶或門店查看資料',
       count: '共 {count} 個客戶',
       chain: '連鎖',
@@ -186,6 +186,7 @@ export const zhTW: MessageSchema = {
       maintenanceTypePlaceholder: '如：人工及零件 / 只包人工',
       maintenanceNote: '維修備註',
       maintenanceNotePlaceholder: '選填',
+      maintenanceAt: '保養時間',
       priority: '優先級',
       priorityNormal: '普通',
       priorityUrgent: '緊急',
@@ -205,6 +206,11 @@ export const zhTW: MessageSchema = {
       assignee: '負責人',
       createdAt: '建立時間',
       status: '狀態',
+      edit: '編輯',
+      save: '儲存',
+      saving: '儲存中…',
+      cancelEdit: '取消編輯',
+      discardConfirm: '放棄未儲存的修改？',
       notSet: '未填寫',
     },
     validation: {

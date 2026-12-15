@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { jobsApi } from '@/api/jobs'
+import { shopsApi } from '@/api/shops'
+import { staffApi } from '@/api/staff'
 import { ApiError } from '@/api/http'
 import type { JobDetail } from '@/types/job'
 import JobDetailView from '../JobDetailView.vue'
@@ -13,8 +15,21 @@ vi.mock('@/api/jobs', () => ({
     listToday: vi.fn<() => Promise<JobDetail[]>>(),
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
+    update: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
   },
+}))
+
+vi.mock('@/api/shops', () => ({
+  shopsApi: {
+    list: vi.fn<() => Promise<unknown[]>>(),
+    get: vi.fn<() => Promise<unknown>>(),
+    hardware: vi.fn<() => Promise<unknown>>(),
+  },
+}))
+
+vi.mock('@/api/staff', () => ({
+  staffApi: { list: vi.fn<() => Promise<unknown[]>>() },
 }))
 
 vi.mock('@/api/realtime', () => ({
@@ -91,6 +106,29 @@ describe('JobDetailView', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
+    vi.mocked(shopsApi.list).mockResolvedValue([
+      {
+        shopCode: 'SH001',
+        clientCode: 'C001',
+        clientName: '稻香集團',
+        name: '稻香-尖沙咀店',
+        nameEn: null,
+        address: null,
+        contact: null,
+        tel: null,
+        region: 'HK',
+        maActive: true,
+      },
+    ])
+    vi.mocked(staffApi.list).mockResolvedValue([
+      {
+        staffId: 'S001',
+        name: '陳大文',
+        nameEn: 'Frankie Chan',
+        position: '現場支援工程師',
+        initials: 'FC',
+      },
+    ])
   })
 
   it('展示状态，操作收在「更多操作」菜单里', async () => {
@@ -168,5 +206,52 @@ describe('JobDetailView', () => {
 
     expect(wrapper.find('[data-testid="action-error"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('目前工單狀態不允許此操作')
+  })
+
+  it('点「编辑」进入编辑模式，可取消', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="edit-shop"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="cancel-edit"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
+  })
+
+  it('保存后调用更新接口并退出编辑模式', async () => {
+    const { wrapper } = await mountDetail(openJob)
+    vi.mocked(jobsApi.update).mockResolvedValue({
+      ...openJob,
+      problem: '新的報修問題',
+    })
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="edit-problem"]').setValue('新的報修問題')
+    await wrapper.get('[data-testid="save-job"]').trigger('submit')
+    await flushPromises()
+
+    expect(jobsApi.update).toHaveBeenCalledWith(
+      'J2026-1001',
+      expect.objectContaining({ problem: '新的報修問題' }),
+    )
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
+  })
+
+  it('有未保存修改时取消会先确认', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="edit-problem"]').setValue('改了')
+    await wrapper.get('[data-testid="cancel-edit"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(true)
   })
 })

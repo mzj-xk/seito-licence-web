@@ -57,6 +57,7 @@ export interface JobDetail {
   client: ClientRef
   assignee: StaffSummary
   problem: string
+  priority?: JobPriority
   status: JobStatus
   myStatus: MyStatus
   createdAt: string
@@ -66,6 +67,17 @@ export interface JobDetail {
   maintenanceType: string | null
   maintenanceNote: string | null
   maintenanceAt: string | null
+}
+
+export interface UpdateJobPayload {
+  shopCode?: string
+  assigneeId?: string
+  problem?: string
+  expectedArriveAt?: string | null
+  maintenanceType?: string | null
+  maintenanceNote?: string | null
+  maintenanceAt?: string | null
+  priority?: JobPriority
 }
 
 export interface CreateJobPayload {
