@@ -8,6 +8,17 @@ export const EQUIPMENT_STATUSES = ['CUSTOMER', 'SEITO_EQUIPMENT'] as const
 
 export type EquipmentStatus = (typeof EQUIPMENT_STATUSES)[number]
 
+/** 設備狀態（旧版 li_item.status） */
+export const DEVICE_STATUSES = [
+  'IN_USE',
+  'IDLE',
+  'UNDER_REPAIR',
+  'WRITTEN_OFF',
+  'ON_LOAN',
+] as const
+
+export type DeviceStatus = (typeof DEVICE_STATUSES)[number]
+
 export interface EquipmentTypeSummary {
   code: string
   nameZh: string
@@ -27,10 +38,19 @@ export interface HardwareItem {
   sn: string
   model: HardwareModelSummary
   equipmentType: EquipmentTypeSummary | null
-  warrantyScope: WarrantyScope
   equipmentStatus: EquipmentStatus
+  status: DeviceStatus
+  warrantyScope: WarrantyScope
+  warrantyStart: string | null
   warrantyEnd: string | null
+  currentWarrantyScope: WarrantyScope | null
+  currentWarrantyStart: string | null
+  currentWarrantyEnd: string | null
+  deliveredAt: string | null
+  startUseDate: string | null
   location: string | null
+  locationAdditional: string | null
+  remark: string | null
 }
 
 export interface ShopHardware {

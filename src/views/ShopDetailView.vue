@@ -5,7 +5,6 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import ClientField from '@/components/ClientField.vue'
-import HardwareCard from '@/components/hardware/HardwareCard.vue'
 import PageState from '@/components/PageState.vue'
 import type { ShopHardware } from '@/types/hardware'
 import type { ShopDetail } from '@/types/shop'
@@ -203,12 +202,58 @@ onMounted(() => {
         <p v-if="hardware && hardware.hardware.length === 0" class="empty">
           {{ t('hardware.list.empty') }}
         </p>
-        <div v-else class="grid">
-          <HardwareCard
-            v-for="item in hardware?.hardware ?? []"
-            :key="item.id"
-            :hardware="item"
-          />
+        <div v-else class="table-wrap">
+          <table class="hw-table">
+            <thead>
+              <tr>
+                <th>{{ t('shops.detail.hardware.category') }}</th>
+                <th>{{ t('shops.detail.hardware.model') }}</th>
+                <th>{{ t('shops.detail.hardware.sn') }}</th>
+                <th>{{ t('shops.detail.hardware.status') }}</th>
+                <th>{{ t('shops.detail.hardware.currentStart') }}</th>
+                <th>{{ t('shops.detail.hardware.currentEnd') }}</th>
+                <th>{{ t('shops.detail.hardware.currentType') }}</th>
+                <th>{{ t('shops.detail.hardware.type') }}</th>
+                <th>{{ t('shops.detail.hardware.start') }}</th>
+                <th>{{ t('shops.detail.hardware.end') }}</th>
+                <th>{{ t('shops.detail.hardware.startUse') }}</th>
+                <th>{{ t('shops.detail.hardware.location') }}</th>
+                <th>{{ t('shops.detail.hardware.remark') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="item in hardware?.hardware ?? []"
+                :key="item.id"
+                :data-testid="`hardware-${item.sn}`"
+              >
+                <td>{{ item.equipmentType?.nameZh ?? t('common.notSet') }}</td>
+                <td>{{ item.model.nameEn ?? item.model.nameZh }}</td>
+                <td class="mono">{{ item.sn }}</td>
+                <td>{{ t(`shops.detail.deviceStatus.${item.status}`) }}</td>
+                <td>{{ dateText(item.currentWarrantyStart) }}</td>
+                <td>{{ dateText(item.currentWarrantyEnd) }}</td>
+                <td>
+                  {{
+                    t(
+                      `hardware.warranty.${item.currentWarrantyScope ?? item.warrantyScope}`,
+                    )
+                  }}
+                </td>
+                <td>{{ t(`hardware.warranty.${item.warrantyScope}`) }}</td>
+                <td>{{ dateText(item.warrantyStart) }}</td>
+                <td>{{ dateText(item.warrantyEnd) }}</td>
+                <td>{{ dateText(item.startUseDate) }}</td>
+                <td>
+                  {{ text(item.location) }}
+                  <template v-if="item.locationAdditional">
+                    / {{ item.locationAdditional }}
+                  </template>
+                </td>
+                <td>{{ text(item.remark) }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -390,10 +435,35 @@ onMounted(() => {
   font-size: 14px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+.table-wrap {
+  overflow-x: auto;
+}
+
+.hw-table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hw-table th,
+.hw-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.hw-table thead th {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hw-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .remark {

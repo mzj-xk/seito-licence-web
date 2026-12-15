@@ -65,10 +65,19 @@ const hardware: ShopHardware = {
         nameZh: '輕觸電腦',
         nameEn: 'Touch Terminal',
       },
-      warrantyScope: 'PARTS_AND_LABOUR',
       equipmentStatus: 'CUSTOMER',
+      status: 'IN_USE',
+      warrantyScope: 'PARTS_AND_LABOUR',
+      warrantyStart: '2026-01-01T00:00:00.000Z',
       warrantyEnd: '2027-12-31T00:00:00.000Z',
+      currentWarrantyScope: 'PARTS_AND_LABOUR',
+      currentWarrantyStart: '2026-01-01T00:00:00.000Z',
+      currentWarrantyEnd: '2027-12-31T00:00:00.000Z',
+      deliveredAt: '2026-01-10T00:00:00.000Z',
+      startUseDate: '2026-01-15T00:00:00.000Z',
       location: '前台收銀位',
+      locationAdditional: '收銀台 1 號機',
+      remark: null,
     },
   ],
 }
@@ -141,6 +150,8 @@ describe('ShopDetailView', () => {
     const panel = wrapper.get('[data-testid="panel-hardware"]')
     expect(panel.text()).toContain('輕觸電腦')
     expect(panel.text()).toContain('PP975500W003260043')
+    expect(panel.text()).toContain('使用中')
+    expect(panel.text()).toContain('人工及零件')
   })
 
   it('切到远程资料页显示 IP、远程方式与备注', async () => {
