@@ -4,15 +4,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { jobsApi } from '@/api/jobs'
-import { clientsApi } from '@/api/clients'
+import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { ApiError } from '@/api/http'
-import type { ClientSummary } from '@/types/client'
 import type { JobDetail, StaffSummary } from '@/types/job'
+import type { ShopSummary } from '@/types/shop'
 import JobCreateView from '../JobCreateView.vue'
 
-vi.mock('@/api/clients', () => ({
-  clientsApi: { list: vi.fn<() => Promise<ClientSummary[]>>() },
+vi.mock('@/api/shops', () => ({
+  shopsApi: {
+    list: vi.fn<() => Promise<ShopSummary[]>>(),
+    get: vi.fn<() => Promise<unknown>>(),
+    hardware: vi.fn<() => Promise<unknown>>(),
+  },
 }))
 vi.mock('@/api/staff', () => ({
   staffApi: { list: vi.fn<() => Promise<StaffSummary[]>>() },
@@ -36,6 +40,7 @@ const createdJob: JobDetail = {
   jobNo: '2612-01024',
   category: 'normal',
   shop: {
+    shopCode: 'SH001',
     clientCode: 'C001',
     name: '稻香-尖沙咀店',
     address: null,
@@ -45,6 +50,7 @@ const createdJob: JobDetail = {
     lat: 22.3,
     lng: 114.1,
   },
+  client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
     staffId: 'S001',
     name: '陳大文',
@@ -101,7 +107,7 @@ async function mountForm() {
 }
 
 async function fillRequiredFields(wrapper: Awaited<ReturnType<typeof mountForm>>['wrapper']) {
-  await wrapper.get('[data-testid="shop-select"]').setValue('C001')
+  await wrapper.get('[data-testid="shop-select"]').setValue('SH001')
   await wrapper.get('[data-testid="staff-select"]').setValue('S001')
   await wrapper.get('[data-testid="problem-input"]').setValue('收銀機黑屏')
 }
@@ -112,18 +118,18 @@ describe('JobCreateView', () => {
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
 
-    vi.mocked(clientsApi.list).mockResolvedValue([
+    vi.mocked(shopsApi.list).mockResolvedValue([
       {
+        shopCode: 'SH001',
         clientCode: 'C001',
+        clientName: '稻香集團',
         name: '稻香-尖沙咀店',
+        nameEn: null,
         address: null,
         contact: null,
         tel: null,
         region: 'HK',
-        lat: 22.3,
-        lng: 114.1,
         maActive: true,
-        deviceCount: 4,
       },
     ])
     vi.mocked(staffApi.list).mockResolvedValue([
@@ -161,7 +167,7 @@ describe('JobCreateView', () => {
     await flushPromises()
 
     expect(jobsApi.create).toHaveBeenCalledWith({
-      shopCode: 'C001',
+      shopCode: 'SH001',
       assigneeId: 'S001',
       problem: '收銀機黑屏',
       expectedArriveAt: undefined,

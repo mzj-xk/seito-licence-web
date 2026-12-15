@@ -9,21 +9,22 @@ import ClientListView from '../ClientListView.vue'
 vi.mock('@/api/clients', () => ({
   clientsApi: {
     list: vi.fn<() => Promise<ClientSummary[]>>(),
-    listHardware: vi.fn<() => Promise<unknown>>(),
+    get: vi.fn<() => Promise<unknown>>(),
+    shops: vi.fn<() => Promise<unknown[]>>(),
   },
 }))
 
 const client: ClientSummary = {
   clientCode: 'C001',
-  name: '稻香-尖沙咀店',
-  address: '香港尖沙咀彌敦道63號',
-  contact: '陳生',
-  tel: '+852 2123 4567',
+  name: '稻香集團',
+  nameEn: 'Rice Grain Group',
+  chainCode: 'TAO-HS',
+  chainName: '稻香集團',
+  tel: '+852 2123 4500',
+  email: 'group@ricegrain.example',
   region: 'HK',
-  lat: 22.2988,
-  lng: 114.1722,
   maActive: true,
-  deviceCount: 4,
+  shopCount: 2,
 }
 
 function mountList() {
@@ -42,24 +43,23 @@ describe('ClientListView', () => {
     vi.mocked(clientsApi.list).mockResolvedValue([client])
   })
 
-  it('渲染客户行：编号、名称、地区、设备数', async () => {
+  it('渲染客户行：名称、连锁、门店数', async () => {
     const wrapper = mountList()
     await flushPromises()
 
     const row = wrapper.get('[data-testid="client-C001"]')
-    expect(row.text()).toContain('C001')
-    expect(row.text()).toContain('稻香-尖沙咀店')
-    expect(row.text()).toContain('香港')
-    expect(row.text()).toContain('4')
+    expect(row.text()).toContain('稻香集團')
+    expect(row.text()).toContain('稻香集團')
+    expect(row.text()).toContain('2 家門店')
   })
 
-  it('「查看硬體」链到该客户的硬件页', async () => {
+  it('「查看門店」链到该客户资料页', async () => {
     const wrapper = mountList()
     await flushPromises()
 
     const link = wrapper
       .findAllComponents(RouterLinkStub)
-      .find((item) => item.text() === '查看硬體')
+      .find((item) => item.text() === '查看門店')
 
     expect(link?.props('to')).toEqual({
       name: 'client-detail',

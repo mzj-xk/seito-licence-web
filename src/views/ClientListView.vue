@@ -86,17 +86,19 @@ onUnmounted(() => {
             </span>
           </div>
 
+          <p v-if="client.chainName" class="card__chain">
+            {{ t('clients.list.chain') }}：{{ client.chainName }}
+          </p>
+
           <p class="card__meta">
             <span class="mono">{{ client.clientCode }}</span>
-            <span>
-              {{ client.contact ?? t('jobs.detail.notSet') }}
-              <template v-if="client.tel"> · {{ client.tel }}</template>
-            </span>
+            <span v-if="client.tel">{{ client.tel }}</span>
+            <span v-if="client.email">{{ client.email }}</span>
           </p>
 
           <div class="card__foot">
-            <span class="card__devices">
-              {{ t('clients.list.devices', { count: client.deviceCount }) }}
+            <span class="card__shops">
+              {{ t('clients.list.shopCount', { count: client.shopCount }) }}
             </span>
             <RouterLink
               class="card__link"
@@ -104,9 +106,9 @@ onUnmounted(() => {
                 name: 'client-detail',
                 params: { clientCode: client.clientCode },
               }"
-              :data-testid="`hardware-${client.clientCode}`"
+              :data-testid="`open-${client.clientCode}`"
             >
-              {{ t('clients.list.viewHardware') }}
+              {{ t('clients.list.viewShops') }}
             </RouterLink>
           </div>
         </li>
@@ -209,6 +211,12 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
+.card__chain {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
 .card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -232,7 +240,7 @@ onUnmounted(() => {
   border-top: 1px dashed var(--color-border);
 }
 
-.card__devices {
+.card__shops {
   color: var(--color-text-muted);
   font-size: 13px;
 }

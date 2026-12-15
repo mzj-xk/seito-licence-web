@@ -33,10 +33,14 @@ export interface HardwareItem {
   location: string | null
 }
 
-export interface ClientHardware {
-  client: {
-    clientCode: string
+export interface ShopHardware {
+  shop: {
+    shopCode: string
     name: string
+    client: {
+      clientCode: string
+      name: string
+    }
   }
   hardware: HardwareItem[]
 }

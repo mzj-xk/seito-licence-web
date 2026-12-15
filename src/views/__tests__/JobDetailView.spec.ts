@@ -28,6 +28,7 @@ const openJob: JobDetail = {
   jobNo: '2612-01001',
   category: 'booked_today',
   shop: {
+    shopCode: 'SH001',
     clientCode: 'C001',
     name: '稻香-尖沙咀店',
     address: '香港尖沙咀彌敦道63號',
@@ -37,6 +38,7 @@ const openJob: JobDetail = {
     lat: 22.3,
     lng: 114.1,
   },
+  client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
     staffId: 'S001',
     name: '陳大文',

@@ -5,12 +5,11 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { clientsApi } from '@/api/clients'
 import { errorCodeOf } from '@/api/http'
 import ClientField from '@/components/ClientField.vue'
-import HardwareCard from '@/components/hardware/HardwareCard.vue'
 import PageState from '@/components/PageState.vue'
 import type { ClientDetail } from '@/types/client'
-import type { ClientHardware } from '@/types/hardware'
+import type { ShopSummary } from '@/types/shop'
 
-const TABS = ['basic', 'warranty', 'hardware', 'remote'] as const
+const TABS = ['basic', 'contract', 'shops'] as const
 type Tab = (typeof TABS)[number]
 
 const { t, d } = useI18n()
@@ -25,7 +24,7 @@ function readTab(value: unknown): Tab {
 
 const activeTab = ref<Tab>(readTab(route.query.tab))
 const detail = ref<ClientDetail | null>(null)
-const hardware = ref<ClientHardware | null>(null)
+const shops = ref<ShopSummary[]>([])
 const loading = ref(false)
 const errorCode = ref<number | null>(null)
 
@@ -45,14 +44,6 @@ const warrantyState = computed<'active' | 'expired' | 'none'>(() => {
 
 function dateText(value: string | null): string {
   return value === null ? t('common.notSet') : d(new Date(value), 'short')
-}
-
-function dateTimeText(value: string | null): string {
-  return value === null ? t('common.notSet') : d(new Date(value), 'long')
-}
-
-function numberText(value: number | null): string {
-  return value === null ? t('common.notSet') : String(value)
 }
 
 function text(value: string | null): string {
@@ -76,12 +67,12 @@ async function load(): Promise<void> {
   errorCode.value = null
 
   try {
-    const [client, hw] = await Promise.all([
+    const [client, shopList] = await Promise.all([
       clientsApi.get(clientCode),
-      clientsApi.listHardware(clientCode),
+      clientsApi.shops(clientCode),
     ])
     detail.value = client
-    hardware.value = hw
+    shops.value = shopList
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {
@@ -108,8 +99,8 @@ onMounted(() => {
             {{ detail?.name ?? clientCode }}
           </h1>
           <span class="chip mono">{{ clientCode }}</span>
-          <span v-if="detail" class="chip">
-            {{ t(`clients.region.${detail.region}`) }}
+          <span v-if="detail?.chainName" class="chip">
+            {{ detail.chainName }}
           </span>
         </div>
 
@@ -117,7 +108,7 @@ onMounted(() => {
       </div>
 
       <span v-if="detail" class="chip">
-        {{ t('clients.list.devices', { count: detail.deviceCount }) }}
+        {{ t('clients.list.shopCount', { count: detail.shopCount }) }}
       </span>
     </header>
 
@@ -162,13 +153,8 @@ onMounted(() => {
             :value="text(detail.nameEn)"
           />
           <ClientField
-            :label="t('clients.detail.basic.company')"
-            :value="text(detail.company)"
-          />
-          <ClientField
             :label="t('clients.detail.basic.chain')"
-            :value="text(detail.chainCode)"
-            mono
+            :value="text(detail.chainName)"
           />
           <ClientField
             :label="t('clients.detail.basic.region')"
@@ -177,10 +163,6 @@ onMounted(() => {
           <ClientField
             :label="t('clients.detail.basic.address')"
             :value="text(detail.address)"
-          />
-          <ClientField
-            :label="t('clients.detail.basic.contact')"
-            :value="text(detail.contact)"
           />
           <ClientField
             :label="t('clients.detail.basic.tel')"
@@ -200,114 +182,100 @@ onMounted(() => {
       </section>
 
       <section
-        v-if="activeTab === 'warranty' && detail"
+        v-if="activeTab === 'contract' && detail"
         class="panel"
-        data-testid="panel-warranty"
+        data-testid="panel-contract"
       >
         <dl class="fields">
           <ClientField
-            :label="t('clients.detail.warranty.contract')"
+            :label="t('clients.detail.contract.maActive')"
             :value="
               detail.maActive
-                ? t('clients.detail.warranty.has')
-                : t('clients.detail.warranty.none')
+                ? t('clients.detail.contract.has')
+                : t('clients.detail.contract.none')
             "
           />
           <ClientField
-            :label="t('clients.detail.warranty.status')"
-            :value="t(`clients.detail.warranty.${warrantyState}`)"
+            :label="t('clients.detail.contract.status')"
+            :value="t(`clients.detail.contract.${warrantyState}`)"
           />
           <ClientField
-            :label="t('clients.detail.warranty.start')"
+            :label="t('clients.detail.contract.start')"
             :value="dateText(detail.warrantyStart)"
           />
           <ClientField
-            :label="t('clients.detail.warranty.end')"
+            :label="t('clients.detail.contract.end')"
             :value="dateText(detail.warrantyEnd)"
           />
-        </dl>
-      </section>
-
-      <section
-        v-if="activeTab === 'hardware'"
-        class="panel"
-        data-testid="panel-hardware"
-      >
-        <p v-if="hardware && hardware.hardware.length === 0" class="empty">
-          {{ t('hardware.list.empty') }}
-        </p>
-        <div v-else class="grid">
-          <HardwareCard
-            v-for="item in hardware?.hardware ?? []"
-            :key="item.id"
-            :hardware="item"
-          />
-        </div>
-      </section>
-
-      <section
-        v-if="activeTab === 'remote' && detail"
-        class="panel"
-        data-testid="panel-remote"
-      >
-        <dl class="fields">
           <ClientField
-            :label="t('clients.detail.remote.broadband')"
-            :value="text(detail.remote.broadbandCompany)"
+            :label="t('clients.detail.contract.billName')"
+            :value="text(detail.billName)"
           />
           <ClientField
-            :label="t('clients.detail.remote.broadbandExpiry')"
-            :value="dateText(detail.remote.broadbandExpiry)"
-          />
-          <ClientField
-            :label="t('clients.detail.remote.fixedIp')"
-            :value="
-              detail.remote.fixedIp
-                ? t('clients.detail.remote.yes')
-                : t('clients.detail.remote.no')
-            "
-          />
-          <ClientField
-            :label="t('clients.detail.remote.currentIp')"
-            :value="text(detail.remote.currentIp)"
-            mono
-          />
-          <ClientField
-            :label="t('clients.detail.remote.updatedAt')"
-            :value="dateTimeText(detail.remote.updatedAt)"
-          />
-          <ClientField
-            :label="t('clients.detail.remote.method1')"
-            :value="text(detail.remote.method1)"
-          />
-          <ClientField
-            :label="t('clients.detail.remote.port')"
-            :value="numberText(detail.remote.port1)"
-            mono
-          />
-          <ClientField
-            :label="t('clients.detail.remote.method2')"
-            :value="text(detail.remote.method2)"
-          />
-          <ClientField
-            :label="t('clients.detail.remote.port')"
-            :value="numberText(detail.remote.port2)"
-            mono
-          />
-          <ClientField
-            :label="t('clients.detail.remote.contact')"
-            :value="text(detail.remote.contact)"
+            :label="t('clients.detail.contract.maName')"
+            :value="text(detail.maName)"
           />
         </dl>
 
-        <div class="remark">
+        <div v-if="detail.remark" class="remark">
           <span class="remark__label">
-            {{ t('clients.detail.remote.remark') }}
+            {{ t('clients.detail.contract.remark') }}
           </span>
-          <p class="remark__body" data-testid="remote-remark">
-            {{ text(detail.remote.remark) }}
-          </p>
+          <p class="remark__body">{{ detail.remark }}</p>
         </div>
+      </section>
+
+      <section
+        v-if="activeTab === 'shops'"
+        class="panel"
+        data-testid="panel-shops"
+      >
+        <p v-if="shops.length === 0" class="empty">
+          {{ t('clients.detail.shops.empty') }}
+        </p>
+
+        <ul v-else class="shop-list">
+          <li
+            v-for="shop in shops"
+            :key="shop.shopCode"
+            class="shop-card"
+            :data-testid="`shop-${shop.shopCode}`"
+          >
+            <div class="shop-card__head">
+              <h2 class="shop-card__name">{{ shop.name }}</h2>
+              <span
+                :class="[
+                  'shop-card__status',
+                  { 'shop-card__status--off': !shop.maActive },
+                ]"
+              >
+                {{
+                  shop.maActive
+                    ? t('clients.detail.shops.inWarranty')
+                    : t('clients.detail.shops.noWarranty')
+                }}
+              </span>
+            </div>
+
+            <p class="shop-card__meta">
+              <span class="mono">{{ shop.shopCode }}</span>
+              <span v-if="shop.address">{{ shop.address }}</span>
+            </p>
+
+            <p v-if="shop.contact || shop.tel" class="shop-card__meta">
+              <span v-if="shop.contact">{{ shop.contact }}</span>
+              <span v-if="shop.tel">{{ shop.tel }}</span>
+            </p>
+
+            <RouterLink
+              class="shop-card__link"
+              :to="{ name: 'shop-detail', params: { shopCode: shop.shopCode } }"
+              :data-testid="`open-${shop.shopCode}`"
+            >
+              {{ t('clients.detail.shops.viewShop') }}
+            </RouterLink>
+          </li>
+        </ul>
       </section>
     </PageState>
   </main>
@@ -417,18 +385,6 @@ onMounted(() => {
   margin: 0;
 }
 
-.empty {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-
 .remark {
   margin-top: 18px;
   padding-top: 14px;
@@ -446,5 +402,83 @@ onMounted(() => {
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.shop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.shop-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop-card__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.shop-card__status {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e7f4e8;
+  color: #2e7d32;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shop-card__status--off {
+  background: #f0f0f0;
+  color: #616161;
+}
+
+.shop-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.shop-card__link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-primary-strong);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.shop-card__link:hover {
+  background: #eaf2fb;
 }
 </style>

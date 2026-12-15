@@ -1,3 +1,6 @@
+import type { ClientRef } from './client'
+import type { ShopRef } from './shop'
+
 export const JobCategory = {
   Urgent: 'urgent',
   BookedToday: 'booked_today',
@@ -38,17 +41,6 @@ export type MyStatus =
   | 'awaitingSign'
   | 'completed'
 
-export interface JobShop {
-  clientCode: string
-  name: string
-  address: string | null
-  contact: string | null
-  tel: string | null
-  region: string
-  lat: number | null
-  lng: number | null
-}
-
 export interface StaffSummary {
   staffId: string
   name: string
@@ -61,7 +53,8 @@ export interface JobDetail {
   jobId: string
   jobNo: string
   category: JobCategory
-  shop: JobShop
+  shop: ShopRef
+  client: ClientRef
   assignee: StaffSummary
   problem: string
   status: JobStatus

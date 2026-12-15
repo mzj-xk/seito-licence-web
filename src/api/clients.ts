@@ -1,6 +1,6 @@
 import { http } from './http'
 import type { ClientDetail, ClientSummary } from '@/types/client'
-import type { ClientHardware } from '@/types/hardware'
+import type { ShopSummary } from '@/types/shop'
 
 export const clientsApi = {
   async list(keyword?: string): Promise<ClientSummary[]> {
@@ -11,16 +11,16 @@ export const clientsApi = {
     return data.clients
   },
 
-  /** 客户资料页：基本資料 + 保養 + 遠程支援 */
+  /** 客户资料：合约、账单名、连锁 */
   get(clientCode: string): Promise<ClientDetail> {
     return http.get<ClientDetail>(`/clients/${encodeURIComponent(clientCode)}`)
   },
 
-  /** PRD §4.1：客戶已登記硬體（分類、保養範圍、型號、SN） */
-  listHardware(clientCode: string, limit?: number): Promise<ClientHardware> {
-    return http.get<ClientHardware>(
-      `/clients/${encodeURIComponent(clientCode)}/hardware`,
-      limit ? { limit } : undefined,
+  /** 客户名下门店 */
+  async shops(clientCode: string): Promise<ShopSummary[]> {
+    const data = await http.get<{ shops: ShopSummary[] }>(
+      `/clients/${encodeURIComponent(clientCode)}/shops`,
     )
+    return data.shops
   },
 }

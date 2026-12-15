@@ -22,6 +22,7 @@ const ERROR_KEYS: Readonly<Record<number, MessageKey>> = {
   404104: 'errors.staffNotFound',
   404105: 'errors.partNotFound',
   404106: 'errors.modelNotFound',
+  404107: 'errors.shopNotFound',
   409000: 'errors.conflict',
   409100: 'errors.idempotencyConflict',
   409101: 'errors.partCodeExists',

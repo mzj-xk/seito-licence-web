@@ -25,6 +25,7 @@ const job: JobDetail = {
   jobNo: '2612-01024',
   category: 'booked_today',
   shop: {
+    shopCode: 'SH001',
     clientCode: 'C001',
     name: '稻香-尖沙咀店',
     address: null,
@@ -34,6 +35,7 @@ const job: JobDetail = {
     lat: 22.3,
     lng: 114.1,
   },
+  client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
     staffId: 'S001',
     name: '陳大文',
