@@ -62,7 +62,7 @@ describe('ClientListView', () => {
       .find((item) => item.text() === '查看硬體')
 
     expect(link?.props('to')).toEqual({
-      name: 'client-hardware',
+      name: 'client-detail',
       params: { clientCode: 'C001' },
     })
   })

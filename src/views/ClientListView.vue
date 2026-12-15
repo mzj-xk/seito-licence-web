@@ -48,9 +48,12 @@ onUnmounted(() => {
 <template>
   <main class="client-list">
     <header class="toolbar">
-      <div>
+      <div class="toolbar__title">
         <h1>{{ t('clients.list.title') }}</h1>
-        <p class="subtitle">{{ t('clients.list.subtitle') }}</p>
+        <p class="subtitle">
+          {{ t('clients.list.subtitle') }} ·
+          {{ t('clients.list.count', { count: clients.length }) }}
+        </p>
       </div>
 
       <input
@@ -69,47 +72,45 @@ onUnmounted(() => {
       :empty-text="t('clients.list.empty')"
       @retry="load"
     >
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{{ t('clients.list.code') }}</th>
-              <th>{{ t('clients.list.name') }}</th>
-              <th>{{ t('clients.list.region') }}</th>
-              <th>{{ t('clients.list.contact') }}</th>
-              <th class="col-num">{{ t('clients.list.deviceCount') }}</th>
-              <th class="col-actions">{{ t('clients.list.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="client in clients"
-              :key="client.clientCode"
-              :data-testid="`client-${client.clientCode}`"
+      <ul class="cards">
+        <li
+          v-for="client in clients"
+          :key="client.clientCode"
+          class="card"
+          :data-testid="`client-${client.clientCode}`"
+        >
+          <div class="card__head">
+            <h2 class="card__name">{{ client.name }}</h2>
+            <span class="card__region">
+              {{ t(`clients.region.${client.region}`) }}
+            </span>
+          </div>
+
+          <p class="card__meta">
+            <span class="mono">{{ client.clientCode }}</span>
+            <span>
+              {{ client.contact ?? t('jobs.detail.notSet') }}
+              <template v-if="client.tel"> · {{ client.tel }}</template>
+            </span>
+          </p>
+
+          <div class="card__foot">
+            <span class="card__devices">
+              {{ t('clients.list.devices', { count: client.deviceCount }) }}
+            </span>
+            <RouterLink
+              class="card__link"
+              :to="{
+                name: 'client-detail',
+                params: { clientCode: client.clientCode },
+              }"
+              :data-testid="`hardware-${client.clientCode}`"
             >
-              <td class="mono">{{ client.clientCode }}</td>
-              <td>{{ client.name }}</td>
-              <td>{{ t(`clients.region.${client.region}`) }}</td>
-              <td>
-                {{ client.contact ?? t('jobs.detail.notSet') }}
-                <template v-if="client.tel"> / {{ client.tel }}</template>
-              </td>
-              <td class="col-num">{{ client.deviceCount }}</td>
-              <td class="col-actions">
-                <RouterLink
-                  :to="{
-                    name: 'client-hardware',
-                    params: { clientCode: client.clientCode },
-                  }"
-                  :data-testid="`hardware-${client.clientCode}`"
-                >
-                  {{ t('clients.list.viewHardware') }}
-                </RouterLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              {{ t('clients.list.viewHardware') }}
+            </RouterLink>
+          </div>
+        </li>
+      </ul>
     </PageState>
   </main>
 </template>
@@ -122,10 +123,11 @@ onUnmounted(() => {
 
 .toolbar {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px 16px;
+  margin-bottom: 20px;
 }
 
 .toolbar h1 {
@@ -140,64 +142,119 @@ onUnmounted(() => {
 }
 
 .search {
-  flex: 0 1 280px;
-  min-width: 200px;
-  padding: 8px 10px;
+  flex: 1 1 240px;
+  max-width: 340px;
+  padding: 9px 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   background: var(--color-surface);
   font-size: 14px;
 }
 
-.table-wrap {
-  overflow-x: auto;
+.search:focus {
+  border-color: var(--color-primary-strong);
+  outline: 2px solid rgb(13 99 165 / 18%);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+.card:hover {
+  box-shadow: 0 4px 14px rgb(15 53 87 / 12%);
+  transform: translateY(-1px);
 }
 
-.table th,
-.table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: middle;
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.table thead th {
+.card__name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.card__region {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
   background: var(--color-bg);
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 600;
   white-space: nowrap;
 }
 
-.table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.col-num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.col-actions {
-  white-space: nowrap;
-  text-align: right;
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.card__devices {
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
-.col-actions a {
+.card__link {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-primary-strong);
   font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.card__link:hover {
+  background: #eaf2fb;
+}
+
+@media (max-width: 480px) {
+  .search {
+    max-width: none;
+  }
 }
 </style>

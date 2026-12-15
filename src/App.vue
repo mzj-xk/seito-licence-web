@@ -27,13 +27,21 @@ const { t } = useI18n()
 <style scoped>
 .app-header__left {
   display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 32px;
+  gap: 8px 28px;
+  min-width: 0;
+}
+
+.app-header__left > strong {
+  white-space: nowrap;
 }
 
 .app-nav {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .app-nav a {
@@ -43,6 +51,7 @@ const { t } = useI18n()
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .app-nav a:hover,
@@ -59,12 +68,27 @@ const { t } = useI18n()
   top: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   width: 100%;
   padding: 12px var(--layout-pad);
   background: var(--color-primary);
   color: #fff;
+}
+
+@media (max-width: 520px) {
+  .app-header__left {
+    gap: 6px 16px;
+  }
+
+  .app-nav {
+    gap: 6px 16px;
+  }
+
+  .app-nav a {
+    font-size: 15px;
+  }
 }
 </style>

@@ -1,5 +1,5 @@
 import { http } from './http'
-import type { ClientSummary } from '@/types/client'
+import type { ClientDetail, ClientSummary } from '@/types/client'
 import type { ClientHardware } from '@/types/hardware'
 
 export const clientsApi = {
@@ -9,6 +9,11 @@ export const clientsApi = {
       keyword ? { kw: keyword } : undefined,
     )
     return data.clients
+  },
+
+  /** 客户资料页：基本資料 + 保養 + 遠程支援 */
+  get(clientCode: string): Promise<ClientDetail> {
+    return http.get<ClientDetail>(`/clients/${encodeURIComponent(clientCode)}`)
   },
 
   /** PRD §4.1：客戶已登記硬體（分類、保養範圍、型號、SN） */

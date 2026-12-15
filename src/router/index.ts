@@ -39,10 +39,18 @@ const router = createRouter({
       meta: { titleKey: 'clients.list.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/clients/:clientCode',
+      name: 'client-detail',
+      component: () => import('@/views/ClientDetailView.vue'),
+      meta: { titleKey: 'clients.detail.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/clients/:clientCode/hardware',
-      name: 'client-hardware',
-      component: () => import('@/views/ClientHardwareView.vue'),
-      meta: { titleKey: 'hardware.list.title' } satisfies AppRouteMeta,
+      redirect: (to) => ({
+        name: 'client-detail',
+        params: { clientCode: to.params.clientCode },
+        query: { tab: 'hardware' },
+      }),
     },
     {
       path: '/parts',
