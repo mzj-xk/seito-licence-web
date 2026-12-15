@@ -410,21 +410,26 @@ onMounted(load)
 
 .card--urgent {
   border-color: var(--job-urgent-border);
+  background: var(--job-urgent-bg);
 }
 
 .card--booked_today {
   border-color: var(--job-booked-today-border);
+  background: var(--job-booked-today-bg);
 }
 
 .card--no_ma {
   border-color: var(--job-no-ma-border);
+  background: var(--job-no-ma-bg);
 }
 
 .card--booked_future {
   border-color: var(--job-booked-future-border);
+  background: var(--job-booked-future-bg);
 }
 
 .card--normal {
   border-color: var(--job-normal-border);
+  background: var(--job-normal-bg);
 }
 </style>
