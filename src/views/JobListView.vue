@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useJobStore } from '@/stores/jobs'
-import { errorMessageKey } from '@/utils/error-message'
+import PageState from '@/components/PageState.vue'
 import { JobCategory } from '@/types/job'
 import type { JobDetail } from '@/types/job'
 
@@ -116,30 +116,22 @@ function arrivalText(job: JobDetail): string {
       </button>
     </nav>
 
-    <p v-if="store.loading" class="state" data-testid="loading">
-      {{ t('common.loading') }}
-    </p>
-
-    <div v-else-if="store.errorCode !== null" class="state" data-testid="error">
-      <p>{{ t(errorMessageKey(store.errorCode)) }}</p>
-      <button type="button" class="secondary" @click="store.load()">
-        {{ t('common.retry') }}
-      </button>
-    </div>
-
-    <p v-else-if="store.jobs.length === 0" class="state" data-testid="empty">
-      {{ t('jobs.list.empty') }}
-    </p>
-
-    <p
-      v-else-if="visibleJobs.length === 0"
-      class="state"
-      data-testid="empty-category"
+    <PageState
+      :loading="store.loading"
+      :error-code="store.errorCode"
+      :empty="store.jobs.length === 0"
+      :empty-text="t('jobs.list.empty')"
+      @retry="store.load()"
     >
-      {{ t('jobs.list.emptyCategory') }}
-    </p>
+      <p
+        v-if="visibleJobs.length === 0"
+        class="state"
+        data-testid="empty-category"
+      >
+        {{ t('jobs.list.emptyCategory') }}
+      </p>
 
-    <ul v-else class="cards">
+      <ul v-else class="cards">
       <li
         v-for="job in visibleJobs"
         :key="job.jobId"
@@ -173,7 +165,8 @@ function arrivalText(job: JobDetail): string {
           </span>
         </p>
       </li>
-    </ul>
+      </ul>
+    </PageState>
   </main>
 </template>
 
@@ -218,12 +211,6 @@ function arrivalText(job: JobDetail): string {
   background: #fff;
   font-size: 13px;
   cursor: pointer;
-}
-
-.state {
-  padding: 32px 0;
-  color: var(--color-text-muted, #6b7280);
-  text-align: center;
 }
 
 .category-bar {

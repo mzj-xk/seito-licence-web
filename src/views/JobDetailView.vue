@@ -6,7 +6,8 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { jobsApi } from '@/api/jobs'
 import { useJobStore } from '@/stores/jobs'
-import { errorMessageKey } from '@/utils/error-message'
+import ErrorAlert from '@/components/ErrorAlert.vue'
+import PageState from '@/components/PageState.vue'
 import type { JobDetail, JobStatus } from '@/types/job'
 
 const { t, d } = useI18n()
@@ -142,16 +143,13 @@ onMounted(load)
       </div>
     </header>
 
-    <p v-if="loading" class="state">{{ t('common.loading') }}</p>
-
-    <div v-else-if="errorCode !== null && !job" class="state">
-      <p>{{ t(errorMessageKey(errorCode)) }}</p>
-      <button type="button" class="secondary" @click="load()">
-        {{ t('common.retry') }}
-      </button>
-    </div>
-
-    <article v-else-if="job" class="card" :class="`card--${job.category}`">
+    <PageState
+      :loading="loading"
+      :error-code="job ? null : errorCode"
+      :empty="false"
+      @retry="load()"
+    >
+      <article v-if="job" class="card" :class="`card--${job.category}`">
       <div class="card__head">
         <strong data-testid="job-no">{{ job.jobNo }}</strong>
         <span class="badge">{{ t(`jobs.category.${job.category}`) }}</span>
@@ -214,10 +212,9 @@ onMounted(load)
         </div>
       </dl>
 
-      <p v-if="errorCode !== null" class="error" data-testid="action-error">
-        {{ t(errorMessageKey(errorCode)) }}
-      </p>
-    </article>
+      <ErrorAlert :code="errorCode" test-id="action-error" />
+      </article>
+    </PageState>
 
     <ConfirmDialog
       :open="pendingStatus !== null"
@@ -318,12 +315,6 @@ onMounted(load)
   color: var(--color-danger);
 }
 
-.state {
-  padding: 32px 0;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 .card {
   width: 100%;
   max-width: 1100px;
@@ -399,15 +390,6 @@ onMounted(load)
 .fields dd {
   margin: 0;
   font-size: 14px;
-}
-
-.error {
-  margin: 16px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: #fdecec;
-  color: #b3261e;
-  font-size: 13px;
 }
 
 .primary {

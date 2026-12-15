@@ -7,7 +7,8 @@ import { partsApi } from '@/api/parts'
 import { uploadsApi } from '@/api/uploads'
 import { usePartStore } from '@/stores/parts'
 import { assetUrl } from '@/utils/asset'
-import { errorMessageKey } from '@/utils/error-message'
+import ErrorAlert from '@/components/ErrorAlert.vue'
+import PageState from '@/components/PageState.vue'
 import { PartStatus } from '@/types/part'
 
 const { t } = useI18n()
@@ -170,13 +171,15 @@ onMounted(async () => {
       </RouterLink>
     </header>
 
-    <p v-if="errorCode !== null" class="error" data-testid="form-error">
-      {{ t(errorMessageKey(errorCode)) }}
-    </p>
+    <ErrorAlert :code="errorCode" test-id="form-error" />
 
-    <p v-if="loading" class="state">{{ t('common.loading') }}</p>
-
-    <form v-else class="form" novalidate @submit.prevent="submit">
+    <PageState
+      :loading="loading"
+      :error-code="null"
+      :empty="false"
+      @retry="loadPart()"
+    >
+      <form class="form" novalidate @submit.prevent="submit">
       <label class="field">
         <span>{{ t('parts.form.code') }}</span>
         <input
@@ -350,7 +353,8 @@ onMounted(async () => {
           {{ submitting ? t('common.submitting') : t('parts.form.submit') }}
         </button>
       </div>
-    </form>
+      </form>
+    </PageState>
   </main>
 </template>
 
@@ -382,21 +386,6 @@ onMounted(async () => {
   font-size: 13px;
   text-decoration: none;
   cursor: pointer;
-}
-
-.error {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: #fdecec;
-  color: #b3261e;
-  font-size: 13px;
-}
-
-.state {
-  padding: 32px 0;
-  color: var(--color-text-muted);
-  text-align: center;
 }
 
 .form {

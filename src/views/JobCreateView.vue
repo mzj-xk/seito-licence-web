@@ -6,7 +6,7 @@ import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
-import { errorMessageKey } from '@/utils/error-message'
+import ErrorAlert from '@/components/ErrorAlert.vue'
 import { JobPriority } from '@/types/job'
 import type { ShopSummary, StaffSummary } from '@/types/job'
 
@@ -86,9 +86,7 @@ async function submit(): Promise<void> {
       </RouterLink>
     </header>
 
-    <p v-if="errorCode !== null" class="error" data-testid="form-error">
-      {{ t(errorMessageKey(errorCode)) }}
-    </p>
+    <ErrorAlert :code="errorCode" test-id="form-error" />
 
     <form class="form" novalidate @submit.prevent="submit">
       <label class="field">
@@ -216,15 +214,6 @@ async function submit(): Promise<void> {
   color: inherit;
   font-size: 13px;
   text-decoration: none;
-}
-
-.error {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm, 8px);
-  background: #fdecec;
-  color: #b3261e;
-  font-size: 13px;
 }
 
 .form {

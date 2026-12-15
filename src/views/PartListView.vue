@@ -5,8 +5,9 @@ import { RouterLink } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { usePartStore } from '@/stores/parts'
+import ErrorAlert from '@/components/ErrorAlert.vue'
+import PageState from '@/components/PageState.vue'
 import { assetUrl } from '@/utils/asset'
-import { errorMessageKey } from '@/utils/error-message'
 import { PART_SORTS, type PartSort, type PartSummary } from '@/types/part'
 
 const { t, locale } = useI18n()
@@ -118,26 +119,16 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <p v-if="actionErrorCode !== null" class="error" data-testid="action-error">
-      {{ t(errorMessageKey(actionErrorCode)) }}
-    </p>
+    <ErrorAlert :code="actionErrorCode" test-id="action-error" />
 
-    <p v-if="store.loading" class="state" data-testid="loading">
-      {{ t('common.loading') }}
-    </p>
-
-    <div v-else-if="store.errorCode !== null" class="state" data-testid="error">
-      <p>{{ t(errorMessageKey(store.errorCode)) }}</p>
-      <button type="button" class="secondary" @click="store.load()">
-        {{ t('common.retry') }}
-      </button>
-    </div>
-
-    <p v-else-if="store.parts.length === 0" class="state" data-testid="empty">
-      {{ t('parts.list.empty') }}
-    </p>
-
-    <div v-else class="table-wrap">
+    <PageState
+      :loading="store.loading"
+      :error-code="store.errorCode"
+      :empty="store.parts.length === 0"
+      :empty-text="t('parts.list.empty')"
+      @retry="store.load()"
+    >
+      <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
@@ -194,7 +185,8 @@ onUnmounted(() => {
           </tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </PageState>
 
     <ConfirmDialog
       :open="pendingDelete !== null"
@@ -298,21 +290,6 @@ onUnmounted(() => {
   background: #eaf2fb;
   color: var(--color-primary-strong);
   font-weight: 600;
-}
-
-.error {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: #fdecec;
-  color: #b3261e;
-  font-size: 13px;
-}
-
-.state {
-  padding: 32px 0;
-  color: var(--color-text-muted);
-  text-align: center;
 }
 
 .table-wrap {
