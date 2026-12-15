@@ -1,26 +1,58 @@
+import { watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteLocationNormalized } from 'vue-router'
+import { i18n } from '@/i18n'
+import type { MessageKey } from '@/i18n/types'
+import { readTitleKey, type AppRouteMeta } from '@/types/route-meta'
+
+const DEFAULT_TITLE_KEY: MessageKey = 'common.appName'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: () => import('@/views/HomeView.vue'),
-      meta: { title: 'Seito Licence' },
+      redirect: { name: 'job-list' },
+    },
+    {
+      path: '/jobs',
+      name: 'job-list',
+      component: () => import('@/views/JobListView.vue'),
+      meta: { titleKey: 'jobs.list.title' } satisfies AppRouteMeta,
+    },
+    {
+      path: '/jobs/new',
+      name: 'job-create',
+      component: () => import('@/views/JobCreateView.vue'),
+      meta: { titleKey: 'jobs.form.title' } satisfies AppRouteMeta,
+    },
+    {
+      path: '/jobs/:jobId',
+      name: 'job-detail',
+      component: () => import('@/views/JobDetailView.vue'),
+      meta: { titleKey: 'jobs.detail.title' } satisfies AppRouteMeta,
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
-      meta: { title: '找不到頁面' },
+      meta: { titleKey: 'notFound.title' } satisfies AppRouteMeta,
     },
   ],
 })
 
-router.afterEach((to) => {
-  const title = typeof to.meta.title === 'string' ? to.meta.title : 'Seito Licence'
-  document.title = title
+export function applyDocumentTitle(titleKey?: MessageKey): void {
+  document.title = i18n.global.t(titleKey ?? DEFAULT_TITLE_KEY)
+}
+
+function syncTitle(to: RouteLocationNormalized): void {
+  applyDocumentTitle(readTitleKey(to.meta))
+}
+
+router.afterEach(syncTitle)
+
+watch(i18n.global.locale, () => {
+  applyDocumentTitle(readTitleKey(router.currentRoute.value.meta))
 })
 
 export default router

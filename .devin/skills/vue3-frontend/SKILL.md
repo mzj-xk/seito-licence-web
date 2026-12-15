@@ -135,17 +135,11 @@ src/
 
 - 路由懒加载：`component: () => import('@/views/JobListView.vue')`。
 - 路由 `name` 必填且唯一，跳转用 `router.push({ name: 'job-detail', params: { jobId } })`，不要拼字符串路径。
-- `meta` 用类型扩展，不要 `any`：
+- `meta` 里**不放裸文案**。页面标题统一用 i18n 键 `titleKey`，由 `router.afterEach` 写入 `document.title`，并在语言切换时同步更新：
   ```ts
-  // src/types/router.d.ts
-  declare module 'vue-router' {
-    interface RouteMeta {
-      title?: string
-      requiresAuth?: boolean
-      roles?: string[]
-    }
-  }
+  meta: { titleKey: 'notFound.title' } satisfies AppRouteMeta
   ```
+- **vue-router 5 的坑**：`RouteMeta` 声明在内部 chunk（`createDataLoader-*.d.ts`）里，`declare module 'vue-router'` 的接口增强**不会合并**（v4 可以）。不要照抄 v4 的 `interface RouteMeta` 增强写法；需要新 meta 字段时，在 `src/types/route-meta.ts` 增加类型并用访问器（如 `readTitleKey()`）做运行时收窄。
 - 全局守卫集中在 `router/index.ts` 或 `router/guards.ts`，不要在每个组件里做权限判断。
 - 404 与错误页独立路由（`/:pathMatch(.*)*`）。
 - 路由切换后滚动复位、标题更新统一在 `router.afterEach` 处理。
@@ -227,6 +221,7 @@ src/
 - 日期/数字展示用 `d()` / `n()` 配合 `datetimeFormats`（时区固定 `Asia/Hong_Kong`）或 `Intl`，禁止手写 `YYYY-MM-DD` 拼接。
 - 语言名（简体中文 / 繁體中文 / English）按母语展示，不参与翻译。
 - 新增或修改文案必须同步三个语言文件，并跑通 `src/i18n/__tests__/messages.spec.ts`（键一致性 + 非空校验）。
+- **强制执行**：ESLint 已启用 `@intlify/vue-i18n/no-raw-text`（`error`）。模板裸文本、以及 `title` / `placeholder` / `aria-label` / `alt` 属性里的硬编码都会直接报错；纯标点/符号/数字（`^[\s\d\p{P}\p{S}]*$`）和品牌名 `Seito Licence` 已白名单。**不要用 `eslint-disable` 绕过**——要么补三语文案，要么把该内容改成图标组件。
 
 ---
 
@@ -284,6 +279,7 @@ src/
 - 用 `any` 抹平后端响应类型，或 `as` 强转后端字段。
 - 直接展示后端 `message`（英文/技术信息）给用户。
 - 模板或脚本里硬编码中文/英文文案，或只给一种语言加了键。
+- 路由 `meta.title` 写死中文/英文（应使用 `titleKey`），导致切换语言后标签页标题不跟着变。
 - 用字符串拼接生成句子（`t('a') + name`），破坏其他语言语序。
 - 直接改 `locale.value` 而不走 `setLocale()`（不持久化、`<html lang>` 不同步）。
 - 每个页面各自处理 401/403，而不是拦截器统一处理。

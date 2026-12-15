@@ -34,6 +34,7 @@ function onChange(event: Event): void {
   border: 1px solid var(--color-border, #d1d5db);
   border-radius: var(--radius-sm, 8px);
   background: #fff;
+  color: var(--color-text, #1f2937);
   font-size: 13px;
 }
 </style>

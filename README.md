@@ -48,22 +48,39 @@ npm run dev
 src/
 ├── main.ts                 # 挂载 app：pinia、i18n、router、全局样式
 ├── App.vue                 # 顶栏（平台名 + 语言切换）+ RouterView
-├── router/index.ts         # 路由表（懒加载 + meta.title + 404 兜底）
+├── router/index.ts         # 路由表（懒加载 + meta.titleKey + 404 兜底）
 ├── i18n/
 │   ├── index.ts            # createI18n、语言列表、setLocale、datetimeFormats
 │   └── messages/           # zh-CN.ts（含 MessageSchema）/ zh-TW.ts / en.ts
-├── views/                  # 路由级页面
-│   ├── HomeView.vue
+├── api/
+│   ├── http.ts             # axios 单实例、信封拆解、ApiError
+│   ├── jobs.ts             # 工单接口
+│   ├── shops.ts            # 店铺接口
+│   ├── staff.ts            # 员工接口
+│   └── realtime.ts         # Socket.IO 客户端（/ws）
+├── stores/
+│   └── jobs.ts             # 工单列表状态 + 实时事件处理
+├── views/
+│   ├── JobListView.vue     # 今日工单（5 色分类、空/错/加载态）
+│   ├── JobCreateView.vue   # 新建工单
+│   ├── JobDetailView.vue   # 工单详情
 │   └── NotFoundView.vue
-├── components/             # 可复用组件（按业务域分子目录）
+├── components/             # 可复用组件
 │   └── LocaleSwitcher.vue
-├── stores/                 # Pinia store
-├── composables/            # useXxx 组合式函数
-├── api/                    # 请求层（单 axios 实例 + 各域模块）
-├── types/                  # 共享类型
+├── types/                  # 领域类型与路由 meta 类型
 ├── utils/                  # 纯函数工具
 └── assets/                 # 全局样式与静态资源
 ```
+
+## 功能
+
+| 页面 | 路由 | 说明 |
+| --- | --- | --- |
+| 今日工单 | `/jobs` | 拉取 `GET /api/jobs/today`，按 5 色分类展示；打开页面即连接 WebSocket |
+| 新建工单 | `/jobs/new` | 店铺/负责人下拉来自 `GET /api/shops`、`GET /api/staff`，创建后跳转详情 |
+| 工单详情 | `/jobs/:jobId` | `GET /api/jobs/{jobId}`，只读展示 + 状态操作（标记完成 / 取消 / 重新开启） |
+
+实时更新：订阅后端 Socket.IO 命名空间 `/ws` 的 `job.created` / `job.updated` / `job.deleted` / `job.reassigned`（CloudEvents 1.0，纯结构化数据）。收到事件后按 `jobId` 重新拉取列表（事件不落库，断线重连也会重拉），文案由前端按 `type` + `jobNo` 用三语资源组装。
 
 ## 国际化
 
@@ -72,14 +89,25 @@ src/
 - 语言选择写入 `localStorage['seito.locale']`，首次访问按 `navigator.language` 推断；切换时同步 `<html lang>`。
 - 组件内统一 `const { t } = useI18n()`，禁止硬编码用户可见文案。
 - `src/i18n/__tests__/messages.spec.ts` 会校验三语键一致且非空。
+- `npm run lint` 通过 `@intlify/vue-i18n/no-raw-text` 拦截硬编码文案：模板裸文本与 `title` / `placeholder` / `aria-label` / `alt` 属性都会报错（纯符号/数字与品牌名已白名单）。
 
 ## 与后端对接
 
 - 后端仓库：`../seito-licence-server`（NestJS 12，全局前缀 `/api`）。
 - 统一响应信封：`{ code, message, data, traceId, timestamp }`，成功 `code === 200000`，错误码见后端 `docs/03-api-contract.md` §1.2。
 - 响应头 `X-Trace-Id` 与 body 的 `traceId` 一致，便于串联前后端日志。
-- 实时推送：Socket.IO 命名空间 `/ws`，事件 `job.created` / `job.updated` / `job.deleted` / `job.reassigned`。
+- 实时推送：Socket.IO 命名空间 `/ws`，事件 `job.created` / `job.updated` / `job.deleted` / `job.reassigned`，payload 为 **CloudEvents 1.0**（`data` 只有 `jobId`/`jobNo`/`assigneeId`/`category`，不含任何文案）。
+- 后端错误只用于排查，**不直接展示给用户**；界面统一显示本地化的通用错误文案，由用户决定是否重试。
 - 请求封装、错误处理与 WebSocket 客户端约定见 `.devin/skills/vue3-frontend/SKILL.md` 第 6、13 节。
+
+## 环境变量
+
+| 变量 | 示例 | 说明 |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | `http://localhost:3000/api` | 后端 HTTP 基地址 |
+| `VITE_WS_URL` | `http://localhost:3000/ws` | Socket.IO 连接地址（含命名空间） |
+
+本地开发先 `cp .env.example .env`，再启动后端（见 `../seito-licence-server/README.md`）。
 
 ## 开发约定
 

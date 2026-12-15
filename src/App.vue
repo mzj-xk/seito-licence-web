@@ -17,12 +17,16 @@ const { t } = useI18n()
 
 <style scoped>
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 24px;
-  background: var(--color-primary, #0f3557);
+  width: 100%;
+  padding: 12px var(--layout-pad);
+  background: var(--color-primary);
   color: #fff;
 }
 </style>
