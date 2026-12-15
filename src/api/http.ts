@@ -26,10 +26,11 @@ export function errorCodeOf(error: unknown): number | null {
   return error instanceof ApiError ? error.code : null
 }
 
+// 不写死 Content-Type：普通对象由 axios 设为 application/json，
+// FormData（图片上传）由 axios 自动带 boundary。
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 15000,
-  headers: { 'Content-Type': 'application/json' },
 })
 
 async function request<T>(config: AxiosRequestConfig): Promise<T> {
@@ -68,4 +69,7 @@ export const http = {
     request<T>({ method: 'POST', url, data }),
   patch: <T>(url: string, data?: unknown): Promise<T> =>
     request<T>({ method: 'PATCH', url, data }),
+  delete: <T>(url: string): Promise<T> => request<T>({ method: 'DELETE', url }),
+  postForm: <T>(url: string, form: FormData): Promise<T> =>
+    request<T>({ method: 'POST', url, data: form }),
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { jobsApi } from '@/api/jobs'
 import { useJobStore } from '@/stores/jobs'
@@ -17,7 +18,6 @@ const changing = ref(false)
 const errorCode = ref<number | null>(null)
 
 const menuRef = ref<HTMLDetailsElement | null>(null)
-const confirmCancelButton = ref<HTMLButtonElement | null>(null)
 const pendingStatus = ref<JobStatus | null>(null)
 
 const confirmText = computed(() => {
@@ -59,7 +59,6 @@ function closeMenu(): void {
 function askStatus(status: JobStatus): void {
   closeMenu()
   pendingStatus.value = status
-  void nextTick(() => confirmCancelButton.value?.focus())
 }
 
 function closeConfirm(): void {
@@ -219,39 +218,15 @@ onMounted(load)
       </p>
     </article>
 
-    <div
-      v-if="pendingStatus !== null"
-      class="confirm"
-      role="dialog"
-      aria-modal="true"
-      data-testid="confirm-dialog"
-      @keydown.esc="closeConfirm"
-    >
-      <div class="confirm__panel">
-        <p class="confirm__text" data-testid="confirm-text">{{ confirmText }}</p>
-
-        <div class="confirm__actions">
-          <button
-            ref="confirmCancelButton"
-            type="button"
-            class="secondary"
-            data-testid="confirm-cancel"
-            @click="closeConfirm"
-          >
-            {{ t('common.cancel') }}
-          </button>
-          <button
-            type="button"
-            class="primary"
-            data-testid="confirm-ok"
-            :disabled="changing"
-            @click="confirmStatus"
-          >
-            {{ changing ? t('jobs.actions.changing') : t('common.confirm') }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ConfirmDialog
+      :open="pendingStatus !== null"
+      :message="confirmText"
+      :confirm-label="t('common.confirm')"
+      :cancel-label="t('common.cancel')"
+      :busy="changing"
+      @confirm="confirmStatus"
+      @cancel="closeConfirm"
+    />
   </main>
 </template>
 
@@ -432,37 +407,6 @@ onMounted(load)
   background: #fdecec;
   color: #b3261e;
   font-size: 13px;
-}
-
-.confirm {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgb(15 53 87 / 35%);
-}
-
-.confirm__panel {
-  width: 100%;
-  max-width: 380px;
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: 0 12px 40px rgb(15 53 87 / 24%);
-}
-
-.confirm__text {
-  margin-bottom: 20px;
-  font-size: 15px;
-}
-
-.confirm__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .primary {

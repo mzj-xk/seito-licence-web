@@ -33,6 +33,24 @@ const router = createRouter({
       meta: { titleKey: 'jobs.detail.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/parts',
+      name: 'part-list',
+      component: () => import('@/views/PartListView.vue'),
+      meta: { titleKey: 'parts.list.title' } satisfies AppRouteMeta,
+    },
+    {
+      path: '/parts/new',
+      name: 'part-create',
+      component: () => import('@/views/PartFormView.vue'),
+      meta: { titleKey: 'parts.form.createTitle' } satisfies AppRouteMeta,
+    },
+    {
+      path: '/parts/:code/edit',
+      name: 'part-edit',
+      component: () => import('@/views/PartFormView.vue'),
+      meta: { titleKey: 'parts.form.editTitle' } satisfies AppRouteMeta,
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),

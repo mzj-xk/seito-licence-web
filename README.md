@@ -55,18 +55,25 @@ src/
 ├── api/
 │   ├── http.ts             # axios 单实例、信封拆解、ApiError
 │   ├── jobs.ts             # 工单接口
+│   ├── parts.ts            # 零件接口（CRUD + 合用型号）
+│   ├── models.ts           # 型号接口
+│   ├── uploads.ts          # 图片上传
 │   ├── shops.ts            # 店铺接口
 │   ├── staff.ts            # 员工接口
 │   └── realtime.ts         # Socket.IO 客户端（/ws）
 ├── stores/
-│   └── jobs.ts             # 工单列表状态 + 实时事件处理
+│   ├── jobs.ts             # 工单列表状态 + 实时事件处理
+│   └── parts.ts            # 零件列表状态 + 筛选条件
 ├── views/
 │   ├── JobListView.vue     # 今日工单（5 色分类、空/错/加载态）
 │   ├── JobCreateView.vue   # 新建工单
 │   ├── JobDetailView.vue   # 工单详情
+│   ├── PartListView.vue    # 零件管理
+│   ├── PartFormView.vue    # 零件新建/编辑
 │   └── NotFoundView.vue
 ├── components/             # 可复用组件
-│   └── LocaleSwitcher.vue
+│   ├── LocaleSwitcher.vue
+│   └── ConfirmDialog.vue   # 二次确认弹窗（状态变更、删除）
 ├── types/                  # 领域类型与路由 meta 类型
 ├── utils/                  # 纯函数工具
 └── assets/                 # 全局样式与静态资源
@@ -79,6 +86,9 @@ src/
 | 今日工单 | `/jobs` | 拉取 `GET /api/jobs/today`，按 5 色分类展示；打开页面即连接 WebSocket |
 | 新建工单 | `/jobs/new` | 店铺/负责人下拉来自 `GET /api/shops`、`GET /api/staff`，创建后跳转详情 |
 | 工单详情 | `/jobs/:jobId` | `GET /api/jobs/{jobId}`，只读展示 + 状态操作（标记完成 / 取消 / 重新开启） |
+| 零件管理 | `/parts` | `GET /api/parts`，型号筛选、中英名搜索、按最少存量排序、软删除 |
+| 新建零件 | `/parts/new` | `POST /api/parts`，含图片上传（`POST /api/uploads`）与合用型号勾选 |
+| 编辑零件 | `/parts/:code/edit` | `GET` + `PATCH /api/parts/{code}`，编号不可修改 |
 
 实时更新：订阅后端 Socket.IO 命名空间 `/ws` 的 `job.created` / `job.updated` / `job.deleted` / `job.reassigned`（CloudEvents 1.0，纯结构化数据）。收到事件后按 `jobId` 重新拉取列表（事件不落库，断线重连也会重拉），文案由前端按 `type` + `jobNo` 用三语资源组装。
 
