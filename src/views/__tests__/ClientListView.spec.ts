@@ -2,8 +2,10 @@ import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
 import { clientsApi } from '@/api/clients'
+import { shopsApi } from '@/api/shops'
 import { ApiError } from '@/api/http'
 import type { ClientSummary } from '@/types/client'
+import type { ShopSummary } from '@/types/shop'
 import ClientListView from '../ClientListView.vue'
 
 vi.mock('@/api/clients', () => ({
@@ -13,6 +15,27 @@ vi.mock('@/api/clients', () => ({
     shops: vi.fn<() => Promise<unknown[]>>(),
   },
 }))
+
+vi.mock('@/api/shops', () => ({
+  shopsApi: {
+    list: vi.fn<() => Promise<ShopSummary[]>>(),
+    get: vi.fn<() => Promise<unknown>>(),
+    hardware: vi.fn<() => Promise<unknown>>(),
+  },
+}))
+
+const shop: ShopSummary = {
+  shopCode: 'SH001',
+  clientCode: 'C001',
+  clientName: '稻香集團',
+  name: '稻香-尖沙咀店',
+  nameEn: 'Rice Grain Restaurant - Tsim Sha Tsui',
+  address: '香港尖沙咀彌敦道63號',
+  contact: '陳生',
+  tel: '+852 2123 4567',
+  region: 'HK',
+  maActive: true,
+}
 
 const client: ClientSummary = {
   clientCode: 'C001',
@@ -41,6 +64,7 @@ describe('ClientListView', () => {
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
     vi.mocked(clientsApi.list).mockResolvedValue([client])
+    vi.mocked(shopsApi.list).mockResolvedValue([shop])
   })
 
   it('渲染客户行：名称、连锁、门店数', async () => {
@@ -76,6 +100,27 @@ describe('ClientListView', () => {
     await new Promise((resolve) => setTimeout(resolve, 350))
 
     expect(clientsApi.list).toHaveBeenCalledWith('稻香')
+  })
+
+  it('切换到门店模式显示门店卡片并链到门店详情', async () => {
+    const wrapper = mountList()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="mode-shops"]').trigger('click')
+    await flushPromises()
+
+    const row = wrapper.get('[data-testid="shop-SH001"]')
+    expect(row.text()).toContain('稻香-尖沙咀店')
+    expect(row.text()).toContain('稻香集團')
+
+    const link = wrapper
+      .findAllComponents(RouterLinkStub)
+      .find((item) => item.text() === '查看門店')
+
+    expect(link?.props('to')).toEqual({
+      name: 'shop-detail',
+      params: { shopCode: 'SH001' },
+    })
   })
 
   it('没有客户时显示空态', async () => {
