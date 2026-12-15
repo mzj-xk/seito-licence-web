@@ -1,6 +1,6 @@
 ---
 name: vue3-frontend
-description: Vue3 + TypeScript 前端开发规范：SFC/组合式 API、Pinia、路由、请求层、样式、测试与工程实践
+description: Vue3 + TypeScript 前端开发规范：SFC/组合式 API、Pinia、路由、请求层、三语国际化、样式、测试与工程实践
 allowed-tools:
   - read
   - grep
@@ -27,6 +27,7 @@ triggers:
 | 构建 | Vite 8.x | 不引入 webpack |
 | 语言 | TypeScript 6.x，`strict` | `vue-tsc --build` 做类型检查 |
 | 状态 | Pinia 4.x | setup store 写法 |
+| 国际化 | vue-i18n 11.x | **强制三语**：zh-CN / zh-TW / en，见 §9 |
 | 路由 | Vue Router 5.x | 懒加载 + meta 类型扩展 |
 | 请求 | axios（单实例封装） | 拦截器统一处理信封与错误 |
 | 实时 | socket.io-client | 与后端 `/ws` 命名空间对接 |
@@ -212,7 +213,24 @@ src/
 
 ---
 
-## 9. 测试规范
+## 9. 国际化（强制）
+
+本仓库**必须**同时支持 **简体中文 `zh-CN`、繁体中文 `zh-TW`、英文 `en`**，任何新增文案都必须三语齐全。
+
+- 统一用 `vue-i18n`（`legacy: false` + Composition API）。实例、语言列表、切换逻辑在 `src/i18n/index.ts`；文案在 `src/i18n/messages/<locale>.ts`。
+- 类型约束：`zh-CN.ts` 导出 `MessageSchema`，其余语言用 `const en: MessageSchema = {…}` 声明，**漏键或键名不一致会在 `vue-tsc` 阶段报错**。
+- 组件内统一 `const { t } = useI18n()`，模板写 `{{ t('domain.key') }}`。**禁止硬编码任何用户可见文案**，包括按钮文字、占位符、`aria-label`、`title`、空态/加载态、错误提示、Toast、确认弹窗。
+- 键名按「域.模块.含义」三层 camelCase：`common.save`、`jobs.list.empty`。同一含义只保留一个键，禁止复制近似键。
+- 插值用 i18n 语法（`{url}`），禁止字符串拼接或模板字面量拼句子（会破坏其他语言的语序）。
+- 语言切换统一调用 `setLocale()`：写入 `localStorage['seito.locale']`、更新 `i18n.global.locale`、同步 `<html lang>`。组件里不要直接改 `locale.value`。
+- 默认语言 `zh-TW`（港澳业务）；无持久化值时按 `navigator.language` 推断（`zh-TW`/`zh-HK`/`zh-Hant` → 繁体，其余 `zh` → 简体，`en` → 英文），再回退默认。
+- 日期/数字展示用 `d()` / `n()` 配合 `datetimeFormats`（时区固定 `Asia/Hong_Kong`）或 `Intl`，禁止手写 `YYYY-MM-DD` 拼接。
+- 语言名（简体中文 / 繁體中文 / English）按母语展示，不参与翻译。
+- 新增或修改文案必须同步三个语言文件，并跑通 `src/i18n/__tests__/messages.spec.ts`（键一致性 + 非空校验）。
+
+---
+
+## 10. 测试规范
 
 - 组件测试用 `@vue/test-utils` 的 `mount`，断言**用户可见行为**（文本、事件、DOM 状态），不断言内部实现细节。
 - 依赖网络的地方用 `vi.mock('@/api/jobs')` 或 MSW mock，不在单测里发真实请求。
@@ -223,7 +241,7 @@ src/
 
 ---
 
-## 10. 工程与质量门禁
+## 11. 工程与质量门禁
 
 - `package.json` scripts 保持模板约定：`dev`、`build`（含 `type-check`）、`preview`、`test:unit`、`lint`、`format`。
 - 提交前必须通过：`npm run lint`、`npm run type-check`、`npm run test:unit`、`npm run build`。
@@ -234,7 +252,7 @@ src/
 
 ---
 
-## 11. 安全基线
+## 12. 安全基线
 
 - 禁止对用户输入使用 `v-html`；确需渲染富文本时先经 DOMPurify 消毒。
 - token 存内存（Pinia）+ 必要的持久化策略，避免长期放 `localStorage`；刷新 token 走独立接口。
@@ -244,7 +262,7 @@ src/
 
 ---
 
-## 12. 与后端契约对接（本仓库）
+## 13. 与后端契约对接（本仓库）
 
 后端 `seito-licence-server` 的约定：
 
@@ -256,7 +274,7 @@ src/
 
 ---
 
-## 13. 常见反模式（出现即需指出）
+## 14. 常见反模式（出现即需指出）
 
 - 组件里直接 `import axios` 或 `fetch` 散落请求。
 - 用 `index` 当 `v-for` 的 key。
@@ -265,20 +283,24 @@ src/
 - 在模板里写 `a && b ? c : d` 嵌套三元与函数调用。
 - 用 `any` 抹平后端响应类型，或 `as` 强转后端字段。
 - 直接展示后端 `message`（英文/技术信息）给用户。
+- 模板或脚本里硬编码中文/英文文案，或只给一种语言加了键。
+- 用字符串拼接生成句子（`t('a') + name`），破坏其他语言语序。
+- 直接改 `locale.value` 而不走 `setLocale()`（不持久化、`<html lang>` 不同步）。
 - 每个页面各自处理 401/403，而不是拦截器统一处理。
 - 全局样式污染、`:deep()` 满天飞、`!important` 兜底。
 - 为了过 CI 关闭 lint 规则或跳过 type-check。
 
 ---
 
-## 14. 交付前自检清单
+## 15. 交付前自检清单
 
 1. 组件是否 `<script setup lang="ts">`、props/emits 有类型、`v-for` key 稳定？
 2. 请求是否走 `src/api`、错误是否被处理、类型是否与后端契约一致？
 3. 跨组件状态是否放 Pinia、组件内状态是否保持局部？
 4. 副作用（定时器、socket、事件监听）是否在卸载时清理？
-5. 是否覆盖加载态、空态、错误态、权限隐藏？
-6. 是否新增/更新了对应测试？
-7. `npm run lint`、`npm run type-check`、`npm run test:unit`、`npm run build` 是否全部通过？
+5. 新增文案是否三语齐全（zh-CN / zh-TW / en）、键名符合「域.模块.含义」、无硬编码文本？
+6. 是否覆盖加载态、空态、错误态、权限隐藏？
+7. 是否新增/更新了对应测试？
+8. `npm run lint`、`npm run type-check`、`npm run test:unit`、`npm run build` 是否全部通过？
 
 完成实现后，向用户报告：改动文件、关键设计决策、验证命令及结果；未覆盖的风险点明确列出。
