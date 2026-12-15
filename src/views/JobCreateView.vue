@@ -3,18 +3,19 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
-import { shopsApi } from '@/api/shops'
+import { clientsApi } from '@/api/clients'
 import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { JobPriority } from '@/types/job'
-import type { ShopSummary, StaffSummary } from '@/types/job'
+import type { ClientSummary } from '@/types/client'
+import type { StaffSummary } from '@/types/job'
 
 const { t } = useI18n()
 const router = useRouter()
 const store = useJobStore()
 
-const shops = ref<ShopSummary[]>([])
+const clients = ref<ClientSummary[]>([])
 const staff = ref<StaffSummary[]>([])
 const submitting = ref(false)
 const errorCode = ref<number | null>(null)
@@ -36,11 +37,11 @@ const canSubmit = computed(
 
 onMounted(async () => {
   try {
-    const [shopList, staffList] = await Promise.all([
-      shopsApi.list(),
+    const [clientList, staffList] = await Promise.all([
+      clientsApi.list(),
       staffApi.list(),
     ])
-    shops.value = shopList
+    clients.value = clientList
     staff.value = staffList
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
@@ -96,11 +97,11 @@ async function submit(): Promise<void> {
             {{ t('jobs.form.shopPlaceholder') }}
           </option>
           <option
-            v-for="shop in shops"
-            :key="shop.clientCode"
-            :value="shop.clientCode"
+            v-for="client in clients"
+            :key="client.clientCode"
+            :value="client.clientCode"
           >
-            {{ shop.clientCode }} · {{ shop.name }}
+            {{ client.clientCode }} · {{ client.name }}
           </option>
         </select>
       </label>

@@ -14,7 +14,28 @@ export const en: MessageSchema = {
   },
   nav: {
     jobs: 'Jobs',
+    clients: 'Clients',
     parts: 'Parts',
+  },
+  clients: {
+    list: {
+      title: 'Clients',
+      subtitle: 'Pick a client to see its registered hardware',
+      searchPlaceholder: 'Search by client name or code',
+      empty: 'No matching clients',
+      code: 'Client code',
+      name: 'Client name',
+      region: 'Region',
+      contact: 'Contact',
+      deviceCount: 'Devices',
+      actions: 'Actions',
+      viewHardware: 'View hardware',
+    },
+    region: {
+      HK: 'Hong Kong',
+      MO: 'Macau',
+      CN: 'Mainland China',
+    },
   },
   jobs: {
     list: {
@@ -51,8 +72,8 @@ export const en: MessageSchema = {
     },
     form: {
       title: 'New job',
-      shop: 'Shop',
-      shopPlaceholder: 'Select a shop',
+      shop: 'Client',
+      shopPlaceholder: 'Select a client',
       assignee: 'Engineer',
       assigneePlaceholder: 'Select an engineer',
       problem: 'Reported problem',
@@ -70,7 +91,7 @@ export const en: MessageSchema = {
     detail: {
       title: 'Job detail',
       backToList: 'Back to list',
-      shop: 'Shop',
+      shop: 'Client',
       address: 'Address',
       contact: 'Contact / phone',
       problem: 'Reported problem',
@@ -84,7 +105,7 @@ export const en: MessageSchema = {
       notSet: 'Not provided',
     },
     validation: {
-      shopRequired: 'Select a shop',
+      shopRequired: 'Select a client',
       assigneeRequired: 'Select an engineer',
       problemRequired: 'Describe the reported problem',
     },
@@ -141,6 +162,26 @@ export const en: MessageSchema = {
       delete: 'Delete part {code}? It will no longer appear in the list.',
     },
   },
+  hardware: {
+    list: {
+      title: 'Client hardware',
+      subtitle: 'Registered devices, warranty scope and serial numbers',
+      empty: 'This client has no registered devices yet',
+      back: 'Back to clients',
+      total: '{count} devices',
+    },
+    warranty: {
+      PARTS_AND_LABOUR: 'Parts & labour',
+      LABOUR_ONLY: 'Labour only',
+    },
+    status: {
+      SEITO_EQUIPMENT: 'Loaned unit',
+    },
+    card: {
+      sn: 'SN',
+      noCategory: 'Uncategorised',
+    },
+  },
   errors: {
     unknown: 'Something went wrong. Please try again.',
     network: 'Network error. Check your connection and retry.',
@@ -156,7 +197,7 @@ export const en: MessageSchema = {
     jobNotFound: 'Job not found',
     hardwareNotFound: 'Hardware not found',
     serviceRecordNotFound: 'Service record not found',
-    shopNotFound: 'Shop not found',
+    clientNotFound: 'Client not found',
     staffNotFound: 'Engineer not found',
     partNotFound: 'Part not found',
     modelNotFound: 'Model not found',

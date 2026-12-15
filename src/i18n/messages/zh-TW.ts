@@ -14,7 +14,28 @@ export const zhTW: MessageSchema = {
   },
   nav: {
     jobs: '工單',
+    clients: '客戶',
     parts: '零件',
+  },
+  clients: {
+    list: {
+      title: '客戶',
+      subtitle: '選擇客戶查看已登記硬體',
+      searchPlaceholder: '搜尋客戶名稱或編號',
+      empty: '沒有符合條件的客戶',
+      code: '客戶編號',
+      name: '客戶名稱',
+      region: '地區',
+      contact: '聯絡人',
+      deviceCount: '設備數',
+      actions: '操作',
+      viewHardware: '查看硬體',
+    },
+    region: {
+      HK: '香港',
+      MO: '澳門',
+      CN: '內地',
+    },
   },
   jobs: {
     list: {
@@ -51,8 +72,8 @@ export const zhTW: MessageSchema = {
     },
     form: {
       title: '新增工單',
-      shop: '店舖',
-      shopPlaceholder: '請選擇店舖',
+      shop: '客戶',
+      shopPlaceholder: '請選擇客戶',
       assignee: '負責人',
       assigneePlaceholder: '請選擇負責人',
       problem: '報修問題',
@@ -70,7 +91,7 @@ export const zhTW: MessageSchema = {
     detail: {
       title: '工單詳情',
       backToList: '返回列表',
-      shop: '店舖',
+      shop: '客戶',
       address: '地址',
       contact: '聯絡人 / 電話',
       problem: '報修問題',
@@ -84,7 +105,7 @@ export const zhTW: MessageSchema = {
       notSet: '未填寫',
     },
     validation: {
-      shopRequired: '請選擇店舖',
+      shopRequired: '請選擇客戶',
       assigneeRequired: '請選擇負責人',
       problemRequired: '請填寫報修問題',
     },
@@ -141,6 +162,26 @@ export const zhTW: MessageSchema = {
       delete: '確認刪除零件 {code}？刪除後不再出現在列表中。',
     },
   },
+  hardware: {
+    list: {
+      title: '客戶硬體',
+      subtitle: '已登記設備的分類、保養範圍與序號',
+      empty: '此客戶尚未登記任何設備',
+      back: '返回客戶列表',
+      total: '共 {count} 台設備',
+    },
+    warranty: {
+      PARTS_AND_LABOUR: '人工及零件',
+      LABOUR_ONLY: '只包人工',
+    },
+    status: {
+      SEITO_EQUIPMENT: '借機',
+    },
+    card: {
+      sn: 'SN',
+      noCategory: '未分類',
+    },
+  },
   errors: {
     unknown: '操作失敗，請稍後重試',
     network: '網路異常，請檢查連線後重試',
@@ -156,7 +197,7 @@ export const zhTW: MessageSchema = {
     jobNotFound: '工單不存在',
     hardwareNotFound: '找不到該硬體',
     serviceRecordNotFound: '維修單不存在',
-    shopNotFound: '店舖不存在',
+    clientNotFound: '客戶不存在',
     staffNotFound: '員工不存在',
     partNotFound: '零件不存在',
     modelNotFound: '型號不存在',

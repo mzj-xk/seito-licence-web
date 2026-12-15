@@ -12,7 +12,28 @@ export const zhCN = {
   },
   nav: {
     jobs: '工单',
+    clients: '客户',
     parts: '零件',
+  },
+  clients: {
+    list: {
+      title: '客户',
+      subtitle: '选择客户查看已登记硬件',
+      searchPlaceholder: '搜索客户名称或编号',
+      empty: '没有符合条件的客户',
+      code: '客户编号',
+      name: '客户名称',
+      region: '地区',
+      contact: '联系人',
+      deviceCount: '设备数',
+      actions: '操作',
+      viewHardware: '查看硬件',
+    },
+    region: {
+      HK: '香港',
+      MO: '澳门',
+      CN: '内地',
+    },
   },
   jobs: {
     list: {
@@ -49,8 +70,8 @@ export const zhCN = {
     },
     form: {
       title: '新建工单',
-      shop: '店铺',
-      shopPlaceholder: '请选择店铺',
+      shop: '客户',
+      shopPlaceholder: '请选择客户',
       assignee: '负责人',
       assigneePlaceholder: '请选择负责人',
       problem: '报修问题',
@@ -68,7 +89,7 @@ export const zhCN = {
     detail: {
       title: '工单详情',
       backToList: '返回列表',
-      shop: '店铺',
+      shop: '客户',
       address: '地址',
       contact: '联系人 / 电话',
       problem: '报修问题',
@@ -82,7 +103,7 @@ export const zhCN = {
       notSet: '未填写',
     },
     validation: {
-      shopRequired: '请选择店铺',
+      shopRequired: '请选择客户',
       assigneeRequired: '请选择负责人',
       problemRequired: '请填写报修问题',
     },
@@ -139,6 +160,26 @@ export const zhCN = {
       delete: '确认删除零件 {code}？删除后不再出现在列表中。',
     },
   },
+  hardware: {
+    list: {
+      title: '客户硬件',
+      subtitle: '已登记设备的分类、保养范围与序号',
+      empty: '此客户尚未登记任何设备',
+      back: '返回客户列表',
+      total: '共 {count} 台设备',
+    },
+    warranty: {
+      PARTS_AND_LABOUR: '人工及零件',
+      LABOUR_ONLY: '只包人工',
+    },
+    status: {
+      SEITO_EQUIPMENT: '借机',
+    },
+    card: {
+      sn: 'SN',
+      noCategory: '未分类',
+    },
+  },
   errors: {
     unknown: '操作失败，请稍后重试',
     network: '网络异常，请检查连接后重试',
@@ -154,7 +195,7 @@ export const zhCN = {
     jobNotFound: '工单不存在',
     hardwareNotFound: '找不到该硬件',
     serviceRecordNotFound: '维修单不存在',
-    shopNotFound: '店铺不存在',
+    clientNotFound: '客户不存在',
     staffNotFound: '员工不存在',
     partNotFound: '零件不存在',
     modelNotFound: '型号不存在',

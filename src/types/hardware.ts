@@ -1,0 +1,42 @@
+/** 保養範圍（PRD P07 卡片右上角標籤） */
+export const WARRANTY_SCOPES = ['PARTS_AND_LABOUR', 'LABOUR_ONLY'] as const
+
+export type WarrantyScope = (typeof WARRANTY_SCOPES)[number]
+
+/** 設備歸屬（PRD P14 借機） */
+export const EQUIPMENT_STATUSES = ['CUSTOMER', 'SEITO_EQUIPMENT'] as const
+
+export type EquipmentStatus = (typeof EQUIPMENT_STATUSES)[number]
+
+export interface EquipmentTypeSummary {
+  code: string
+  nameZh: string
+  nameEn: string | null
+}
+
+export interface HardwareModelSummary {
+  code: string
+  nameZh: string
+  nameEn: string | null
+  brand: string | null
+}
+
+/** 單張硬體卡片（PRD P07） */
+export interface HardwareItem {
+  id: string
+  sn: string
+  model: HardwareModelSummary
+  equipmentType: EquipmentTypeSummary | null
+  warrantyScope: WarrantyScope
+  equipmentStatus: EquipmentStatus
+  warrantyEnd: string | null
+  location: string | null
+}
+
+export interface ClientHardware {
+  client: {
+    clientCode: string
+    name: string
+  }
+  hardware: HardwareItem[]
+}

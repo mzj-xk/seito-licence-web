@@ -49,10 +49,6 @@ export interface JobShop {
   lng: number | null
 }
 
-export interface ShopSummary extends JobShop {
-  maActive: boolean
-}
-
 export interface StaffSummary {
   staffId: string
   name: string

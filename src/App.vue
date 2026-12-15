@@ -12,6 +12,9 @@ const { t } = useI18n()
       <strong>{{ t('common.appName') }}</strong>
       <nav class="app-nav">
         <RouterLink :to="{ name: 'job-list' }">{{ t('nav.jobs') }}</RouterLink>
+        <RouterLink :to="{ name: 'client-list' }">
+          {{ t('nav.clients') }}
+        </RouterLink>
         <RouterLink :to="{ name: 'part-list' }">{{ t('nav.parts') }}</RouterLink>
       </nav>
     </div>
@@ -25,23 +28,30 @@ const { t } = useI18n()
 .app-header__left {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 32px;
 }
 
 .app-nav {
   display: flex;
-  gap: 16px;
+  gap: 28px;
 }
 
 .app-nav a {
-  color: rgb(255 255 255 / 78%);
-  font-size: 14px;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  color: rgb(255 255 255 / 80%);
+  font-size: 16px;
+  font-weight: 500;
   text-decoration: none;
 }
 
 .app-nav a:hover,
 .app-nav a.router-link-active {
   color: #fff;
+}
+
+.app-nav a.router-link-active {
+  border-bottom-color: #fff;
 }
 
 .app-header {

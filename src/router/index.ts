@@ -33,6 +33,18 @@ const router = createRouter({
       meta: { titleKey: 'jobs.detail.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/clients',
+      name: 'client-list',
+      component: () => import('@/views/ClientListView.vue'),
+      meta: { titleKey: 'clients.list.title' } satisfies AppRouteMeta,
+    },
+    {
+      path: '/clients/:clientCode/hardware',
+      name: 'client-hardware',
+      component: () => import('@/views/ClientHardwareView.vue'),
+      meta: { titleKey: 'hardware.list.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/parts',
       name: 'part-list',
       component: () => import('@/views/PartListView.vue'),

@@ -4,14 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { jobsApi } from '@/api/jobs'
-import { shopsApi } from '@/api/shops'
+import { clientsApi } from '@/api/clients'
 import { staffApi } from '@/api/staff'
 import { ApiError } from '@/api/http'
-import type { JobDetail, ShopSummary, StaffSummary } from '@/types/job'
+import type { ClientSummary } from '@/types/client'
+import type { JobDetail, StaffSummary } from '@/types/job'
 import JobCreateView from '../JobCreateView.vue'
 
-vi.mock('@/api/shops', () => ({
-  shopsApi: { list: vi.fn<() => Promise<ShopSummary[]>>() },
+vi.mock('@/api/clients', () => ({
+  clientsApi: { list: vi.fn<() => Promise<ClientSummary[]>>() },
 }))
 vi.mock('@/api/staff', () => ({
   staffApi: { list: vi.fn<() => Promise<StaffSummary[]>>() },
@@ -111,7 +112,7 @@ describe('JobCreateView', () => {
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
 
-    vi.mocked(shopsApi.list).mockResolvedValue([
+    vi.mocked(clientsApi.list).mockResolvedValue([
       {
         clientCode: 'C001',
         name: '稻香-尖沙咀店',
@@ -122,6 +123,7 @@ describe('JobCreateView', () => {
         lat: 22.3,
         lng: 114.1,
         maActive: true,
+        deviceCount: 4,
       },
     ])
     vi.mocked(staffApi.list).mockResolvedValue([
