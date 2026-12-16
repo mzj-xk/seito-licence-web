@@ -8,9 +8,13 @@ const ERROR_KEYS: Readonly<Record<number, MessageKey>> = {
   0: 'errors.network',
   400100: 'errors.validation',
   400101: 'errors.invalidOpId',
+  400102: 'errors.staffEmailMissing',
   401100: 'errors.unauthorized',
   401101: 'errors.sessionRevoked',
   401102: 'errors.sessionExpired',
+  401103: 'errors.otpInvalid',
+  401104: 'errors.otpExpired',
+  401105: 'errors.otpAttemptsExceeded',
   403100: 'errors.forbidden',
   403101: 'errors.geofence',
   403102: 'errors.jobStateInvalid',
@@ -30,6 +34,7 @@ const ERROR_KEYS: Readonly<Record<number, MessageKey>> = {
   415100: 'errors.unsupportedMediaType',
   429100: 'errors.rateLimited',
   500100: 'errors.server',
+  500101: 'errors.mailSendFailed',
 }
 
 export function errorMessageKey(code: number | null): MessageKey {

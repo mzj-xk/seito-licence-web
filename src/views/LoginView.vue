@@ -1,27 +1,74 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { authApi } from '@/api/auth'
+import { errorCodeOf } from '@/api/http'
+import ErrorAlert from '@/components/ErrorAlert.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
 const router = useRouter()
+const auth = useAuthStore()
+
+const step = ref<'staff' | 'code'>('staff')
+const sending = ref(false)
+const verifying = ref(false)
+const errorCode = ref<number | null>(null)
+const emailMasked = ref('')
 
 const form = reactive({
-  username: '',
-  password: '',
+  staffId: '',
+  code: '',
 })
 
-const canSubmit = computed(
-  () => form.username.trim() !== '' && form.password !== '',
-)
+const canSend = computed(() => form.staffId.trim() !== '')
+const canVerify = computed(() => /^\d{6}$/.test(form.code.trim()))
 
-async function submit(): Promise<void> {
-  if (!canSubmit.value) {
+async function sendOtp(): Promise<void> {
+  if (!canSend.value || sending.value) {
     return
   }
 
-  await router.push({ name: 'job-list' })
+  sending.value = true
+  errorCode.value = null
+
+  try {
+    const result = await authApi.sendOtp(form.staffId.trim())
+    emailMasked.value = result.emailMasked
+    form.code = ''
+    step.value = 'code'
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    sending.value = false
+  }
+}
+
+async function verify(): Promise<void> {
+  if (!canVerify.value || verifying.value) {
+    return
+  }
+
+  verifying.value = true
+  errorCode.value = null
+
+  try {
+    const result = await authApi.verifyOtp(form.staffId.trim(), form.code.trim())
+    auth.signIn(result)
+    await router.push({ name: 'job-list' })
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    verifying.value = false
+  }
+}
+
+function changeStaff(): void {
+  step.value = 'staff'
+  form.code = ''
+  errorCode.value = null
 }
 </script>
 
@@ -35,30 +82,23 @@ async function submit(): Promise<void> {
       <h1 class="login__title">{{ t('common.appName') }}</h1>
       <p class="login__subtitle">{{ t('common.subtitle') }}</p>
 
+      <ErrorAlert :code="errorCode" test-id="login-error" />
+
       <el-form
+        v-if="step === 'staff'"
         class="login__form"
         :model="form"
         label-position="top"
         novalidate
-        @submit.prevent="submit"
+        @submit.prevent="sendOtp"
       >
-        <el-form-item :label="t('login.username')">
+        <el-form-item :label="t('login.staffId')">
           <el-input
-            v-model="form.username"
+            v-model="form.staffId"
             autocomplete="username"
-            :placeholder="t('login.usernamePlaceholder')"
-            data-testid="login-username"
-          />
-        </el-form-item>
-
-        <el-form-item :label="t('login.password')">
-          <el-input
-            v-model="form.password"
-            type="password"
-            show-password
-            autocomplete="current-password"
-            :placeholder="t('login.passwordPlaceholder')"
-            data-testid="login-password"
+            :maxlength="32"
+            :placeholder="t('login.staffIdPlaceholder')"
+            data-testid="login-staff-id"
           />
         </el-form-item>
 
@@ -66,11 +106,62 @@ async function submit(): Promise<void> {
           class="login__submit"
           native-type="submit"
           type="primary"
-          :disabled="!canSubmit"
-          data-testid="login-submit"
+          :disabled="!canSend"
+          :loading="sending"
+          data-testid="login-send-code"
         >
-          {{ t('login.submit') }}
+          {{ sending ? t('login.sending') : t('login.sendCode') }}
         </el-button>
+      </el-form>
+
+      <el-form
+        v-else
+        class="login__form"
+        :model="form"
+        label-position="top"
+        novalidate
+        @submit.prevent="verify"
+      >
+        <p class="login__hint" data-testid="login-sent-to">
+          {{ t('login.sentTo', { email: emailMasked, minutes: 10 }) }}
+        </p>
+
+        <el-form-item :label="t('login.code')">
+          <el-input
+            v-model="form.code"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            :maxlength="6"
+            :placeholder="t('login.codePlaceholder')"
+            data-testid="login-code"
+          />
+        </el-form-item>
+
+        <el-button
+          class="login__submit"
+          native-type="submit"
+          type="primary"
+          :disabled="!canVerify"
+          :loading="verifying"
+          data-testid="login-verify"
+        >
+          {{ verifying ? t('login.verifying') : t('login.verify') }}
+        </el-button>
+
+        <div class="login__links">
+          <el-button
+            link
+            type="primary"
+            :disabled="sending"
+            data-testid="login-resend"
+            @click="sendOtp"
+          >
+            {{ sending ? t('login.sending') : t('login.resend') }}
+          </el-button>
+          <el-button link data-testid="login-change-staff" @click="changeStaff">
+            {{ t('login.changeStaff') }}
+          </el-button>
+        </div>
       </el-form>
     </section>
   </main>
@@ -116,6 +207,13 @@ async function submit(): Promise<void> {
   font-size: 13px;
 }
 
+.login__hint {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .login__form .el-form-item {
   margin-bottom: 18px;
 }
@@ -123,5 +221,11 @@ async function submit(): Promise<void> {
 .login__submit {
   width: 100%;
   margin-top: 4px;
+}
+
+.login__links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
 }
 </style>

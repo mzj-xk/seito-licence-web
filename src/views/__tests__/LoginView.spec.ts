@@ -1,8 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
+import { authApi } from '@/api/auth'
+import { ApiError } from '@/api/http'
 import LoginView from '../LoginView.vue'
+
+vi.mock('@/api/auth', () => ({
+  authApi: {
+    sendOtp: vi.fn<() => Promise<unknown>>(),
+    verifyOtp: vi.fn<() => Promise<unknown>>(),
+  },
+}))
 
 async function mountLogin() {
   const router = createRouter({
@@ -21,40 +31,122 @@ async function mountLogin() {
   return { wrapper, router }
 }
 
+async function requestCode(wrapper: Awaited<ReturnType<typeof mountLogin>>['wrapper']) {
+  await wrapper.get('[data-testid="login-staff-id"]').setValue('0001234')
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
+}
+
 describe('LoginView', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    localStorage.clear()
     i18n.global.locale.value = 'zh-TW'
+    vi.mocked(authApi.sendOtp).mockResolvedValue({
+      emailMasked: 'z***@seitopos.com',
+      expiresAt: '2026-12-16T10:00:00.000Z',
+    })
   })
 
-  it('账号或密码为空时登录按钮禁用', async () => {
+  it('工号为空时「获取验证码」禁用', async () => {
     const { wrapper } = await mountLogin()
 
-    expect(wrapper.get('[data-testid="login-submit"]').attributes('disabled')).toBeDefined()
+    expect(
+      wrapper.get('[data-testid="login-send-code"]').attributes('disabled'),
+    ).toBeDefined()
 
-    await wrapper.get('[data-testid="login-username"]').setValue('1000001')
-    expect(wrapper.get('[data-testid="login-submit"]').attributes('disabled')).toBeDefined()
-
-    await wrapper.get('[data-testid="login-password"]').setValue('secret')
-    expect(wrapper.get('[data-testid="login-submit"]').attributes('disabled')).toBeUndefined()
+    await wrapper.get('[data-testid="login-staff-id"]').setValue('0001234')
+    expect(
+      wrapper.get('[data-testid="login-send-code"]').attributes('disabled'),
+    ).toBeUndefined()
   })
 
-  it('账号与密码都填好后登录，跳转到工单列表', async () => {
-    const { wrapper, router } = await mountLogin()
+  it('提交工号后发码，进入验证码步骤并显示脱敏邮箱', async () => {
+    const { wrapper } = await mountLogin()
 
-    await wrapper.get('[data-testid="login-username"]').setValue('1000001')
-    await wrapper.get('[data-testid="login-password"]').setValue('secret')
+    await requestCode(wrapper)
+
+    expect(authApi.sendOtp).toHaveBeenCalledWith('0001234')
+    expect(wrapper.get('[data-testid="login-sent-to"]').text()).toContain(
+      'z***@seitopos.com',
+    )
+    expect(wrapper.find('[data-testid="login-code"]').exists()).toBe(true)
+  })
+
+  it('工号不存在时显示错误文案，停留在第一步', async () => {
+    vi.mocked(authApi.sendOtp).mockRejectedValue(new ApiError(404104, 'not found'))
+
+    const { wrapper } = await mountLogin()
+    await requestCode(wrapper)
+
+    expect(wrapper.get('[data-testid="login-error"]').text()).toContain(
+      '員工不存在',
+    )
+    expect(wrapper.find('[data-testid="login-code"]').exists()).toBe(false)
+  })
+
+  it('验证码不足 6 位时「登录」禁用', async () => {
+    const { wrapper } = await mountLogin()
+    await requestCode(wrapper)
+
+    await wrapper.get('[data-testid="login-code"]').setValue('123')
+    expect(
+      wrapper.get('[data-testid="login-verify"]').attributes('disabled'),
+    ).toBeDefined()
+
+    await wrapper.get('[data-testid="login-code"]').setValue('123456')
+    expect(
+      wrapper.get('[data-testid="login-verify"]').attributes('disabled'),
+    ).toBeUndefined()
+  })
+
+  it('验证码错误时显示错误文案', async () => {
+    vi.mocked(authApi.verifyOtp).mockRejectedValue(new ApiError(401103, 'bad code'))
+
+    const { wrapper } = await mountLogin()
+    await requestCode(wrapper)
+    await wrapper.get('[data-testid="login-code"]').setValue('000000')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(router.currentRoute.value.name).toBe('job-list')
+    expect(wrapper.get('[data-testid="login-error"]').text()).toContain(
+      '驗證碼不正確',
+    )
   })
 
-  it('只输入空格不算填写账号', async () => {
+  it('验证码正确时保存 token 并跳转工单列表', async () => {
+    vi.mocked(authApi.verifyOtp).mockResolvedValue({
+      token: 'token-abc',
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+      staff: {
+        staffId: '0001234',
+        name: 'Zoey',
+        nameEn: null,
+        position: '現場支援工程師',
+        initials: 'Z',
+      },
+    })
+
+    const { wrapper, router } = await mountLogin()
+    await requestCode(wrapper)
+    await wrapper.get('[data-testid="login-code"]').setValue('123456')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(authApi.verifyOtp).toHaveBeenCalledWith('0001234', '123456')
+    expect(router.currentRoute.value.name).toBe('job-list')
+    expect(localStorage.getItem('seito.session')).toContain('token-abc')
+  })
+
+  it('「更换工号」回到第一步并清空验证码', async () => {
     const { wrapper } = await mountLogin()
+    await requestCode(wrapper)
+    await wrapper.get('[data-testid="login-code"]').setValue('123456')
 
-    await wrapper.get('[data-testid="login-username"]').setValue('   ')
-    await wrapper.get('[data-testid="login-password"]').setValue('secret')
+    await wrapper.get('[data-testid="login-change-staff"]').trigger('click')
 
-    expect(wrapper.get('[data-testid="login-submit"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid="login-staff-id"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="login-code"]').exists()).toBe(false)
   })
 })
