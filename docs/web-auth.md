@@ -1,6 +1,6 @@
 # Web 端路由鉴权开发文档
 
-> 状态：实施中（P1–P4 已完成；P5 后端鉴权未排期）
+> 状态：实施中（P1–P5 已完成；P5 处于 `AUTH_ENFORCE=false` 灰度阶段）
 > 范围：`seito-licence-web`（Vue 3 SPA）
 > 前置提交：`3056263 feat: 登录页改为 OTP 两步流程`
 
@@ -222,6 +222,7 @@ beforeEach(to):
 | `src/api/__tests__/http.spec.ts` | `applyAuthHeader` 注入测试（§7.2 用例 1–2） | ✅ P2 |
 | `src/api/__tests__/http-session.spec.ts` | 会话失效码触发 / 不触发 handler（§7.2 用例 3–4） | ✅ P4 |
 | `src/api/__tests__/session.spec.ts` | 登出、提示、回跳与重复 401 去重 | ✅ P4 |
+| `src/api/__tests__/realtime.spec.ts` | 握手 token 透传与断开清理 | ✅ P5 |
 | `src/stores/__tests__/auth.spec.ts` | 会话持久化、过期判定、登出、启动清理 | ✅ P1 |
 | `src/__tests__/App.spec.ts` | 顶栏账号菜单与退出登录 | ✅ P1 |
 | `docs/web-auth.md` | 本文档 | ✅ |
@@ -239,6 +240,8 @@ beforeEach(to):
 | `src/App.vue` | 顶栏右侧增加账号菜单（`el-dropdown`）：显示 `staff.name` + 工号，菜单项「退出登录」→ `signOut()` + 跳登录页 | ✅ P1 |
 | `src/i18n/messages/{zh-CN,zh-TW,en}.ts` | 新增 `auth.signOut` 与 `auth.sessionExpired`（三语齐全） | ✅ P1 / P4 |
 | `src/views/__tests__/LoginView.spec.ts` | 补「带 `redirect` 时回跳原页面」「非法 `redirect` 被忽略」两例 | ✅ P3 |
+| `src/api/realtime.ts` | `connectRealtime()` 增加 token 参数，握手带 `auth.token`；未登录时不带 | ✅ P5 |
+| `src/stores/jobs.ts` | `connect()` 把当前 token 传给 `connectRealtime()` | ✅ P5 |
 
 ### 6.3 新增 i18n 键（三语）
 
@@ -285,6 +288,10 @@ beforeEach(to):
 
 在 `LoginView.spec.ts` 增加：挂载时路由为 `/?redirect=/parts`，登录成功后 `router.currentRoute.value.name === 'part-list'`；`?redirect=//evil.com` 时回落到 `job-list`。
 
+### 7.4 WebSocket 握手（P5）
+
+`src/api/__tests__/realtime.spec.ts`：有 token 时 `io()` 收到 `auth: { token }`；未登录时 `auth` 为 `undefined`；`disconnect()` 会移除监听并关闭连接。
+
 ---
 
 ## 8. 安全边界（必须明确）
@@ -302,8 +309,8 @@ beforeEach(to):
 
 | 优先级 | 事项 | 说明 |
 |---|---|---|
-| P0 | 后端 `SessionGuard` | 前端守卫上线后立即跟进，否则鉴权形同虚设 |
-| P0 | WebSocket 握手鉴权 | `io(url, { auth: { token } })` + 服务端 `handleConnection` 校验；否则 Guard 上线后实时推送会静默失效 |
+| P0 | 后端 `SessionGuard` | ✅ 已实现（`AUTH_ENFORCE` 默认 `false`，灰度观察中） |
+| P0 | WebSocket 握手鉴权 | ✅ 已实现：服务端校验 `auth.token`，前端 `connectRealtime()` 第三参传入 |
 | P2 | 多标签页同步 | 监听 `storage` 事件，发现 `seito.session` 被删则同步 `signOut()` |
 | P2 | 会话持久化 | 后端 `AuthStore` 目前是进程内存，重启即失效；多实例部署需换 Redis / 数据库 |
 
@@ -319,7 +326,7 @@ beforeEach(to):
 | P2 | 请求注入 `Authorization` | ✅ 已完成 |
 | P3 | 路由守卫 + 回跳 | ✅ 已完成 |
 | P4 | 会话失效码统一处理 | ✅ 已完成 |
-| P5 | 后端 `SessionGuard` + WS 鉴权 | 未排期 |
+| P5 | 后端 `SessionGuard` + WS 鉴权 | ✅ 已实现（灰度中，`AUTH_ENFORCE=false`） |
 
 P4 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`（21 个文件 / 112 例）、`npm run build` 全部通过。
 

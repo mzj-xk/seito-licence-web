@@ -15,14 +15,17 @@ const EVENT_NAMES: JobEventType[] = Object.values(JobEventType)
 /**
  * 连接后端 Socket.IO（命名空间 /ws）。
  * 断线由 socket.io 自动重连；重连后调用方需要重新拉取列表（事件不落库）。
+ * `token` 走握手 auth，后端用它校验会话。
  */
 export function connectRealtime(
   url: string,
   handlers: RealtimeHandlers,
+  token?: string | null,
 ): RealtimeConnection {
   const socket = io(url, {
     transports: ['websocket'],
     reconnectionDelayMax: 10_000,
+    auth: token ? { token } : undefined,
   })
 
   socket.on('connect', () => handlers.onStatusChange?.(true))

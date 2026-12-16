@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { jobsApi } from '@/api/jobs'
 import { errorCodeOf } from '@/api/http'
 import { connectRealtime, type RealtimeConnection } from '@/api/realtime'
+import { useAuthStore } from '@/stores/auth'
 import type {
   CreateJobPayload,
   UpdateJobPayload,
@@ -124,18 +125,22 @@ export const useJobStore = defineStore('jobs', () => {
       return
     }
 
-    connection = connectRealtime(import.meta.env.VITE_WS_URL, {
-      onEvent: applyEvent,
-      onStatusChange: (isConnected) => {
-        connected.value = isConnected
+    connection = connectRealtime(
+      import.meta.env.VITE_WS_URL,
+      {
+        onEvent: applyEvent,
+        onStatusChange: (isConnected) => {
+          connected.value = isConnected
 
-        if (isConnected && wasConnected) {
-          void load()
-        }
+          if (isConnected && wasConnected) {
+            void load()
+          }
 
-        wasConnected = isConnected
+          wasConnected = isConnected
+        },
       },
-    })
+      useAuthStore().token,
+    )
   }
 
   function disconnect(): void {
