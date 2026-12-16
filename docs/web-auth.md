@@ -1,6 +1,6 @@
 # Web 端路由鉴权开发文档
 
-> 状态：实施中（P1–P3 已完成；P4 会话失效处理待开始）
+> 状态：实施中（P1–P4 已完成；P5 后端鉴权未排期）
 > 范围：`seito-licence-web`（Vue 3 SPA）
 > 前置提交：`3056263 feat: 登录页改为 OTP 两步流程`
 
@@ -143,12 +143,15 @@ router.beforeEach((to) => {
 // src/api/http.ts
 export function setUnauthorizedHandler(handler: () => void): void
 
+// src/api/session.ts
+export function installUnauthorizedHandler(router: Router): void
+
 // src/main.ts（pinia、router 都安装之后）
-setUnauthorizedHandler(() => { ... })
+installUnauthorizedHandler(router)
 ```
 
-- `http.ts` 只依赖 `useAuthStore`（用于读 token 和 `signOut`），不依赖 router。
-- 跳转逻辑集中在 `main.ts` 一处，测试里可以不注册 handler，保持请求层可独立测试。
+- `http.ts` 只依赖 `useAuthStore`（用于读 token），不依赖 router。
+- 登出、提示与跳转集中在 `src/api/session.ts` 的 `handleSessionInvalid(router)`，可以用 memory router 直接测试。
 
 ### 4.8 并发 401 去重
 
@@ -213,9 +216,12 @@ beforeEach(to):
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
+| `src/api/session.ts` | `handleSessionInvalid(router)`：清会话、提示并跳登录；`installUnauthorizedHandler(router)` | ✅ P4 |
 | `src/router/guards.ts` | `installGuards(router)`、`safeRedirect(value)` | ✅ P3 |
 | `src/router/__tests__/guards.spec.ts` | 守卫行为测试（见 §7） | ✅ P3 |
 | `src/api/__tests__/http.spec.ts` | `applyAuthHeader` 注入测试（§7.2 用例 1–2） | ✅ P2 |
+| `src/api/__tests__/http-session.spec.ts` | 会话失效码触发 / 不触发 handler（§7.2 用例 3–4） | ✅ P4 |
+| `src/api/__tests__/session.spec.ts` | 登出、提示、回跳与重复 401 去重 | ✅ P4 |
 | `src/stores/__tests__/auth.spec.ts` | 会话持久化、过期判定、登出、启动清理 | ✅ P1 |
 | `src/__tests__/App.spec.ts` | 顶栏账号菜单与退出登录 | ✅ P1 |
 | `docs/web-auth.md` | 本文档 | ✅ |
@@ -228,10 +234,10 @@ beforeEach(to):
 | `src/router/index.ts` | `login` / `not-found` 增加 `meta.public: true`；调用 `installGuards(router)` | ✅ P3 |
 | `src/stores/auth.ts` | 新增 `expired` computed（`expiresAt` 为空或已过期）；`signIn` / `signOut` 行为不变 | ✅ P1 |
 | `src/views/LoginView.vue` | 登录成功后读取 `route.query.redirect`，经 `safeRedirect` 校验后回跳，否则进工单列表 | ✅ P3 |
-| `src/api/http.ts` | 请求拦截器注入 `Authorization: Bearer <token>`；响应处理中识别会话失效码并调用注入的 handler；新增 `setUnauthorizedHandler()` | 注入 ✅ P2；401 处理待 P4 |
-| `src/main.ts` | 安装 pinia/router 后注册 `setUnauthorizedHandler`：`signOut()` + `router.replace({ name: 'login', query: { redirect: 当前 fullPath } })`，且当前不在登录页时才跳转 | 待 P4 |
+| `src/api/http.ts` | 请求拦截器注入 `Authorization: Bearer <token>`；响应处理中识别会话失效码并调用注入的 handler；新增 `setUnauthorizedHandler()` | ✅ P2 / P4 |
+| `src/main.ts` | 安装 pinia/router 后调用 `installUnauthorizedHandler(router)` | ✅ P4 |
 | `src/App.vue` | 顶栏右侧增加账号菜单（`el-dropdown`）：显示 `staff.name` + 工号，菜单项「退出登录」→ `signOut()` + 跳登录页 | ✅ P1 |
-| `src/i18n/messages/{zh-CN,zh-TW,en}.ts` | 新增 `auth.signOut`；若显示过期提示，再加 `auth.sessionExpired`（三语齐全） | `auth.signOut` ✅ P1；`auth.sessionExpired` 待 P4 |
+| `src/i18n/messages/{zh-CN,zh-TW,en}.ts` | 新增 `auth.signOut` 与 `auth.sessionExpired`（三语齐全） | ✅ P1 / P4 |
 | `src/views/__tests__/LoginView.spec.ts` | 补「带 `redirect` 时回跳原页面」「非法 `redirect` 被忽略」两例 | ✅ P3 |
 
 ### 6.3 新增 i18n 键（三语）
@@ -264,7 +270,7 @@ beforeEach(to):
 
 ### 7.2 请求层
 
-用例 1–2 已在 `src/api/__tests__/http.spec.ts` 覆盖；用例 3–4 依赖 `setUnauthorizedHandler`，随 P4 一起补。
+用例 1–2 在 `src/api/__tests__/http.spec.ts`，3–4 在 `src/api/__tests__/http-session.spec.ts`（后者把 `axios.create` 换成假实例，不发真实请求）。
 
 | # | 用例 | 期望 |
 |---|---|---|
@@ -298,7 +304,6 @@ beforeEach(to):
 |---|---|---|
 | P0 | 后端 `SessionGuard` | 前端守卫上线后立即跟进，否则鉴权形同虚设 |
 | P0 | WebSocket 握手鉴权 | `io(url, { auth: { token } })` + 服务端 `handleConnection` 校验；否则 Guard 上线后实时推送会静默失效 |
-| P1 | 会话失效提示 | 401 跳登录时用 `ElMessage` 提示 `auth.sessionExpired`，避免用户莫名其妙被踢回登录页 |
 | P2 | 多标签页同步 | 监听 `storage` 事件，发现 `seito.session` 被删则同步 `signOut()` |
 | P2 | 会话持久化 | 后端 `AuthStore` 目前是进程内存，重启即失效；多实例部署需换 Redis / 数据库 |
 
@@ -313,10 +318,10 @@ beforeEach(to):
 | P1 | 会话语义（`expired`）+ 顶栏退出 | ✅ 已完成 |
 | P2 | 请求注入 `Authorization` | ✅ 已完成 |
 | P3 | 路由守卫 + 回跳 | ✅ 已完成 |
-| P4 | 会话失效码统一处理 | 待开始 |
+| P4 | 会话失效码统一处理 | ✅ 已完成 |
 | P5 | 后端 `SessionGuard` + WS 鉴权 | 未排期 |
 
-P3 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`（19 个文件 / 105 例）、`npm run build` 全部通过。
+P4 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`（21 个文件 / 112 例）、`npm run build` 全部通过。
 
 ### 10.2 步骤
 
@@ -325,17 +330,17 @@ P3 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`
 3. ✅ `src/router/guards.ts`：实现守卫 + `safeRedirect`。
 4. ✅ `src/router/index.ts`：标记公开路由，注册守卫。
 5. ✅ `src/views/LoginView.vue`：登录成功后按 `redirect` 回跳。
-6. ✅ `src/api/http.ts`：注入 `Authorization`（会话失效码与 `setUnauthorizedHandler` 待 P4）。
-7. `src/main.ts`：注册 unauthorized handler。
+6. ✅ `src/api/http.ts`：注入 `Authorization`，识别会话失效码并调用 handler。
+7. ✅ `src/api/session.ts` + `src/main.ts`：注册 unauthorized handler（登出、提示、跳登录）。
 8. ✅ `src/App.vue` + 三语：顶栏账号菜单与退出登录。
-9. 测试：`http` 401 用例待 P4（`guards.spec.ts`、`auth.spec.ts`、`http.spec.ts`、`App.spec.ts`、`LoginView.spec.ts` 已完成）。
+9. ✅ 测试：`guards.spec.ts`、`auth.spec.ts`、`http.spec.ts`、`http-session.spec.ts`、`session.spec.ts`、`App.spec.ts`、`LoginView.spec.ts`。
 10. 门禁：`npm run lint`、`npm run type-check`、`npm run test:unit`、`npm run build` 全部通过。
 
 ---
 
 ## 11. 验收标准
 
-### 11.1 已完成（P1–P3）
+### 11.1 已完成（P1–P4）
 
 - [x] 登录后打开网络面板，任意业务请求都带 `Authorization: Bearer ...`。
 - [x] 未登录时（登录页的发码 / 验码请求）不带该头。
@@ -346,12 +351,9 @@ P3 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`
 - [x] 已登录状态下访问 `/`，自动进入工单列表。
 - [x] 手动把 `seito.session` 的 `expiresAt` 改成过去时间，刷新后访问任意业务页，会话被清除并回到登录页。
 - [x] 退出登录后再次访问业务页仍需登录。
+- [x] 后端返回 `401102` 时被踢回登录页并提示会话失效；返回 `401103` 时停留在登录页并显示错误文案。
 - [x] `?redirect=//evil.com` 不会跳转到站外。
 - [x] 四个门禁命令通过。
-
-### 11.2 待 P4 验证
-
-- [ ] 后端返回 `401102` 时被踢回登录页；返回 `401103` 时停留在登录页并显示错误文案。
 
 ---
 

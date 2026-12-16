@@ -37,6 +37,7 @@ export const zhCN = {
   },
   auth: {
     signOut: '退出登录',
+    sessionExpired: '登录已失效，请重新登录',
   },
   nav: {
     jobs: '工单',

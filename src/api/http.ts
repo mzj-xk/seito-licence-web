@@ -30,6 +30,19 @@ export function errorCodeOf(error: unknown): number | null {
   return error instanceof ApiError ? error.code : null
 }
 
+/**
+ * 会话失效类业务码：token 失效、他机登录互踢、会话过期。
+ * 注意不含 401103-401105（验证码错误），它们发生在登录页，不能触发登出。
+ */
+const SESSION_INVALID_CODES = new Set([401100, 401101, 401102])
+
+let unauthorizedHandler: (() => void) | null = null
+
+/** 注册会话失效时的统一处理（登出 + 跳登录），由 src/api/session.ts 调用 */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler
+}
+
 // 不写死 Content-Type：普通对象由 axios 设为 application/json，
 // FormData（图片上传）由 axios 自动带 boundary。
 const client = axios.create({
@@ -55,13 +68,21 @@ export function applyAuthHeader(
 
 client.interceptors.request.use(applyAuthHeader)
 
+function fail(code: number, message: string, traceId?: string): never {
+  if (SESSION_INVALID_CODES.has(code)) {
+    unauthorizedHandler?.()
+  }
+
+  throw new ApiError(code, message, traceId)
+}
+
 async function request<T>(config: AxiosRequestConfig): Promise<T> {
   try {
     const response = await client.request<ApiEnvelope<T>>(config)
     const body = response.data
 
     if (body.code !== OK_CODE) {
-      throw new ApiError(body.code, body.message, body.traceId)
+      fail(body.code, body.message, body.traceId)
     }
 
     return body.data
@@ -74,7 +95,7 @@ async function request<T>(config: AxiosRequestConfig): Promise<T> {
       const body = error.response?.data as Partial<ApiEnvelope<unknown>> | undefined
 
       if (body && typeof body.code === 'number') {
-        throw new ApiError(body.code, body.message ?? error.message, body.traceId)
+        fail(body.code, body.message ?? error.message, body.traceId)
       }
 
       throw new ApiError(0, error.message)

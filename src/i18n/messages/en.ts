@@ -39,6 +39,7 @@ export const en: MessageSchema = {
   },
   auth: {
     signOut: 'Sign out',
+    sessionExpired: 'Your session has expired. Please sign in again.',
   },
   nav: {
     jobs: 'Jobs',

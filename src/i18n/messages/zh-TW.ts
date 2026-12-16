@@ -39,6 +39,7 @@ export const zhTW: MessageSchema = {
   },
   auth: {
     signOut: '登出',
+    sessionExpired: '登入已失效，請重新登入',
   },
   nav: {
     jobs: '工單',
