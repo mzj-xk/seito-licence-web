@@ -37,6 +37,9 @@ export const zhTW: MessageSchema = {
     resend: '重新取得',
     changeStaff: '更換工號',
   },
+  auth: {
+    signOut: '登出',
+  },
   nav: {
     jobs: '工單',
     clients: '客戶與門店',

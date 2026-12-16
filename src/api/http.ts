@@ -1,4 +1,8 @@
-import axios, { type AxiosRequestConfig } from 'axios'
+import axios, {
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios'
+import { useAuthStore } from '@/stores/auth'
 
 export const OK_CODE = 200000
 
@@ -32,6 +36,24 @@ const client = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 15000,
 })
+
+/**
+ * 登录后为每个请求带上 token。
+ * 后端当前还不校验，先带上是为了 SessionGuard 上线时前端无需再改。
+ */
+export function applyAuthHeader(
+  config: InternalAxiosRequestConfig,
+): InternalAxiosRequestConfig {
+  const token = useAuthStore().token
+
+  if (token) {
+    config.headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  return config
+}
+
+client.interceptors.request.use(applyAuthHeader)
 
 async function request<T>(config: AxiosRequestConfig): Promise<T> {
   try {

@@ -37,6 +37,9 @@ export const en: MessageSchema = {
     resend: 'Resend',
     changeStaff: 'Change staff ID',
   },
+  auth: {
+    signOut: 'Sign out',
+  },
   nav: {
     jobs: 'Jobs',
     clients: 'Clients & Shops',

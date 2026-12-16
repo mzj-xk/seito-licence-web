@@ -33,8 +33,8 @@ function readSession(): StoredSession | null {
 }
 
 /**
- * 登录会话。当前后端还不校验 token（App 仍在对接其它接口），
- * 这里只负责保存并持久化，等鉴权上线后再在请求层带上。
+ * 登录会话。token 由请求层（src/api/http.ts）注入 Authorization；
+ * 后端当前还不校验，等 SessionGuard 上线后前端无需再改。
  */
 export const useAuthStore = defineStore('auth', () => {
   const initial = readSession()
@@ -44,6 +44,11 @@ export const useAuthStore = defineStore('auth', () => {
   const expiresAt = ref<string | null>(initial?.expiresAt ?? null)
 
   const signedIn = computed(() => token.value !== null)
+
+  /** 会话是否已过期；登录态判定由 signedIn 负责，两者分开以便守卫先过期后拦截 */
+  const expired = computed(
+    () => expiresAt.value === null || new Date(expiresAt.value).getTime() <= Date.now(),
+  )
 
   function signIn(result: LoginResult): void {
     token.value = result.token
@@ -67,5 +72,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(STORAGE_KEY)
   }
 
-  return { token, staff, expiresAt, signedIn, signIn, signOut }
+  return { token, staff, expiresAt, signedIn, expired, signIn, signOut }
 })

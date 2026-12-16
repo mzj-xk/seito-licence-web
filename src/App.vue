@@ -1,18 +1,32 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
 import en from 'element-plus/es/locale/lang/en'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
+import { useAuthStore } from '@/stores/auth'
 import { readChrome } from '@/types/route-meta'
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
 
 /** 登录页等独立页面不渲染顶栏 */
 const showChrome = computed(() => readChrome(route.meta))
+
+const initials = computed(
+  () => auth.staff?.initials ?? auth.staff?.name.slice(0, 1) ?? '',
+)
+
+function onAccountCommand(command: string): void {
+  if (command === 'sign-out') {
+    auth.signOut()
+    void router.push({ name: 'login' })
+  }
+}
 
 /** Element Plus 组件的语言（分页、日期、空态等内置文案）跟随应用语言 */
 const elLocale = computed(() => {
@@ -47,7 +61,33 @@ const elLocale = computed(() => {
             </RouterLink>
           </nav>
         </div>
-        <LocaleSwitcher />
+        <div class="app-header__right">
+          <el-dropdown
+            v-if="auth.signedIn"
+            trigger="click"
+            @command="onAccountCommand"
+          >
+            <button class="account" type="button" data-testid="account-trigger">
+              <span class="account__avatar" aria-hidden="true">{{ initials }}</span>
+              <span class="account__name">{{ auth.staff?.name }}</span>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item disabled data-testid="account-staff-id">
+                  {{ auth.staff?.staffId }}
+                </el-dropdown-item>
+                <el-dropdown-item
+                  command="sign-out"
+                  divided
+                  data-testid="account-sign-out"
+                >
+                  {{ t('auth.signOut') }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <LocaleSwitcher />
+        </div>
       </div>
     </header>
 
@@ -89,6 +129,54 @@ const elLocale = computed(() => {
   align-items: center;
   gap: 8px 24px;
   min-width: 0;
+}
+
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.account:hover {
+  background: var(--color-surface-muted);
+}
+
+.account__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(13 99 165 / 12%);
+  color: var(--color-primary-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account__name {
+  max-width: 140px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand {

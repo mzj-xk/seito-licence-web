@@ -35,6 +35,9 @@ export const zhCN = {
     resend: '重新获取',
     changeStaff: '更换工号',
   },
+  auth: {
+    signOut: '退出登录',
+  },
   nav: {
     jobs: '工单',
     clients: '客户与门店',
