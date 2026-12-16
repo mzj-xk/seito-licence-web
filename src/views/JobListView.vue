@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useJobStore } from '@/stores/jobs'
 import PageState from '@/components/PageState.vue'
+import { staffLabel } from '@/utils/staff'
 import { JobCategory } from '@/types/job'
 import type { JobDetail } from '@/types/job'
 
@@ -163,7 +164,9 @@ function arrivalText(job: JobDetail): string {
         <p class="card__problem">{{ job.problem }}</p>
 
         <p class="card__meta">
-          <span>{{ t('jobs.list.assignee') }}: {{ job.assignee.name }}</span>
+          <span data-testid="job-assignee">
+            {{ t('jobs.list.assignee') }}: {{ staffLabel(job.assignee) }}
+          </span>
           <span class="card__arrival" data-testid="expected-arrive">
             {{ t('jobs.list.expectedArrive') }}:
             <span

@@ -13,6 +13,7 @@ import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import PageState from '@/components/PageState.vue'
+import { staffLabel } from '@/utils/staff'
 import { JobPriority } from '@/types/job'
 import type { JobDetail, JobStatus, StaffSummary } from '@/types/job'
 import type { ShopSummary } from '@/types/shop'
@@ -49,6 +50,17 @@ const rules = computed<FormRules<typeof form>>(() => ({
     { required: true, message: t('validation.required'), trigger: 'blur' },
   ],
 }))
+
+const staffOptions = computed(() =>
+  staff.value.map((member) => ({
+    value: member.staffId,
+    label: staffLabel(member),
+  })),
+)
+
+const assigneeLabel = computed(() =>
+  job.value ? staffLabel(job.value.assignee) : '',
+)
 
 const priorityOptions = computed(() => [
   { value: JobPriority.Normal, label: t('jobs.form.priorityNormal') },
@@ -324,7 +336,7 @@ onMounted(load)
           <template v-if="job.shop.tel">/ {{ job.shop.tel }}</template>
         </el-descriptions-item>
         <el-descriptions-item :label="t('jobs.detail.assignee')">
-          {{ job.assignee.name }}
+          <span data-testid="job-assignee">{{ assigneeLabel }}</span>
         </el-descriptions-item>
         <el-descriptions-item :label="t('jobs.detail.problem')" :span="2">
           <span data-testid="job-problem">{{ job.problem }}</span>
@@ -379,10 +391,10 @@ onMounted(load)
             data-testid="edit-assignee"
           >
             <el-option
-              v-for="member in staff"
-              :key="member.staffId"
-              :value="member.staffId"
-              :label="`${member.staffId} · ${member.name}`"
+              v-for="option in staffOptions"
+              :key="option.value"
+              :value="option.value"
+              :label="option.label"
             />
           </el-select>
         </el-form-item>

@@ -9,6 +9,7 @@ import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import ErrorAlert from '@/components/ErrorAlert.vue'
+import { staffLabel } from '@/utils/staff'
 import { JobPriority } from '@/types/job'
 import type { StaffSummary } from '@/types/job'
 import type { ShopSummary } from '@/types/shop'
@@ -44,6 +45,13 @@ const rules = computed<FormRules<typeof form>>(() => ({
     { required: true, message: t('validation.required'), trigger: 'blur' },
   ],
 }))
+
+const staffOptions = computed(() =>
+  staff.value.map((member) => ({
+    value: member.staffId,
+    label: staffLabel(member),
+  })),
+)
 
 const priorityOptions = computed(() => [
   { value: JobPriority.Normal, label: t('jobs.form.priorityNormal') },
@@ -149,10 +157,10 @@ async function submit(): Promise<void> {
           data-testid="staff-select"
         >
           <el-option
-            v-for="member in staff"
-            :key="member.staffId"
-            :value="member.staffId"
-            :label="`${member.staffId} · ${member.name}`"
+            v-for="option in staffOptions"
+            :key="option.value"
+            :value="option.value"
+            :label="option.label"
           />
         </el-select>
       </el-form-item>

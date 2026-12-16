@@ -52,7 +52,7 @@ const createdJob: JobDetail = {
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: 'S001',
+    staffId: '1000001',
     name: '陳大文',
     nameEn: 'Frankie Chan',
     position: '現場支援工程師',
@@ -173,7 +173,7 @@ describe('JobCreateView', () => {
     ])
     vi.mocked(staffApi.list).mockResolvedValue([
       {
-        staffId: 'S001',
+        staffId: '1000001',
         name: '陳大文',
         nameEn: 'Frankie Chan',
         position: '現場支援工程師',
@@ -218,7 +218,7 @@ describe('JobCreateView', () => {
 
     expect(jobsApi.create).toHaveBeenCalledWith({
       shopCode: 'SH001',
-      assigneeId: 'S001',
+      assigneeId: '1000001',
       problem: '收銀機黑屏',
       expectedArriveAt: undefined,
       maintenanceType: undefined,

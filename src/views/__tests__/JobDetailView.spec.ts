@@ -55,7 +55,7 @@ const openJob: JobDetail = {
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: 'S001',
+    staffId: '1000001',
     name: '陳大文',
     nameEn: 'Frankie Chan',
     position: '現場支援工程師',
@@ -123,7 +123,7 @@ describe('JobDetailView', () => {
     ])
     vi.mocked(staffApi.list).mockResolvedValue([
       {
-        staffId: 'S001',
+        staffId: '1000001',
         name: '陳大文',
         nameEn: 'Frankie Chan',
         position: '現場支援工程師',
@@ -143,6 +143,14 @@ describe('JobDetailView', () => {
     expect(wrapper.find('[data-testid="cancel-job"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(false)
+  })
+
+  it('负责人显示为「工号-姓名」', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    expect(wrapper.get('[data-testid="job-assignee"]').text()).toBe(
+      '1000001 - 陳大文',
+    )
   })
 
   it('点「标记完成」先弹确认框，未确认前不调用接口', async () => {

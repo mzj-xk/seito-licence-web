@@ -38,7 +38,7 @@ const job: JobDetail = {
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: 'S001',
+    staffId: '1000001',
     name: '陳大文',
     nameEn: 'Frankie Chan',
     position: '現場支援工程師',
@@ -83,7 +83,9 @@ describe('JobListView', () => {
     expect(card.text()).toContain('2612-01024')
     expect(card.text()).toContain('稻香-尖沙咀店')
     expect(card.text()).toContain('緊急')
-    expect(card.text()).toContain('陳大文')
+    expect(card.get('[data-testid="job-assignee"]').text()).toBe(
+      '負責人: 1000001 - 陳大文',
+    )
   })
 
   it('只有绿卡/黄卡显示预约时间，其他卡保留标签但留空（PRD §3.1）', async () => {
