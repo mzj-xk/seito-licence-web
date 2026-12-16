@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -48,6 +49,7 @@ async function confirmDelete(): Promise<void> {
 
   try {
     await store.remove(pendingDelete.value.code)
+    ElMessage.success(t('common.deleted'))
     pendingDelete.value = null
   } catch (error) {
     // 删除失败保留弹窗内容与行数据，并把错误码交给视图展示
@@ -162,25 +164,32 @@ onUnmounted(() => {
             <td class="col-num">{{ part.stock }}</td>
             <td class="col-num">{{ formatPrice(part) }}</td>
             <td>
-              <span :class="['status', `status--${part.status.toLowerCase()}`]">
+              <el-tag
+                :type="part.status === 'ACTIVE' ? 'success' : 'info'"
+                effect="light"
+                round
+              >
                 {{ t(`parts.status.${part.status}`) }}
-              </span>
+              </el-tag>
             </td>
             <td class="col-actions">
-              <RouterLink
+              <el-button
+                tag="router-link"
+                link
+                type="primary"
                 :to="{ name: 'part-edit', params: { code: part.code } }"
                 :data-testid="`edit-${part.code}`"
               >
                 {{ t('parts.list.edit') }}
-              </RouterLink>
-              <button
-                type="button"
-                class="danger-link"
+              </el-button>
+              <el-button
+                link
+                type="danger"
                 :data-testid="`delete-${part.code}`"
                 @click="askDelete(part)"
               >
                 {{ t('parts.list.delete') }}
-              </button>
+              </el-button>
             </td>
           </tr>
         </tbody>

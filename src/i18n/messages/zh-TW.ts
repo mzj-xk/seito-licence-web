@@ -11,6 +11,9 @@ export const zhTW: MessageSchema = {
     cancel: '取消',
     submitting: '提交中…',
     confirm: '確認',
+    saved: '已儲存',
+    deleted: '已刪除',
+    updated: '已更新',
     notSet: '未填寫',
   },
   nav: {

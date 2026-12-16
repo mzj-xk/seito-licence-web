@@ -77,20 +77,21 @@ function arrivalText(job: JobDetail): string {
       </div>
 
       <div class="toolbar__actions">
-        <RouterLink
-          class="secondary"
+        <el-button
+          tag="router-link"
           :to="{ name: 'job-history' }"
           data-testid="open-history"
         >
           {{ t('jobs.history.entry') }}
-        </RouterLink>
-        <RouterLink
-          class="primary"
+        </el-button>
+        <el-button
+          tag="router-link"
+          type="primary"
           :to="{ name: 'job-create' }"
           data-testid="create-job"
         >
           {{ t('jobs.list.create') }}
-        </RouterLink>
+        </el-button>
       </div>
     </header>
 
@@ -208,15 +209,6 @@ function arrivalText(job: JobDetail): string {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.primary {
-  padding: 8px 16px;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--color-primary, #0d63a5);
-  color: #fff;
-  font-size: 14px;
-  text-decoration: none;
 }
 
 .secondary {
@@ -397,5 +389,73 @@ function arrivalText(job: JobDetail): string {
 .card--normal {
   border-color: var(--job-normal-border);
   background: var(--job-normal-bg);
+}
+</style>
+
+<style scoped>
+/* ── 设计层覆盖（Apple HIG：内容优先、层级克制、点击反馈明确） ── */
+.job-list {
+  padding: 24px var(--layout-pad) 48px;
+}
+
+.toolbar h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.category-bar {
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  border-radius: 999px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip--active {
+  box-shadow: 0 1px 2px rgb(15 53 87 / 8%);
+}
+
+.card {
+  border-radius: var(--radius-card);
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.card__no {
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.card__shop {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.badge {
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .chip {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
 }
 </style>

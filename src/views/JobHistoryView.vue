@@ -14,20 +14,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="history">
+  <section class="history">
     <header class="toolbar">
       <div>
         <h1>{{ t('jobs.history.title') }}</h1>
         <p class="subtitle">{{ t('common.subtitle') }}</p>
       </div>
 
-      <RouterLink
-        class="secondary"
+      <el-button
+        tag="router-link"
         :to="{ name: 'job-list' }"
         data-testid="back-to-list"
       >
         {{ t('jobs.history.back') }}
-      </RouterLink>
+      </el-button>
     </header>
 
     <PageState
@@ -37,51 +37,61 @@ onMounted(() => {
       :empty-text="t('jobs.history.empty')"
       @retry="store.loadHistory()"
     >
-      <div class="table-wrap">
-        <table class="table" data-testid="history-table">
-          <thead>
-            <tr>
-              <th>{{ t('jobs.history.colJobNo') }}</th>
-              <th>{{ t('jobs.history.colShop') }}</th>
-              <th>{{ t('jobs.history.colProblem') }}</th>
-              <th>{{ t('jobs.history.colStatus') }}</th>
-              <th>{{ t('jobs.history.colUpdatedAt') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="job in store.history"
-              :key="job.jobId"
-              :data-testid="`history-${job.jobNo}`"
+      <el-table
+        :data="store.history"
+        row-key="jobId"
+        stripe
+        data-testid="history-table"
+      >
+        <el-table-column :label="t('jobs.history.colJobNo')" min-width="120">
+          <template #default="{ row }">
+            <RouterLink
+              class="job-link"
+              :to="{ name: 'job-detail', params: { jobId: row.jobId } }"
             >
-              <td>
-                <RouterLink
-                  :to="{ name: 'job-detail', params: { jobId: job.jobId } }"
-                >
-                  {{ job.jobNo }}
-                </RouterLink>
-              </td>
-              <td>{{ job.shop.name }}</td>
-              <td class="problem">{{ job.problem }}</td>
-              <td>
-                <span :class="['status', `status--${job.status.toLowerCase()}`]">
-                  {{ t(`jobs.status.${job.status}`) }}
-                </span>
-              </td>
-              <td class="updated">
-                {{ d(new Date(job.updatedAt), 'short') }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              {{ row.jobNo }}
+            </RouterLink>
+          </template>
+        </el-table-column>
+
+        <el-table-column
+          :label="t('jobs.history.colShop')"
+          prop="shop.name"
+          min-width="160"
+        />
+
+        <el-table-column
+          :label="t('jobs.history.colProblem')"
+          prop="problem"
+          min-width="220"
+          show-overflow-tooltip
+        />
+
+        <el-table-column :label="t('jobs.history.colStatus')" width="110">
+          <template #default="{ row }">
+            <el-tag
+              :type="row.status === 'CANCELLED' ? 'danger' : 'success'"
+              effect="light"
+              round
+            >
+              {{ t(`jobs.status.${row.status}`) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column :label="t('jobs.history.colUpdatedAt')" width="140">
+          <template #default="{ row }">
+            <span class="updated">{{ d(new Date(row.updatedAt), 'short') }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
     </PageState>
-  </main>
+  </section>
 </template>
 
 <style scoped>
 .history {
-  padding: 24px;
+  padding: 24px var(--layout-pad) 48px;
 }
 
 .toolbar {
@@ -94,73 +104,28 @@ onMounted(() => {
 
 .toolbar h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
   margin: 4px 0 0;
-  color: var(--color-text-muted, #6b7280);
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
-.secondary {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border, #d1d5db);
-  border-radius: var(--radius-sm, 8px);
-  color: inherit;
-  font-size: 13px;
+.job-link {
+  color: var(--color-primary-strong);
+  font-weight: 500;
   text-decoration: none;
 }
 
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--color-border, #e5e7eb);
-  border-radius: var(--radius-sm, 8px);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.table th,
-.table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-border, #eef2f7);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table th {
-  background: var(--color-surface-muted, #f8fafc);
-  font-weight: 600;
-}
-
-.problem {
-  max-width: 320px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.job-link:hover {
+  text-decoration: underline;
 }
 
 .updated {
-  color: var(--color-text-muted, #6b7280);
-}
-
-.status {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-}
-
-.status--cancelled {
-  background: #fdecec;
-  color: #b3261e;
-}
-
-.status--completed {
-  background: #edf7ee;
-  color: #2e7d32;
+  color: var(--color-text-muted);
 }
 </style>

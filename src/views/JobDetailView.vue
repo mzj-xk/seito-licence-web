@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -191,6 +192,7 @@ async function confirmStatus(): Promise<void> {
 
   try {
     job.value = await store.changeStatus(job.value?.jobId ?? '', status)
+    ElMessage.success(t('common.updated'))
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {
@@ -278,60 +280,55 @@ onMounted(load)
 
       <div class="status-row">
         <span class="status-label">{{ t('jobs.detail.status') }}</span>
-        <span
-          class="status-value"
-          :class="`status-value--${job.status.toLowerCase()}`"
+        <el-tag
+          :type="
+            job.status === 'COMPLETED'
+              ? 'success'
+              : job.status === 'CANCELLED'
+                ? 'danger'
+                : 'primary'
+          "
+          effect="light"
+          round
           data-testid="job-status"
         >
           {{ t(`jobs.status.${job.status}`) }}
-        </span>
+        </el-tag>
       </div>
 
-      <dl v-if="!editing" class="fields">
-        <div>
-          <dt>{{ t('jobs.detail.shop') }}</dt>
-          <dd data-testid="job-shop">{{ job.shop.name }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.address') }}</dt>
-          <dd>{{ job.shop.address ?? t('jobs.detail.notSet') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.contact') }}</dt>
-          <dd>
-            {{ job.shop.contact ?? t('jobs.detail.notSet') }}
-            <template v-if="job.shop.tel">/ {{ job.shop.tel }}</template>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.assignee') }}</dt>
-          <dd>{{ job.assignee.name }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.problem') }}</dt>
-          <dd data-testid="job-problem">{{ job.problem }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.expectedArriveAt') }}</dt>
-          <dd>{{ formatDateTime(job.expectedArriveAt) }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.maintenanceType') }}</dt>
-          <dd>{{ job.maintenanceType ?? t('jobs.detail.notSet') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.maintenanceNote') }}</dt>
-          <dd>{{ job.maintenanceNote ?? t('jobs.detail.notSet') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.maintenanceAt') }}</dt>
-          <dd>{{ formatDateTime(job.maintenanceAt) }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('jobs.detail.createdAt') }}</dt>
-          <dd>{{ formatDateTime(job.createdAt) }}</dd>
-        </div>
-      </dl>
+      <el-descriptions v-if="!editing" :column="2" border class="fields">
+        <el-descriptions-item :label="t('jobs.detail.shop')">
+          <span data-testid="job-shop">{{ job.shop.name }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.address')">
+          {{ job.shop.address ?? t('jobs.detail.notSet') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.contact')">
+          {{ job.shop.contact ?? t('jobs.detail.notSet') }}
+          <template v-if="job.shop.tel">/ {{ job.shop.tel }}</template>
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.assignee')">
+          {{ job.assignee.name }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.problem')" :span="2">
+          <span data-testid="job-problem">{{ job.problem }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.expectedArriveAt')">
+          {{ formatDateTime(job.expectedArriveAt) }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.maintenanceType')">
+          {{ job.maintenanceType ?? t('jobs.detail.notSet') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.maintenanceNote')" :span="2">
+          {{ job.maintenanceNote ?? t('jobs.detail.notSet') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.maintenanceAt')">
+          {{ formatDateTime(job.maintenanceAt) }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('jobs.detail.createdAt')">
+          {{ formatDateTime(job.createdAt) }}
+        </el-descriptions-item>
+      </el-descriptions>
 
       <form
         v-else

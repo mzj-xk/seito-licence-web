@@ -1,0 +1,101 @@
+/**
+ * Element Plus 主题覆盖：把组件库的视觉语言对齐 Apple HIG
+ * （克制的中性色、10px 圆角、1px 细边框、轻微阴影、系统字体栈）。
+ * 只覆盖变量与少量组件细节，不改组件行为。
+ */
+:root {
+  --el-color-primary: #0d63a5;
+  --el-color-primary-light-3: #3b86bd;
+  --el-color-primary-light-5: #6aa4cf;
+  --el-color-primary-light-7: #9ac2e0;
+  --el-color-primary-light-8: #b6d2e9;
+  --el-color-primary-light-9: #d9e7f2;
+  --el-color-primary-dark-2: #0a4e84;
+
+  --el-color-success: #2e7d32;
+  --el-color-warning: #f9a825;
+  --el-color-danger: #d32f2f;
+  --el-color-info: #6b7280;
+
+  --el-text-color-primary: #1f2937;
+  --el-text-color-regular: #374151;
+  --el-text-color-secondary: #6b7280;
+  --el-text-color-placeholder: #9ca3af;
+
+  --el-border-color: #e5e7eb;
+  --el-border-color-light: #eef2f7;
+  --el-border-color-lighter: #f3f4f6;
+
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-light: #f8fafc;
+
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+  --el-border-radius-round: 999px;
+
+  --el-box-shadow-light: 0 1px 2px rgb(15 53 87 / 6%);
+  --el-box-shadow: 0 8px 24px rgb(15 53 87 / 10%);
+
+  --el-font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+/* 按钮：Apple 风格的克制字重与高度 */
+.el-button {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.el-button--large {
+  height: 44px;
+}
+
+.el-button--primary {
+  box-shadow: 0 1px 2px rgb(13 99 165 / 20%);
+}
+
+/* 输入类控件：细边框 + 聚焦柔和光环 */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  box-shadow: 0 0 0 1px var(--el-border-color) inset;
+  border-radius: var(--el-border-radius-base);
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow:
+    0 0 0 1px var(--el-color-primary) inset,
+    0 0 0 3px rgb(13 99 165 / 12%);
+}
+
+/* 表格：无重描边，行悬停淡底 */
+.el-table {
+  --el-table-border-color: var(--el-border-color-light);
+  --el-table-header-bg-color: #f8fafc;
+  --el-table-row-hover-bg-color: #f6f9fc;
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
+
+/* 对话框 / 弹层：更柔的阴影与更大圆角 */
+.el-dialog {
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgb(15 53 87 / 18%);
+}
+
+.el-message {
+  border-radius: 10px;
+}
+
+/* 标签：胶囊形状 */
+.el-tag {
+  border-radius: 999px;
+  font-weight: 500;
+}

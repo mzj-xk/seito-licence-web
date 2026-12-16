@@ -14,107 +14,73 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-const cancelButton = ref<HTMLButtonElement | null>(null)
+const cancelButton = ref<{ $el?: HTMLElement } | null>(null)
 
 watch(
   () => props.open,
   (open) => {
+    // 打开时焦点落在「取消」上：误按回车不会触发破坏性操作
     if (open) {
-      void nextTick(() => cancelButton.value?.focus())
+      void nextTick(() => cancelButton.value?.$el?.focus())
     }
   },
 )
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="confirm"
-    role="dialog"
-    aria-modal="true"
-    data-testid="confirm-dialog"
-    @keydown.esc="emit('cancel')"
+  <el-dialog
+    :model-value="open"
+    :show-close="false"
+    align-center
+    width="420px"
+    :close-on-click-modal="false"
+    @update:model-value="
+      (value: boolean) => {
+        if (!value) emit('cancel')
+      }
+    "
   >
-    <div class="confirm__panel">
+    <div
+      v-if="open"
+      class="confirm"
+      role="dialog"
+      aria-modal="true"
+      data-testid="confirm-dialog"
+    >
       <p class="confirm__text" data-testid="confirm-text">{{ message }}</p>
 
       <div class="confirm__actions">
-        <button
+        <el-button
           ref="cancelButton"
-          type="button"
-          class="secondary"
           data-testid="confirm-cancel"
           @click="emit('cancel')"
         >
           {{ cancelLabel }}
-        </button>
-        <button
-          type="button"
-          class="primary"
+        </el-button>
+        <el-button
+          type="primary"
           data-testid="confirm-ok"
-          :disabled="busy"
+          :loading="busy"
           @click="emit('confirm')"
         >
           {{ confirmLabel }}
-        </button>
+        </el-button>
       </div>
     </div>
-  </div>
+  </el-dialog>
 </template>
 
 <style scoped>
-.confirm {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgb(15 53 87 / 35%);
-}
-
-.confirm__panel {
-  width: 100%;
-  max-width: 380px;
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: 0 12px 40px rgb(15 53 87 / 24%);
-}
-
 .confirm__text {
-  margin-bottom: 20px;
+  margin: 0 0 20px;
+  color: var(--color-text);
   font-size: 15px;
+  line-height: 1.5;
 }
 
 .confirm__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-}
-
-.secondary {
-  padding: 8px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.primary {
-  padding: 8px 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-strong);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  gap: 10px;
 }
 </style>

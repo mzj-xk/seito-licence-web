@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
@@ -69,6 +70,7 @@ async function submit(): Promise<void> {
       priority: form.priority,
     })
 
+    ElMessage.success(t('common.saved'))
     await router.push({ name: 'job-detail', params: { jobId: job.jobId } })
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
@@ -176,14 +178,15 @@ async function submit(): Promise<void> {
       </label>
 
       <div class="actions">
-        <button
-          type="submit"
-          class="primary"
+        <el-button
+          native-type="submit"
+          type="primary"
           data-testid="submit-job"
           :disabled="!canSubmit || submitting"
+          :loading="submitting"
         >
           {{ submitting ? t('common.submitting') : t('jobs.form.submit') }}
-        </button>
+        </el-button>
       </div>
     </form>
   </main>

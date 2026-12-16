@@ -11,6 +11,9 @@ export const en: MessageSchema = {
     cancel: 'Cancel',
     submitting: 'Submitting…',
     confirm: 'Confirm',
+    saved: 'Saved',
+    deleted: 'Deleted',
+    updated: 'Updated',
     notSet: 'Not set',
   },
   nav: {

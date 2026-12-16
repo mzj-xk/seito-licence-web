@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
@@ -143,6 +144,7 @@ async function submit(): Promise<void> {
       })
     }
 
+    ElMessage.success(t('common.saved'))
     await router.push({ name: 'part-list' })
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
@@ -344,14 +346,15 @@ onMounted(async () => {
       </fieldset>
 
       <div class="actions">
-        <button
-          type="submit"
-          class="primary"
+        <el-button
+          native-type="submit"
+          type="primary"
           :disabled="!canSubmit || submitting"
+          :loading="submitting"
           data-testid="submit-part"
         >
           {{ submitting ? t('common.submitting') : t('parts.form.submit') }}
-        </button>
+        </el-button>
       </div>
       </form>
     </PageState>

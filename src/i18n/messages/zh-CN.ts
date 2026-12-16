@@ -9,6 +9,9 @@ export const zhCN = {
     cancel: '取消',
     submitting: '提交中…',
     confirm: '确认',
+    saved: '已保存',
+    deleted: '已删除',
+    updated: '已更新',
     notSet: '未填写',
   },
   nav: {

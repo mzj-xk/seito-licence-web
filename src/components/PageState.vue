@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import ErrorAlert from './ErrorAlert.vue'
+import { errorMessageKey } from '@/utils/error-message'
 
 withDefaults(
   defineProps<{
@@ -20,32 +20,39 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <p v-if="loading" class="state" data-testid="loading">
-    {{ t('common.loading') }}
-  </p>
-
-  <div v-else-if="errorCode !== null" class="state" data-testid="error">
-    <ErrorAlert :code="errorCode" variant="plain" />
-    <button type="button" class="secondary" @click="emit('retry')">
-      {{ t('common.retry') }}
-    </button>
+  <div v-if="loading" class="state" data-testid="loading">
+    <el-skeleton :rows="4" animated />
   </div>
 
-  <p v-else-if="empty" class="state" data-testid="empty">
-    {{ emptyText }}
-  </p>
+  <div v-else-if="errorCode !== null" class="state" data-testid="error">
+    <el-alert
+      :title="t(errorMessageKey(errorCode))"
+      type="error"
+      :closable="false"
+      show-icon
+    />
+    <el-button class="state__action" @click="emit('retry')">
+      {{ t('common.retry') }}
+    </el-button>
+  </div>
+
+  <el-empty
+    v-else-if="empty"
+    :description="emptyText"
+    :image-size="96"
+    data-testid="empty"
+  />
 
   <slot v-else />
 </template>
 
 <style scoped>
-.secondary {
-  margin-top: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: 13px;
-  cursor: pointer;
+.state {
+  padding: 32px 0;
+}
+
+.state__action {
+  display: block;
+  margin: 12px auto 0;
 }
 </style>
