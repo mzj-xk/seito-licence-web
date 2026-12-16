@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import type { TableInstance } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -9,7 +10,7 @@ import { usePartStore } from '@/stores/parts'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import PageState from '@/components/PageState.vue'
 import { assetUrl } from '@/utils/asset'
-import { PART_SORTS, type PartSort, type PartSummary } from '@/types/part'
+import type { PartSummary } from '@/types/part'
 
 const { t, locale } = useI18n()
 const store = usePartStore()
@@ -17,6 +18,7 @@ const store = usePartStore()
 const pendingDelete = ref<PartSummary | null>(null)
 const deleting = ref(false)
 const actionErrorCode = ref<number | null>(null)
+const tableRef = ref<TableInstance>()
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -33,6 +35,28 @@ function formatPrice(part: PartSummary): string {
     currency: part.currency,
     maximumFractionDigits: 2,
   }).format(part.price)
+}
+
+/** 服务端只支持两种排序，表头点击只映射这两个单向状态 */
+function onSortChange({
+  prop,
+  order,
+}: {
+  prop: string | null
+  order: string | null
+}): void {
+  if (prop === 'code') {
+    store.sort = 'code_asc'
+    // 再次点击已排序的表头会清空指示器，这里补回唯一合法方向
+    if (order === null) {
+      tableRef.value?.sort('code', 'ascending')
+    }
+  } else if (prop === 'minStock') {
+    store.sort = 'min_stock_desc'
+    if (order === null) {
+      tableRef.value?.sort('minStock', 'descending')
+    }
+  }
 }
 
 function askDelete(part: PartSummary): void {
@@ -91,34 +115,28 @@ onUnmounted(() => {
     </header>
 
     <div class="filters">
-      <input
+      <el-input
         v-model="store.keyword"
-        type="search"
         class="search"
-        data-testid="part-search"
+        clearable
         :placeholder="t('parts.list.searchPlaceholder')"
+        data-testid="part-search"
       />
 
-      <select v-model="store.modelCode" data-testid="model-filter">
-        <option value="">{{ t('parts.list.allModels') }}</option>
-        <option v-for="model in store.models" :key="model.code" :value="model.code">
-          {{ model.code }} · {{ model.nameZh }}
-        </option>
-      </select>
-
-      <div class="sort" role="group" :aria-label="t('parts.list.sort')">
-        <button
-          v-for="option in PART_SORTS"
-          :key="option"
-          type="button"
-          :class="['sort__button', { 'sort__button--active': store.sort === option }]"
-          :aria-pressed="store.sort === option"
-          :data-testid="`sort-${option}`"
-          @click="store.sort = option as PartSort"
-        >
-          {{ t(`parts.list.sort_${option}`) }}
-        </button>
-      </div>
+      <el-select
+        v-model="store.modelCode"
+        class="model-filter"
+        clearable
+        :placeholder="t('parts.list.allModels')"
+        data-testid="model-filter"
+      >
+        <el-option
+          v-for="model in store.models"
+          :key="model.code"
+          :value="model.code"
+          :label="`${model.code} · ${model.nameZh}`"
+        />
+      </el-select>
     </div>
 
     <ErrorAlert :code="actionErrorCode" test-id="action-error" />
@@ -130,71 +148,105 @@ onUnmounted(() => {
       :empty-text="t('parts.list.empty')"
       @retry="store.load()"
     >
-      <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th class="col-icon">{{ t('parts.list.icon') }}</th>
-            <th>{{ t('parts.list.name') }}</th>
-            <th>{{ t('parts.list.code') }}</th>
-            <th class="col-num">{{ t('parts.list.minStock') }}</th>
-            <th class="col-num">{{ t('parts.list.stock') }}</th>
-            <th class="col-num">{{ t('parts.list.price') }}</th>
-            <th>{{ t('parts.list.status') }}</th>
-            <th class="col-actions">{{ t('parts.list.actions') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="part in store.parts" :key="part.code" :data-testid="`part-${part.code}`">
-            <td class="col-icon">
-              <img
-                v-if="part.iconUrl"
-                :src="assetUrl(part.iconUrl) ?? undefined"
-                :alt="part.nameZh"
-                class="icon"
-              />
-              <span v-else class="icon icon--empty" aria-hidden="true" />
-            </td>
-            <td>
-              <div class="name">{{ part.nameZh }}</div>
-              <div v-if="part.nameEn" class="name-en">{{ part.nameEn }}</div>
-            </td>
-            <td class="mono">{{ part.code }}</td>
-            <td class="col-num">{{ part.minStock }}</td>
-            <td class="col-num">{{ part.stock }}</td>
-            <td class="col-num">{{ formatPrice(part) }}</td>
-            <td>
-              <el-tag
-                :type="part.status === 'ACTIVE' ? 'success' : 'info'"
-                effect="light"
-                round
-              >
-                {{ t(`parts.status.${part.status}`) }}
-              </el-tag>
-            </td>
-            <td class="col-actions">
-              <el-button
-                tag="router-link"
-                link
-                type="primary"
-                :to="{ name: 'part-edit', params: { code: part.code } }"
-                :data-testid="`edit-${part.code}`"
-              >
-                {{ t('parts.list.edit') }}
-              </el-button>
-              <el-button
-                link
-                type="danger"
-                :data-testid="`delete-${part.code}`"
-                @click="askDelete(part)"
-              >
-                {{ t('parts.list.delete') }}
-              </el-button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
+      <el-table
+        ref="tableRef"
+        :data="store.parts"
+        row-key="code"
+        stripe
+        class="table"
+        :default-sort="{ prop: 'minStock', order: 'descending' }"
+        data-testid="parts-table"
+        @sort-change="onSortChange"
+      >
+        <el-table-column :label="t('parts.list.icon')" width="104">
+          <template #default="{ row }">
+            <img
+              v-if="row.iconUrl"
+              :src="assetUrl(row.iconUrl) ?? undefined"
+              :alt="row.nameZh"
+              class="icon"
+            />
+            <span v-else class="icon icon--empty" aria-hidden="true" />
+          </template>
+        </el-table-column>
+
+        <el-table-column :label="t('parts.list.name')" min-width="200">
+          <template #default="{ row }">
+            <div class="name">{{ row.nameZh }}</div>
+            <div v-if="row.nameEn" class="name-en">{{ row.nameEn }}</div>
+          </template>
+        </el-table-column>
+
+        <el-table-column
+          prop="code"
+          :label="t('parts.list.code')"
+          width="150"
+          sortable="custom"
+          :sort-orders="['ascending']"
+          label-class-name="sort-asc-only"
+        >
+          <template #default="{ row }">
+            <span class="mono">{{ row.code }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column
+          prop="minStock"
+          :label="t('parts.list.minStock')"
+          width="120"
+          align="right"
+          sortable="custom"
+          :sort-orders="['descending']"
+          label-class-name="sort-desc-only"
+        />
+
+        <el-table-column
+          prop="stock"
+          :label="t('parts.list.stock')"
+          width="100"
+          align="right"
+        />
+
+        <el-table-column :label="t('parts.list.price')" width="130" align="right">
+          <template #default="{ row }">
+            <span class="price">{{ formatPrice(row) }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column :label="t('parts.list.status')" width="110">
+          <template #default="{ row }">
+            <el-tag
+              :type="row.status === 'ACTIVE' ? 'success' : 'info'"
+              effect="light"
+              round
+            >
+              {{ t(`parts.status.${row.status}`) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column :label="t('parts.list.actions')" width="150" align="right">
+          <template #default="{ row }">
+            <el-button
+              tag="router-link"
+              link
+              type="primary"
+              :to="{ name: 'part-edit', params: { code: row.code } }"
+              :data-testid="`edit-${row.code}`"
+            >
+              {{ t('parts.list.edit') }}
+            </el-button>
+            <el-button
+              link
+              type="danger"
+              :data-testid="`delete-${row.code}`"
+              @click="askDelete(row)"
+            >
+              {{ t('parts.list.delete') }}
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
     </PageState>
 
     <ConfirmDialog
@@ -243,15 +295,7 @@ onUnmounted(() => {
   color: #fff;
   font-size: 14px;
   text-decoration: none;
-}
-
-.secondary {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: 13px;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
 .filters {
@@ -262,90 +306,26 @@ onUnmounted(() => {
   margin-bottom: 16px;
 }
 
-.search,
-.filters select {
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: 14px;
-}
-
 .search {
   flex: 1 1 240px;
   min-width: 200px;
 }
 
-.sort {
-  display: inline-flex;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.sort__button {
-  padding: 8px 12px;
-  border: 0;
-  background: var(--color-surface);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.sort__button + .sort__button {
-  border-left: 1px solid var(--color-border);
-}
-
-.sort__button--active {
-  background: #eaf2fb;
-  color: var(--color-primary-strong);
-  font-weight: 600;
-}
-
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+.model-filter {
+  flex: 0 0 240px;
 }
 
 .table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
 }
 
-.table th,
-.table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.table thead th {
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.col-icon {
-  width: 96px;
-}
-
-.col-num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.col-actions {
-  white-space: nowrap;
-  text-align: right;
+/* 服务端只有单向排序，隐藏点不动的反向箭头 */
+.table :deep(.sort-asc-only .sort-caret.descending),
+.table :deep(.sort-desc-only .sort-caret.ascending) {
+  display: none;
 }
 
 .icon {
@@ -358,7 +338,6 @@ onUnmounted(() => {
 }
 
 .icon--empty {
-  background: var(--color-bg);
   border: 1px dashed var(--color-border);
 }
 
@@ -376,33 +355,7 @@ onUnmounted(() => {
   font-size: 13px;
 }
 
-.status {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-}
-
-.status--active {
-  background: #e7f4e8;
-  color: #2e7d32;
-}
-
-.status--discontinued {
-  background: #f0f0f0;
-  color: #616161;
-}
-
-.col-actions a {
-  margin-right: 12px;
-  font-size: 13px;
-}
-
-.danger-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-danger);
-  font-size: 13px;
-  cursor: pointer;
+.price {
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -63,6 +63,12 @@
   border-radius: var(--el-border-radius-base);
 }
 
+/* 表单里的日期选择器默认 220px 定宽，这里跟随字段铺满 */
+.el-form .el-date-editor.el-input,
+.el-form .el-date-editor.el-input__wrapper {
+  width: 100%;
+}
+
 .el-input__wrapper.is-focus,
 .el-select__wrapper.is-focused,
 .el-textarea__inner:focus {

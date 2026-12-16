@@ -51,6 +51,10 @@ function mountList() {
   })
 }
 
+function bodyRows(wrapper: Awaited<ReturnType<typeof mountList>>) {
+  return wrapper.findAll('.el-table__body tbody tr')
+}
+
 describe('PartListView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -67,15 +71,22 @@ describe('PartListView', () => {
     const wrapper = mountList()
     await flushPromises()
 
-    const row = wrapper.get('[data-testid="part-PART-001"]')
-    expect(row.text()).toContain('打印頭')
-    expect(row.text()).toContain('Print Head')
-    expect(row.text()).toContain('PART-001')
-    expect(row.text()).toContain('8')
-    expect(row.text()).toContain('680')
+    expect(bodyRows(wrapper)).toHaveLength(1)
+
+    const cells = wrapper
+      .get('.el-table__body tbody tr')
+      .findAll('td')
+      .map((cell) => cell.text())
+
+    expect(cells[1]).toContain('打印頭')
+    expect(cells[1]).toContain('Print Head')
+    expect(cells[2]).toBe('PART-001')
+    expect(cells[3]).toBe('8')
+    expect(cells[4]).toBe('12')
+    expect(cells[5]).toContain('680')
   })
 
-  it('默认按最少存量排序，点「编号」切换排序并重新加载', async () => {
+  it('默认按最少存量排序，点表头「编号」切换排序并重新加载', async () => {
     const wrapper = mountList()
     await flushPromises()
 
@@ -83,7 +94,15 @@ describe('PartListView', () => {
       'min_stock_desc',
     )
 
-    await wrapper.get('[data-testid="sort-code_asc"]').trigger('click')
+    const codeHeader = wrapper
+      .findAll('.el-table__header th')
+      .find((cell) => cell.text().includes('編號'))
+
+    if (!codeHeader) {
+      throw new Error('sortable code header not found')
+    }
+
+    await codeHeader.find('.sort-caret.ascending').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 350))
     await flushPromises()
 
@@ -118,7 +137,7 @@ describe('PartListView', () => {
     await flushPromises()
 
     expect(partsApi.remove).toHaveBeenCalledWith('PART-001')
-    expect(wrapper.find('[data-testid="part-PART-001"]').exists()).toBe(false)
+    expect(bodyRows(wrapper)).toHaveLength(0)
   })
 
   it('删除失败时保留该行并显示具体错误文案', async () => {
@@ -132,7 +151,7 @@ describe('PartListView', () => {
     await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="part-PART-001"]').exists()).toBe(true)
+    expect(bodyRows(wrapper)).toHaveLength(1)
     expect(wrapper.get('[data-testid="action-error"]').text()).toContain(
       '零件不存在',
     )
@@ -146,6 +165,6 @@ describe('PartListView', () => {
     await wrapper.get('[data-testid="confirm-cancel"]').trigger('click')
 
     expect(partsApi.remove).not.toHaveBeenCalled()
-    expect(wrapper.find('[data-testid="part-PART-001"]').exists()).toBe(true)
+    expect(bodyRows(wrapper)).toHaveLength(1)
   })
 })

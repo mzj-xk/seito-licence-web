@@ -244,6 +244,22 @@ describe('JobDetailView', () => {
     expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
   })
 
+  it('报修问题清空后保存会先校验，不调用接口', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="edit-problem"]').setValue('')
+    await wrapper.get('[data-testid="save-job"]').trigger('submit')
+    await flushPromises()
+    // el-form-item 的错误提示有 100ms 防抖，等它落到 DOM 上
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    expect(jobsApi.update).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('此欄為必填')
+  })
+
   it('有未保存修改时取消会先确认', async () => {
     const { wrapper } = await mountDetail(openJob)
 

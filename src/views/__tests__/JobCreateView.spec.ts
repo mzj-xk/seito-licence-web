@@ -108,9 +108,47 @@ async function mountForm() {
 }
 
 async function fillRequiredFields(wrapper: Awaited<ReturnType<typeof mountForm>>['wrapper']) {
-  await wrapper.get('[data-testid="shop-select"]').setValue('SH001')
-  await wrapper.get('[data-testid="staff-select"]').setValue('S001')
+  await selectOption(wrapper, 'shop-select', '稻香-尖沙咀店')
+  await selectOption(wrapper, 'staff-select', '陳大文')
   await wrapper.get('[data-testid="problem-input"]').setValue('收銀機黑屏')
+}
+
+/** el-select 的下拉挂在 body 上，用 aria-controls 精确取到当前 select 的 listbox */
+async function openOptions(
+  wrapper: Awaited<ReturnType<typeof mountForm>>['wrapper'],
+  testId: string,
+) {
+  const select = wrapper.get(`[data-testid="${testId}"]`)
+  const listId = select.get('[role="combobox"]').attributes('aria-controls')
+
+  await select.find('.el-select__wrapper').trigger('click')
+  await flushPromises()
+
+  const list = listId ? document.getElementById(listId) : null
+
+  if (!list) {
+    throw new Error(`${testId} dropdown not rendered`)
+  }
+
+  return list
+}
+
+async function selectOption(
+  wrapper: Awaited<ReturnType<typeof mountForm>>['wrapper'],
+  testId: string,
+  label: string,
+) {
+  const list = await openOptions(wrapper, testId)
+  const option = [...list.querySelectorAll('.el-select-dropdown__item')].find(
+    (item) => item.textContent?.includes(label),
+  )
+
+  if (!option) {
+    throw new Error(`${label} not found in ${testId}`)
+  }
+
+  option.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await flushPromises()
 }
 
 describe('JobCreateView', () => {
@@ -153,10 +191,21 @@ describe('JobCreateView', () => {
   it('店铺与员工下拉从接口加载', async () => {
     const { wrapper } = await mountForm()
 
-    expect(wrapper.get('[data-testid="shop-select"]').text()).toContain(
-      '稻香-尖沙咀店',
-    )
-    expect(wrapper.get('[data-testid="staff-select"]').text()).toContain('陳大文')
+    const shopOptions = await openOptions(wrapper, 'shop-select')
+    expect(shopOptions.textContent).toContain('稻香-尖沙咀店')
+
+    const staffOptions = await openOptions(wrapper, 'staff-select')
+    expect(staffOptions.textContent).toContain('陳大文')
+  })
+
+  it('必填项失焦后显示行内错误文案', async () => {
+    const { wrapper } = await mountForm()
+
+    await wrapper.get('[data-testid="problem-input"]').trigger('blur')
+    // el-form-item 的错误提示有 100ms 防抖，等它落到 DOM 上
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    expect(wrapper.text()).toContain('此欄為必填')
   })
 
   it('填完必填项后提交，创建工单并跳转详情', async () => {

@@ -79,6 +79,15 @@ async function mountForm(path: string) {
   return { wrapper, router }
 }
 
+async function setNumber(
+  wrapper: Awaited<ReturnType<typeof mountForm>>['wrapper'],
+  testId: string,
+  value: string,
+) {
+  await wrapper.get(`[data-testid="${testId}"]`).get('input').setValue(value)
+  await flushPromises()
+}
+
 describe('PartFormView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -98,9 +107,9 @@ describe('PartFormView', () => {
 
     await wrapper.get('[data-testid="part-code"]').setValue('PART-009')
     await wrapper.get('[data-testid="part-name-zh"]').setValue('齒輪')
-    await wrapper.get('[data-testid="part-price"]').setValue('260')
-    await wrapper.get('[data-testid="part-min-stock"]').setValue('9')
-    await wrapper.get('[data-testid="model-TM-T88"]').setValue(true)
+    await setNumber(wrapper, 'part-price', '260')
+    await setNumber(wrapper, 'part-min-stock', '9')
+    await wrapper.get('[data-testid="model-TM-T88"]').get('input').setValue(true)
 
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -129,7 +138,7 @@ describe('PartFormView', () => {
     )
     expect(wrapper.get('[data-testid="part-code"]').attributes('disabled')).toBeDefined()
 
-    await wrapper.get('[data-testid="part-min-stock"]').setValue('99')
+    await setNumber(wrapper, 'part-min-stock', '99')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -147,13 +156,25 @@ describe('PartFormView', () => {
 
     await wrapper.get('[data-testid="part-code"]').setValue('PART-009')
     await wrapper.get('[data-testid="part-name-zh"]').setValue('齒輪')
-    await wrapper.get('[data-testid="part-price"]').setValue('260')
+    await setNumber(wrapper, 'part-price', '260')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.get('[data-testid="form-error"]').text()).toContain(
       '零件編號已存在',
     )
+  })
+
+  it('编号格式不合法时显示行内错误', async () => {
+    const { wrapper } = await mountForm('/parts/new')
+
+    const code = wrapper.get('[data-testid="part-code"]')
+    await code.setValue('PART 001')
+    await code.trigger('blur')
+    // el-form-item 的错误提示有 100ms 防抖，等它落到 DOM 上
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    expect(wrapper.text()).toContain('只可包含字母、數字、底線或連字號')
   })
 
   it('上传图片后写入 iconUrl 并显示预览', async () => {

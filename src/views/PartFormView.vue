@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
@@ -22,6 +23,7 @@ const codeParam = computed(() =>
 )
 const isEdit = computed(() => codeParam.value !== '')
 
+const formRef = ref<FormInstance>()
 const form = reactive({
   code: '',
   nameZh: '',
@@ -29,7 +31,7 @@ const form = reactive({
   stock: 0,
   minStock: 0,
   maxStock: null as number | null,
-  price: 0,
+  price: null as number | null,
   cost: null as number | null,
   maxDiscount: null as number | null,
   currency: 'HKD',
@@ -37,6 +39,46 @@ const form = reactive({
   status: PartStatus.Active as PartStatus,
   modelCodes: [] as string[],
 })
+
+const rules = computed<FormRules<typeof form>>(() => ({
+  code: [
+    { required: true, message: t('validation.required'), trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9_-]{1,16}$/,
+      message: t('validation.code'),
+      trigger: 'blur',
+    },
+  ],
+  nameZh: [
+    { required: true, message: t('validation.required'), trigger: 'blur' },
+  ],
+  price: [
+    { required: true, message: t('validation.required'), trigger: 'change' },
+    {
+      type: 'number',
+      min: 0,
+      message: t('validation.min', { min: 0 }),
+      trigger: 'change',
+    },
+  ],
+  currency: [
+    { pattern: /^[A-Za-z]{3}$/, message: t('validation.currency'), trigger: 'blur' },
+  ],
+  maxDiscount: [
+    {
+      type: 'number',
+      min: 0,
+      max: 100,
+      message: t('validation.max', { max: 100 }),
+      trigger: 'change',
+    },
+  ],
+}))
+
+const statusOptions = computed(() => [
+  { value: PartStatus.Active, label: t('parts.status.ACTIVE') },
+  { value: PartStatus.Discontinued, label: t('parts.status.DISCONTINUED') },
+])
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -47,14 +89,10 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const canSubmit = computed(
   () =>
     form.nameZh.trim() !== '' &&
+    form.price !== null &&
     form.price >= 0 &&
     (isEdit.value || form.code.trim() !== ''),
 )
-
-function toNumberOrNull(event: Event): number | null {
-  const raw = (event.target as HTMLInputElement).value
-  return raw === '' ? null : Number(raw)
-}
 
 async function onFileChange(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
@@ -105,7 +143,13 @@ async function loadPart(): Promise<void> {
 }
 
 async function submit(): Promise<void> {
-  if (!canSubmit.value || submitting.value) {
+  if (submitting.value) {
+    return
+  }
+
+  const valid = await formRef.value?.validate().catch(() => false)
+
+  if (!valid) {
     return
   }
 
@@ -116,7 +160,7 @@ async function submit(): Promise<void> {
     nameZh: form.nameZh.trim(),
     stock: form.stock,
     minStock: form.minStock,
-    price: form.price,
+    price: form.price ?? 0,
     currency: form.currency.trim().toUpperCase() || 'HKD',
     status: form.status,
     modelCodes: form.modelCodes,
@@ -181,182 +225,213 @@ onMounted(async () => {
       :empty="false"
       @retry="loadPart()"
     >
-      <form class="form" novalidate @submit.prevent="submit">
-      <label class="field">
-        <span>{{ t('parts.form.code') }}</span>
-        <input
-          v-model="form.code"
-          type="text"
-          maxlength="16"
-          :disabled="isEdit"
-          data-testid="part-code"
-          required
-        />
-        <small v-if="!isEdit" class="hint">{{ t('parts.form.codeHint') }}</small>
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.status') }}</span>
-        <select v-model="form.status" data-testid="part-status">
-          <option :value="PartStatus.Active">
-            {{ t('parts.status.ACTIVE') }}
-          </option>
-          <option :value="PartStatus.Discontinued">
-            {{ t('parts.status.DISCONTINUED') }}
-          </option>
-        </select>
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.nameZh') }}</span>
-        <input
-          v-model="form.nameZh"
-          type="text"
-          maxlength="200"
-          data-testid="part-name-zh"
-          required
-        />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.nameEn') }}</span>
-        <input v-model="form.nameEn" type="text" maxlength="200" data-testid="part-name-en" />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.price') }}</span>
-        <input
-          v-model.number="form.price"
-          type="number"
-          min="0"
-          step="0.01"
-          data-testid="part-price"
-          required
-        />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.currency') }}</span>
-        <input v-model="form.currency" type="text" maxlength="3" data-testid="part-currency" />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.cost') }}</span>
-        <input
-          type="number"
-          min="0"
-          step="0.01"
-          :value="form.cost ?? ''"
-          data-testid="part-cost"
-          @input="form.cost = toNumberOrNull($event)"
-        />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.maxDiscount') }}</span>
-        <input
-          type="number"
-          min="0"
-          max="100"
-          step="0.01"
-          :value="form.maxDiscount ?? ''"
-          data-testid="part-max-discount"
-          @input="form.maxDiscount = toNumberOrNull($event)"
-        />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.stock') }}</span>
-        <input v-model.number="form.stock" type="number" min="0" data-testid="part-stock" />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.minStock') }}</span>
-        <input
-          v-model.number="form.minStock"
-          type="number"
-          min="0"
-          data-testid="part-min-stock"
-        />
-      </label>
-
-      <label class="field">
-        <span>{{ t('parts.form.maxStock') }}</span>
-        <input
-          type="number"
-          min="0"
-          :value="form.maxStock ?? ''"
-          data-testid="part-max-stock"
-          @input="form.maxStock = toNumberOrNull($event)"
-        />
-      </label>
-
-      <div class="field">
-        <span>{{ t('parts.form.icon') }}</span>
-        <div class="icon-row">
-          <img
-            v-if="form.iconUrl"
-            :src="assetUrl(form.iconUrl) ?? undefined"
-            :alt="form.nameZh"
-            class="icon-preview"
-          />
-          <input
-            ref="fileInput"
-            type="file"
-            accept="image/*"
-            class="file-input"
-            data-testid="part-icon-input"
-            @change="onFileChange"
-          />
-          <button
-            type="button"
-            class="secondary"
-            :disabled="uploading"
-            data-testid="upload-icon"
-            @click="fileInput?.click()"
-          >
-            {{ uploading ? t('common.loading') : t('parts.form.uploadIcon') }}
-          </button>
-          <button
-            v-if="form.iconUrl"
-            type="button"
-            class="danger-link"
-            data-testid="remove-icon"
-            @click="form.iconUrl = null"
-          >
-            {{ t('parts.form.removeIcon') }}
-          </button>
-        </div>
-      </div>
-
-      <fieldset class="field field--wide models">
-        <legend>{{ t('parts.form.models') }}</legend>
-        <p class="hint">{{ t('parts.form.modelsHint') }}</p>
-        <div class="models__list">
-          <label v-for="model in store.models" :key="model.code" class="checkbox">
-            <input
-              v-model="form.modelCodes"
-              type="checkbox"
-              :value="model.code"
-              :data-testid="`model-${model.code}`"
+      <el-form
+        ref="formRef"
+        class="form"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        novalidate
+        @submit.prevent="submit"
+      >
+        <el-form-item :label="t('parts.form.code')" prop="code">
+          <div class="stack">
+            <el-input
+              v-model="form.code"
+              :maxlength="16"
+              :disabled="isEdit"
+              data-testid="part-code"
             />
-            <span>{{ model.code }} · {{ model.nameZh }}</span>
-          </label>
-        </div>
-      </fieldset>
+            <p v-if="!isEdit" class="hint">{{ t('parts.form.codeHint') }}</p>
+          </div>
+        </el-form-item>
 
-      <div class="actions">
-        <el-button
-          native-type="submit"
-          type="primary"
-          :disabled="!canSubmit || submitting"
-          :loading="submitting"
-          data-testid="submit-part"
+        <el-form-item :label="t('parts.form.status')" prop="status">
+          <el-select
+            v-model="form.status"
+            class="control"
+              data-testid="part-status"
+          >
+            <el-option
+              v-for="option in statusOptions"
+              :key="option.value"
+              :value="option.value"
+              :label="option.label"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.nameZh')" prop="nameZh">
+          <el-input
+            v-model="form.nameZh"
+            :maxlength="200"
+            data-testid="part-name-zh"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.nameEn')" prop="nameEn">
+          <el-input
+            v-model="form.nameEn"
+            :maxlength="200"
+            data-testid="part-name-en"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.price')" prop="price">
+          <el-input-number
+            v-model="form.price"
+            class="control"
+            :min="0"
+            :step="0.01"
+            :precision="2"
+            controls-position="right"
+            align="left"
+            data-testid="part-price"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.currency')" prop="currency">
+          <el-input
+            v-model="form.currency"
+            :maxlength="3"
+            data-testid="part-currency"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.cost')" prop="cost">
+          <el-input-number
+            v-model="form.cost"
+            class="control"
+            :min="0"
+            :step="0.01"
+            :precision="2"
+            controls-position="right"
+            align="left"
+            data-testid="part-cost"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.maxDiscount')" prop="maxDiscount">
+          <el-input-number
+            v-model="form.maxDiscount"
+            class="control"
+            :min="0"
+            :max="100"
+            :step="0.01"
+            :precision="2"
+            controls-position="right"
+            align="left"
+            data-testid="part-max-discount"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.stock')" prop="stock">
+          <el-input-number
+            v-model="form.stock"
+            class="control"
+            :min="0"
+            :step="1"
+            :precision="0"
+            controls-position="right"
+            align="left"
+            data-testid="part-stock"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.minStock')" prop="minStock">
+          <el-input-number
+            v-model="form.minStock"
+            class="control"
+            :min="0"
+            :step="1"
+            :precision="0"
+            controls-position="right"
+            align="left"
+            data-testid="part-min-stock"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.maxStock')" prop="maxStock">
+          <el-input-number
+            v-model="form.maxStock"
+            class="control"
+            :min="0"
+            :step="1"
+            :precision="0"
+            controls-position="right"
+            align="left"
+            data-testid="part-max-stock"
+          />
+        </el-form-item>
+
+        <el-form-item :label="t('parts.form.icon')" prop="iconUrl">
+          <div class="icon-row">
+            <img
+              v-if="form.iconUrl"
+              :src="assetUrl(form.iconUrl) ?? undefined"
+              :alt="form.nameZh"
+              class="icon-preview"
+            />
+            <input
+              ref="fileInput"
+              type="file"
+              accept="image/*"
+              class="file-input"
+              data-testid="part-icon-input"
+              @change="onFileChange"
+            />
+            <el-button
+              :disabled="uploading"
+              :loading="uploading"
+              data-testid="upload-icon"
+              @click="fileInput?.click()"
+            >
+              {{ t('parts.form.uploadIcon') }}
+            </el-button>
+            <el-button
+              v-if="form.iconUrl"
+              link
+              type="danger"
+              data-testid="remove-icon"
+              @click="form.iconUrl = null"
+            >
+              {{ t('parts.form.removeIcon') }}
+            </el-button>
+          </div>
+        </el-form-item>
+
+        <el-form-item
+          class="field--wide"
+          :label="t('parts.form.models')"
+          prop="modelCodes"
         >
-          {{ submitting ? t('common.submitting') : t('parts.form.submit') }}
-        </el-button>
-      </div>
-      </form>
+          <div class="stack">
+            <p class="hint">{{ t('parts.form.modelsHint') }}</p>
+            <el-checkbox-group v-model="form.modelCodes" class="models">
+              <el-checkbox
+                v-for="model in store.models"
+                :key="model.code"
+                :value="model.code"
+                :data-testid="`model-${model.code}`"
+              >
+                {{ model.code }} · {{ model.nameZh }}
+              </el-checkbox>
+            </el-checkbox-group>
+          </div>
+        </el-form-item>
+
+        <div class="actions">
+          <el-button
+            native-type="submit"
+            type="primary"
+            :disabled="!canSubmit || submitting"
+            :loading="submitting"
+            data-testid="submit-part"
+          >
+            {{ submitting ? t('common.submitting') : t('parts.form.submit') }}
+          </el-button>
+        </div>
+      </el-form>
     </PageState>
   </main>
 </template>
@@ -394,34 +469,30 @@ onMounted(async () => {
 .form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+  /* 行距留出 el-form-item 行内错误提示的位置 */
+  gap: 26px 16px;
   width: 100%;
   max-width: 1100px;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+/* 栅格已用 gap 控制间距，去掉 el-form-item 自带的下外边距 */
+.form .el-form-item {
+  margin-bottom: 0;
 }
 
 .field--wide {
   grid-column: 1 / -1;
 }
 
-.field input,
-.field select {
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font: inherit;
+.form .control {
+  width: 100%;
 }
 
-.field input:disabled {
-  background: var(--color-bg);
-  color: var(--color-text-muted);
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
 }
 
 .hint {
@@ -430,29 +501,10 @@ onMounted(async () => {
 }
 
 .models {
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.models legend {
-  padding: 0 4px;
-  font-size: 13px;
-}
-
-.models__list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  margin-top: 8px;
-}
-
-.checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  width: 100%;
 }
 
 .icon-row {
@@ -474,33 +526,9 @@ onMounted(async () => {
   display: none;
 }
 
-.danger-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-danger);
-  font-size: 13px;
-  cursor: pointer;
-}
-
 .actions {
   grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
-}
-
-.primary {
-  padding: 10px 20px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-strong);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.primary:disabled {
-  background: #b6c4d3;
-  cursor: not-allowed;
 }
 </style>

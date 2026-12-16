@@ -23,10 +23,20 @@
   text-align: center;
 }
 
-/* ── 原生表单控件统一为 Element Plus 视觉（未使用 el-input 的页面） ── */
-input:not([type='checkbox'], [type='radio'], [type='file']),
+/* ── 原生表单控件统一为 Element Plus 视觉（未使用 el-input 的页面） ──
+ * el-input / el-select / el-date-picker 的内层输入框已自带视觉，
+ * 这里逐个排除，否则会被 100% 宽度与双层边框撑坏。
+ */
+input:not(
+  [type='checkbox'],
+  [type='radio'],
+  [type='file'],
+  .el-input__inner,
+  .el-select__input,
+  .el-range-input
+),
 select,
-textarea {
+textarea:not(.el-textarea__inner) {
   width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--color-border);
@@ -39,23 +49,44 @@ textarea {
     box-shadow 0.15s ease;
 }
 
-input:not([type='checkbox'], [type='radio'], [type='file']):hover,
+input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='file'],
+    .el-input__inner,
+    .el-select__input,
+    .el-range-input
+  ):hover,
 select:hover,
-textarea:hover {
+textarea:not(.el-textarea__inner):hover {
   border-color: #c8d3dd;
 }
 
-input:not([type='checkbox'], [type='radio'], [type='file']):focus,
+input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='file'],
+    .el-input__inner,
+    .el-select__input,
+    .el-range-input
+  ):focus,
 select:focus,
-textarea:focus {
+textarea:not(.el-textarea__inner):focus {
   border-color: var(--color-primary-strong);
   outline: none;
   box-shadow: 0 0 0 3px rgb(13 99 165 / 12%);
 }
 
-input:disabled,
+input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='file'],
+    .el-input__inner,
+    .el-select__input,
+    .el-range-input
+  ):disabled,
 select:disabled,
-textarea:disabled {
+textarea:not(.el-textarea__inner):disabled {
   background: var(--color-surface-muted);
   color: var(--color-text-muted);
   cursor: not-allowed;

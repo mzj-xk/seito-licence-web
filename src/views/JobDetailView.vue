@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -30,27 +31,39 @@ const pendingStatus = ref<JobStatus | null>(null)
 const editing = ref(false)
 const saving = ref(false)
 const discardOpen = ref(false)
+const formRef = ref<FormInstance>()
 const shops = ref<ShopSummary[]>([])
 const staff = ref<StaffSummary[]>([])
 const form = reactive({
   shopCode: '',
   assigneeId: '',
   problem: '',
-  expectedArriveAt: '',
+  expectedArriveAt: null as string | null,
   maintenanceType: '',
   maintenanceNote: '',
-  maintenanceAt: '',
-  priority: 'NORMAL' as JobPriority,
+  maintenanceAt: null as string | null,
+  priority: JobPriority.Normal as JobPriority,
 })
 
-function toInput(iso: string | null): string {
-  if (!iso) return ''
+const rules = computed<FormRules<typeof form>>(() => ({
+  problem: [
+    { required: true, message: t('validation.required'), trigger: 'blur' },
+  ],
+}))
+
+const priorityOptions = computed(() => [
+  { value: JobPriority.Normal, label: t('jobs.form.priorityNormal') },
+  { value: JobPriority.Urgent, label: t('jobs.form.priorityUrgent') },
+])
+
+function toInput(iso: string | null): string | null {
+  if (!iso) return null
   const date = new Date(iso)
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-function fromInput(value: string): string | null {
+function fromInput(value: string | null): string | null {
   return value ? new Date(value).toISOString() : null
 }
 
@@ -111,6 +124,10 @@ function confirmDiscard(): void {
 async function save(): Promise<void> {
   const j = job.value
   if (!j || saving.value) return
+
+  const valid = await formRef.value?.validate().catch(() => false)
+
+  if (!valid) return
 
   saving.value = true
   errorCode.value = null
@@ -330,118 +347,143 @@ onMounted(load)
         </el-descriptions-item>
       </el-descriptions>
 
-      <form
+      <el-form
         v-else
+        ref="formRef"
         class="form"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        novalidate
         data-testid="job-edit-form"
         @submit.prevent="save"
       >
-        <label class="form__field">
-          <span>{{ t('jobs.form.shop') }}</span>
-          <select v-model="form.shopCode" data-testid="edit-shop" required>
-            <option
+        <el-form-item :label="t('jobs.form.shop')" prop="shopCode">
+          <el-select
+            v-model="form.shopCode"
+            class="control"
+            data-testid="edit-shop"
+          >
+            <el-option
               v-for="shop in shops"
               :key="shop.shopCode"
               :value="shop.shopCode"
-            >
-              {{ shop.shopCode }} · {{ shop.name }}
-            </option>
-          </select>
-        </label>
+              :label="`${shop.shopCode} · ${shop.name}`"
+            />
+          </el-select>
+        </el-form-item>
 
-        <label class="form__field">
-          <span>{{ t('jobs.form.assignee') }}</span>
-          <select v-model="form.assigneeId" data-testid="edit-assignee" required>
-            <option
+        <el-form-item :label="t('jobs.form.assignee')" prop="assigneeId">
+          <el-select
+            v-model="form.assigneeId"
+            class="control"
+            data-testid="edit-assignee"
+          >
+            <el-option
               v-for="member in staff"
               :key="member.staffId"
               :value="member.staffId"
-            >
-              {{ member.staffId }} · {{ member.name }}
-            </option>
-          </select>
-        </label>
+              :label="`${member.staffId} · ${member.name}`"
+            />
+          </el-select>
+        </el-form-item>
 
-        <label class="form__field">
-          <span>{{ t('jobs.form.priority') }}</span>
-          <select v-model="form.priority" data-testid="edit-priority">
-            <option :value="JobPriority.Normal">
-              {{ t('jobs.form.priorityNormal') }}
-            </option>
-            <option :value="JobPriority.Urgent">
-              {{ t('jobs.form.priorityUrgent') }}
-            </option>
-          </select>
-        </label>
+        <el-form-item :label="t('jobs.form.priority')" prop="priority">
+          <el-select
+            v-model="form.priority"
+            class="control"
+            data-testid="edit-priority"
+          >
+            <el-option
+              v-for="option in priorityOptions"
+              :key="option.value"
+              :value="option.value"
+              :label="option.label"
+            />
+          </el-select>
+        </el-form-item>
 
-        <label class="form__field">
-          <span>{{ t('jobs.form.expectedArriveAt') }}</span>
-          <input
+        <el-form-item
+          :label="t('jobs.form.expectedArriveAt')"
+          prop="expectedArriveAt"
+          data-testid="edit-arrival"
+        >
+          <el-date-picker
             v-model="form.expectedArriveAt"
-            type="datetime-local"
-            data-testid="edit-arrival"
+            class="control"
+            type="datetime"
+            value-format="YYYY-MM-DDTHH:mm"
+            format="YYYY-MM-DD HH:mm"
+            :placeholder="t('jobs.form.expectedArriveAtPlaceholder')"
           />
-        </label>
+        </el-form-item>
 
-        <label class="form__field">
-          <span>{{ t('jobs.form.maintenanceType') }}</span>
-          <input
+        <el-form-item :label="t('jobs.form.maintenanceType')" prop="maintenanceType">
+          <el-input
             v-model="form.maintenanceType"
-            type="text"
-            maxlength="64"
+            :maxlength="64"
             data-testid="edit-maintenance-type"
           />
-        </label>
+        </el-form-item>
 
-        <label class="form__field">
-          <span>{{ t('jobs.form.maintenanceAt') }}</span>
-          <input
+        <el-form-item
+          :label="t('jobs.form.maintenanceAt')"
+          prop="maintenanceAt"
+          data-testid="edit-maintenance-at"
+        >
+          <el-date-picker
             v-model="form.maintenanceAt"
-            type="datetime-local"
-            data-testid="edit-maintenance-at"
+            class="control"
+            type="datetime"
+            value-format="YYYY-MM-DDTHH:mm"
+            format="YYYY-MM-DD HH:mm"
+            :placeholder="t('jobs.form.expectedArriveAtPlaceholder')"
           />
-        </label>
+        </el-form-item>
 
-        <label class="form__field form__field--wide">
-          <span>{{ t('jobs.form.problem') }}</span>
-          <textarea
+        <el-form-item
+          class="field--wide"
+          :label="t('jobs.form.problem')"
+          prop="problem"
+        >
+          <el-input
             v-model="form.problem"
-            rows="3"
-            maxlength="1000"
+            type="textarea"
+            :rows="3"
+            :maxlength="1000"
+            show-word-limit
             data-testid="edit-problem"
-            required
           />
-        </label>
+        </el-form-item>
 
-        <label class="form__field form__field--wide">
-          <span>{{ t('jobs.form.maintenanceNote') }}</span>
-          <textarea
+        <el-form-item
+          class="field--wide"
+          :label="t('jobs.form.maintenanceNote')"
+          prop="maintenanceNote"
+        >
+          <el-input
             v-model="form.maintenanceNote"
-            rows="2"
-            maxlength="2000"
+            type="textarea"
+            :rows="2"
+            :maxlength="2000"
             data-testid="edit-maintenance-note"
           />
-        </label>
+        </el-form-item>
 
-        <div class="form__actions">
-          <button
-            type="button"
-            class="secondary"
-            data-testid="cancel-edit"
-            @click="cancelEdit"
-          >
+        <div class="actions">
+          <el-button data-testid="cancel-edit" @click="cancelEdit">
             {{ t('jobs.detail.cancelEdit') }}
-          </button>
-          <button
-            type="submit"
-            class="primary"
+          </el-button>
+          <el-button
+            native-type="submit"
+            type="primary"
             data-testid="save-job"
-            :disabled="saving"
+            :loading="saving"
           >
             {{ saving ? t('jobs.detail.saving') : t('jobs.detail.save') }}
-          </button>
+          </el-button>
         </div>
-      </form>
+      </el-form>
 
       <ErrorAlert :code="errorCode" test-id="action-error" />
       </article>
@@ -490,52 +532,28 @@ onMounted(load)
 .form {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px 16px;
+  /* 行距留出 el-form-item 行内错误提示的位置 */
+  gap: 26px 16px;
 }
 
-.form__field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--color-text-muted);
-  font-size: 13px;
+/* 栅格已用 gap 控制间距，去掉 el-form-item 自带的下外边距 */
+.form .el-form-item {
+  margin-bottom: 0;
 }
 
-.form__field--wide {
+.field--wide {
   grid-column: 1 / -1;
 }
 
-.form input,
-.form select,
-.form textarea {
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 14px;
+.form .control {
+  width: 100%;
 }
 
-.form__actions {
+.actions {
   display: flex;
   grid-column: 1 / -1;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.primary {
-  padding: 8px 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-strong);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.primary:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 
 .toolbar__actions {
@@ -643,28 +661,6 @@ onMounted(load)
   font-size: 12px;
 }
 
-.status-value {
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.status-value--open {
-  background: #e8f0f8;
-  color: #0d63a5;
-}
-
-.status-value--completed {
-  background: #e7f4e8;
-  color: #2e7d32;
-}
-
-.status-value--cancelled {
-  background: #f0f0f0;
-  color: #616161;
-}
-
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -681,22 +677,6 @@ onMounted(load)
 .fields dd {
   margin: 0;
   font-size: 14px;
-}
-
-.primary {
-  padding: 8px 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-strong);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.primary:disabled,
-.secondary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .card--urgent {
