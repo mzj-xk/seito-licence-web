@@ -3,6 +3,8 @@ import type { MessageKey } from '@/i18n/types'
 export interface AppRouteMeta {
   /** 页面标题的 i18n 键，由 router.afterEach 写入 document.title */
   titleKey?: MessageKey
+  /** 是否渲染顶栏与导航，默认 true；登录页这类独立页面设为 false */
+  chrome?: boolean
 }
 
 /**
@@ -15,4 +17,8 @@ export function readTitleKey(
 ): MessageKey | undefined {
   const value = meta.titleKey
   return typeof value === 'string' ? (value as MessageKey) : undefined
+}
+
+export function readChrome(meta: Record<PropertyKey, unknown>): boolean {
+  return meta.chrome !== false
 }

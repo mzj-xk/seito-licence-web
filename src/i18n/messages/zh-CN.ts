@@ -21,6 +21,14 @@ export const zhCN = {
     code: '只能包含字母、数字、下划线或连字符，最多 16 个字符',
     currency: '需为 3 位大写字母',
   },
+  login: {
+    title: '登录',
+    username: '账号',
+    usernamePlaceholder: '请输入账号',
+    password: '密码',
+    passwordPlaceholder: '请输入密码',
+    submit: '登录',
+  },
   nav: {
     jobs: '工单',
     clients: '客户与门店',

@@ -12,7 +12,9 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: { name: 'job-list' },
+      name: 'login',
+      component: () => import('@/views/LoginView.vue'),
+      meta: { titleKey: 'login.title', chrome: false } satisfies AppRouteMeta,
     },
     {
       path: '/jobs',

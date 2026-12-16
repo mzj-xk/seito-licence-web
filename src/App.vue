@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
 import en from 'element-plus/es/locale/lang/en'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
+import { readChrome } from '@/types/route-meta'
 
 const { t, locale } = useI18n()
+const route = useRoute()
+
+/** 登录页等独立页面不渲染顶栏 */
+const showChrome = computed(() => readChrome(route.meta))
 
 /** Element Plus 组件的语言（分页、日期、空态等内置文案）跟随应用语言 */
 const elLocale = computed(() => {
@@ -24,7 +29,7 @@ const elLocale = computed(() => {
 
 <template>
   <el-config-provider :locale="elLocale">
-    <header class="app-header">
+    <header v-if="showChrome" class="app-header">
       <div class="app-header__inner">
         <div class="app-header__left">
           <RouterLink class="brand" :to="{ name: 'job-list' }">

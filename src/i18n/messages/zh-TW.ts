@@ -23,6 +23,14 @@ export const zhTW: MessageSchema = {
     code: '只可包含字母、數字、底線或連字號，最多 16 個字元',
     currency: '需為 3 位大寫字母',
   },
+  login: {
+    title: '登入',
+    username: '帳號',
+    usernamePlaceholder: '請輸入帳號',
+    password: '密碼',
+    passwordPlaceholder: '請輸入密碼',
+    submit: '登入',
+  },
   nav: {
     jobs: '工單',
     clients: '客戶與門店',

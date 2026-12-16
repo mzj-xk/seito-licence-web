@@ -23,6 +23,14 @@ export const en: MessageSchema = {
     code: 'Only letters, digits, underscores or hyphens, up to 16 characters',
     currency: 'Must be a 3-letter uppercase currency code',
   },
+  login: {
+    title: 'Sign in',
+    username: 'Username',
+    usernamePlaceholder: 'Enter your username',
+    password: 'Password',
+    passwordPlaceholder: 'Enter your password',
+    submit: 'Sign in',
+  },
   nav: {
     jobs: 'Jobs',
     clients: 'Clients & Shops',
