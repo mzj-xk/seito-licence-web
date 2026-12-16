@@ -4,6 +4,7 @@ import type { RouteLocationNormalized } from 'vue-router'
 import { i18n } from '@/i18n'
 import type { MessageKey } from '@/i18n/types'
 import { readTitleKey, type AppRouteMeta } from '@/types/route-meta'
+import { installGuards } from './guards'
 
 const DEFAULT_TITLE_KEY: MessageKey = 'common.appName'
 
@@ -14,7 +15,7 @@ const router = createRouter({
       path: '/',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { titleKey: 'login.title', chrome: false } satisfies AppRouteMeta,
+      meta: { titleKey: 'login.title', chrome: false, public: true } satisfies AppRouteMeta,
     },
     {
       path: '/jobs',
@@ -88,10 +89,12 @@ const router = createRouter({
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
-      meta: { titleKey: 'notFound.title' } satisfies AppRouteMeta,
+      meta: { titleKey: 'notFound.title', public: true } satisfies AppRouteMeta,
     },
   ],
 })
+
+installGuards(router)
 
 export function applyDocumentTitle(titleKey?: MessageKey): void {
   document.title = i18n.global.t(titleKey ?? DEFAULT_TITLE_KEY)

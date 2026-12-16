@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import { errorCodeOf } from '@/api/http'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
+import { safeRedirect } from '@/router/guards'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
@@ -57,7 +59,7 @@ async function verify(): Promise<void> {
   try {
     const result = await authApi.verifyOtp(form.staffId.trim(), form.code.trim())
     auth.signIn(result)
-    await router.push({ name: 'job-list' })
+    await router.push(safeRedirect(route.query.redirect) ?? { name: 'job-list' })
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {

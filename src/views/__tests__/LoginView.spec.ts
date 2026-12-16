@@ -14,21 +14,45 @@ vi.mock('@/api/auth', () => ({
   },
 }))
 
-async function mountLogin() {
+async function mountLogin(path = '/') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/', name: 'login', component: { template: '<div />' } },
       { path: '/jobs', name: 'job-list', component: { template: '<div />' } },
+      { path: '/parts', name: 'part-list', component: { template: '<div />' } },
     ],
   })
-  await router.push('/')
+  await router.push(path)
   await router.isReady()
 
   const wrapper = mount(LoginView, { global: { plugins: [i18n, router] } })
   await flushPromises()
 
   return { wrapper, router }
+}
+
+function mockLoginSuccess() {
+  vi.mocked(authApi.verifyOtp).mockResolvedValue({
+    token: 'token-abc',
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    staff: {
+      staffId: '0001234',
+      name: 'Zoey',
+      nameEn: null,
+      position: '現場支援工程師',
+      initials: 'Z',
+    },
+  })
+}
+
+async function submitCode(
+  wrapper: Awaited<ReturnType<typeof mountLogin>>['wrapper'],
+) {
+  await requestCode(wrapper)
+  await wrapper.get('[data-testid="login-code"]').setValue('123456')
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
 }
 
 async function requestCode(wrapper: Awaited<ReturnType<typeof mountLogin>>['wrapper']) {
@@ -116,27 +140,32 @@ describe('LoginView', () => {
   })
 
   it('验证码正确时保存 token 并跳转工单列表', async () => {
-    vi.mocked(authApi.verifyOtp).mockResolvedValue({
-      token: 'token-abc',
-      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
-      staff: {
-        staffId: '0001234',
-        name: 'Zoey',
-        nameEn: null,
-        position: '現場支援工程師',
-        initials: 'Z',
-      },
-    })
+    mockLoginSuccess()
 
     const { wrapper, router } = await mountLogin()
-    await requestCode(wrapper)
-    await wrapper.get('[data-testid="login-code"]').setValue('123456')
-    await wrapper.get('form').trigger('submit')
-    await flushPromises()
+    await submitCode(wrapper)
 
     expect(authApi.verifyOtp).toHaveBeenCalledWith('0001234', '123456')
     expect(router.currentRoute.value.name).toBe('job-list')
     expect(localStorage.getItem('seito.session')).toContain('token-abc')
+  })
+
+  it('登录成功后回跳 redirect 指定的页面', async () => {
+    mockLoginSuccess()
+
+    const { wrapper, router } = await mountLogin('/?redirect=/parts')
+    await submitCode(wrapper)
+
+    expect(router.currentRoute.value.name).toBe('part-list')
+  })
+
+  it('redirect 指向站外时回落到工单列表', async () => {
+    mockLoginSuccess()
+
+    const { wrapper, router } = await mountLogin('/?redirect=//evil.com')
+    await submitCode(wrapper)
+
+    expect(router.currentRoute.value.name).toBe('job-list')
   })
 
   it('「更换工号」回到第一步并清空验证码', async () => {

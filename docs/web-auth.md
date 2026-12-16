@@ -1,6 +1,6 @@
 # Web 端路由鉴权开发文档
 
-> 状态：实施中（P1、P2 已完成；P3 路由守卫待开始）
+> 状态：实施中（P1–P3 已完成；P4 会话失效处理待开始）
 > 范围：`seito-licence-web`（Vue 3 SPA）
 > 前置提交：`3056263 feat: 登录页改为 OTP 两步流程`
 
@@ -14,9 +14,9 @@
 
 | 现状 | 问题 | 状态 |
 |---|---|---|
-| `src/router/index.ts` 没有 `beforeEach` | 未登录直接访问 `/jobs` 可以正常打开，页面再去请求接口 | 待 P3 |
+| `src/router/index.ts` 没有 `beforeEach` | 未登录直接访问 `/jobs` 可以正常打开，页面再去请求接口 | ✅ P3 |
 | `src/api/http.ts` 没有注入 `Authorization` | `token` 存了但从未被使用 | ✅ P2 |
-| `src/stores/auth.ts` 只在启动时校验 `expiresAt` | 长开标签页超过 24h 后，前端仍认为已登录 | ✅ P1 增加 `expired`；拦截待 P3 |
+| `src/stores/auth.ts` 只在启动时校验 `expiresAt` | 长开标签页超过 24h 后，前端仍认为已登录 | ✅ P1 增加 `expired`；✅ P3 导航时清理 |
 | 顶栏没有登出入口 | 无法换账号，只能手清 localStorage | ✅ P1 |
 | 后端 `AuthController` 明确不校验 token | 接口目前完全裸奔，见 §8 | 未排期（P5） |
 
@@ -213,8 +213,8 @@ beforeEach(to):
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| `src/router/guards.ts` | `installGuards(router)`、`safeRedirect(value)`、会话失效码集合 `SESSION_INVALID_CODES` | 待 P3 |
-| `src/router/__tests__/guards.spec.ts` | 守卫行为测试（见 §7） | 待 P3 |
+| `src/router/guards.ts` | `installGuards(router)`、`safeRedirect(value)` | ✅ P3 |
+| `src/router/__tests__/guards.spec.ts` | 守卫行为测试（见 §7） | ✅ P3 |
 | `src/api/__tests__/http.spec.ts` | `applyAuthHeader` 注入测试（§7.2 用例 1–2） | ✅ P2 |
 | `src/stores/__tests__/auth.spec.ts` | 会话持久化、过期判定、登出、启动清理 | ✅ P1 |
 | `src/__tests__/App.spec.ts` | 顶栏账号菜单与退出登录 | ✅ P1 |
@@ -224,15 +224,15 @@ beforeEach(to):
 
 | 文件 | 改动 | 状态 |
 |---|---|---|
-| `src/types/route-meta.ts` | `AppRouteMeta` 增加 `public?: boolean`；新增 `readPublic(meta)` | 待 P3 |
-| `src/router/index.ts` | `login` / `not-found` 增加 `meta.public: true`；调用 `installGuards(router)` | 待 P3 |
+| `src/types/route-meta.ts` | `AppRouteMeta` 增加 `public?: boolean`；新增 `readPublic(meta)` | ✅ P3 |
+| `src/router/index.ts` | `login` / `not-found` 增加 `meta.public: true`；调用 `installGuards(router)` | ✅ P3 |
 | `src/stores/auth.ts` | 新增 `expired` computed（`expiresAt` 为空或已过期）；`signIn` / `signOut` 行为不变 | ✅ P1 |
-| `src/views/LoginView.vue` | 登录成功后读取 `route.query.redirect`，经 `safeRedirect` 校验后回跳，否则进工单列表 | 待 P3 |
+| `src/views/LoginView.vue` | 登录成功后读取 `route.query.redirect`，经 `safeRedirect` 校验后回跳，否则进工单列表 | ✅ P3 |
 | `src/api/http.ts` | 请求拦截器注入 `Authorization: Bearer <token>`；响应处理中识别会话失效码并调用注入的 handler；新增 `setUnauthorizedHandler()` | 注入 ✅ P2；401 处理待 P4 |
 | `src/main.ts` | 安装 pinia/router 后注册 `setUnauthorizedHandler`：`signOut()` + `router.replace({ name: 'login', query: { redirect: 当前 fullPath } })`，且当前不在登录页时才跳转 | 待 P4 |
 | `src/App.vue` | 顶栏右侧增加账号菜单（`el-dropdown`）：显示 `staff.name` + 工号，菜单项「退出登录」→ `signOut()` + 跳登录页 | ✅ P1 |
 | `src/i18n/messages/{zh-CN,zh-TW,en}.ts` | 新增 `auth.signOut`；若显示过期提示，再加 `auth.sessionExpired`（三语齐全） | `auth.signOut` ✅ P1；`auth.sessionExpired` 待 P4 |
-| `src/views/__tests__/LoginView.spec.ts` | 补「带 `redirect` 时回跳原页面」「非法 `redirect` 被忽略」两例 | 待 P3 |
+| `src/views/__tests__/LoginView.spec.ts` | 补「带 `redirect` 时回跳原页面」「非法 `redirect` 被忽略」两例 | ✅ P3 |
 
 ### 6.3 新增 i18n 键（三语）
 
@@ -312,46 +312,46 @@ beforeEach(to):
 |---|---|---|
 | P1 | 会话语义（`expired`）+ 顶栏退出 | ✅ 已完成 |
 | P2 | 请求注入 `Authorization` | ✅ 已完成 |
-| P3 | 路由守卫 + 回跳 | 待开始 |
+| P3 | 路由守卫 + 回跳 | ✅ 已完成 |
 | P4 | 会话失效码统一处理 | 待开始 |
 | P5 | 后端 `SessionGuard` + WS 鉴权 | 未排期 |
 
-P1 + P2 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`（18 个文件 / 92 例）、`npm run build` 全部通过。
+P3 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`（19 个文件 / 105 例）、`npm run build` 全部通过。
 
 ### 10.2 步骤
 
-1. `src/types/route-meta.ts`：加 `public` 与 `readPublic`。
+1. ✅ `src/types/route-meta.ts`：加 `public` 与 `readPublic`。
 2. ✅ `src/stores/auth.ts`：加 `expired` computed。
-3. `src/router/guards.ts`：实现守卫 + `safeRedirect` + 会话失效码集合。
-4. `src/router/index.ts`：标记公开路由，注册守卫。
-5. `src/views/LoginView.vue`：登录成功后按 `redirect` 回跳。
+3. ✅ `src/router/guards.ts`：实现守卫 + `safeRedirect`。
+4. ✅ `src/router/index.ts`：标记公开路由，注册守卫。
+5. ✅ `src/views/LoginView.vue`：登录成功后按 `redirect` 回跳。
 6. ✅ `src/api/http.ts`：注入 `Authorization`（会话失效码与 `setUnauthorizedHandler` 待 P4）。
 7. `src/main.ts`：注册 unauthorized handler。
 8. ✅ `src/App.vue` + 三语：顶栏账号菜单与退出登录。
-9. 测试：`guards.spec.ts`、`http` 401 用例、`LoginView.spec.ts` 补充用例（`auth.spec.ts`、`http.spec.ts`、`App.spec.ts` 已完成）。
+9. 测试：`http` 401 用例待 P4（`guards.spec.ts`、`auth.spec.ts`、`http.spec.ts`、`App.spec.ts`、`LoginView.spec.ts` 已完成）。
 10. 门禁：`npm run lint`、`npm run type-check`、`npm run test:unit`、`npm run build` 全部通过。
 
 ---
 
 ## 11. 验收标准
 
-### 11.1 已完成（P1 / P2）
+### 11.1 已完成（P1–P3）
 
 - [x] 登录后打开网络面板，任意业务请求都带 `Authorization: Bearer ...`。
 - [x] 未登录时（登录页的发码 / 验码请求）不带该头。
 - [x] 顶栏显示「头像 + 姓名」，下拉显示工号与「退出登录」。
 - [x] 退出登录清除 `seito.session` 并回到登录页。
+- [x] 清空 localStorage 后直接访问 `/jobs`，被重定向到登录页，URL 带 `?redirect=/jobs`。
+- [x] 在该页面完成 OTP 登录，自动回到 `/jobs`。
+- [x] 已登录状态下访问 `/`，自动进入工单列表。
+- [x] 手动把 `seito.session` 的 `expiresAt` 改成过去时间，刷新后访问任意业务页，会话被清除并回到登录页。
+- [x] 退出登录后再次访问业务页仍需登录。
+- [x] `?redirect=//evil.com` 不会跳转到站外。
 - [x] 四个门禁命令通过。
 
-### 11.2 待 P3 / P4 验证
+### 11.2 待 P4 验证
 
-- [ ] 清空 localStorage 后直接访问 `/jobs`，被重定向到登录页，URL 带 `?redirect=/jobs`。
-- [ ] 在该页面完成 OTP 登录，自动回到 `/jobs`。
-- [ ] 已登录状态下访问 `/`，自动进入工单列表。
-- [ ] 手动把 `seito.session` 的 `expiresAt` 改成过去时间，刷新后访问任意业务页，会话被清除并回到登录页。
 - [ ] 后端返回 `401102` 时被踢回登录页；返回 `401103` 时停留在登录页并显示错误文案。
-- [ ] 退出登录后再次访问业务页仍需登录（依赖 P3 守卫）。
-- [ ] `?redirect=//evil.com` 不会跳转到站外。
 
 ---
 

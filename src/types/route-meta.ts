@@ -5,6 +5,8 @@ export interface AppRouteMeta {
   titleKey?: MessageKey
   /** 是否渲染顶栏与导航，默认 true；登录页这类独立页面设为 false */
   chrome?: boolean
+  /** 无需登录即可访问；默认 false，即除登录页与 404 外都要求登录 */
+  public?: boolean
 }
 
 /**
@@ -21,4 +23,8 @@ export function readTitleKey(
 
 export function readChrome(meta: Record<PropertyKey, unknown>): boolean {
   return meta.chrome !== false
+}
+
+export function readPublic(meta: Record<PropertyKey, unknown>): boolean {
+  return meta.public === true
 }
