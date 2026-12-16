@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { ArrowLeft } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { clientsApi } from '@/api/clients'
 import { errorCodeOf } from '@/api/http'
-import ClientField from '@/components/ClientField.vue'
 import PageState from '@/components/PageState.vue'
 import type { ClientDetail } from '@/types/client'
 import type { ShopSummary } from '@/types/shop'
@@ -50,9 +50,8 @@ function text(value: string | null): string {
   return value ?? t('common.notSet')
 }
 
-function selectTab(tab: Tab): void {
-  activeTab.value = tab
-  void router.replace({ query: { ...route.query, tab } })
+function syncTab(name: string | number): void {
+  void router.replace({ query: { ...route.query, tab: String(name) } })
 }
 
 watch(
@@ -89,27 +88,35 @@ onMounted(() => {
   <main class="client-detail">
     <header class="toolbar">
       <div class="toolbar__title">
-        <RouterLink :to="{ name: 'client-list' }" class="back">
-          <span aria-hidden="true">←</span>
+        <el-button
+          tag="router-link"
+          link
+          type="info"
+          :icon="ArrowLeft"
+          class="back"
+          :to="{ name: 'client-list' }"
+        >
           {{ t('clients.detail.back') }}
-        </RouterLink>
+        </el-button>
 
         <div class="title-row">
           <h1 data-testid="client-name">
             {{ detail?.name ?? clientCode }}
           </h1>
-          <span class="chip mono">{{ clientCode }}</span>
-          <span v-if="detail?.chainName" class="chip">
+          <el-tag type="info" effect="plain" size="small" round class="mono">
+            {{ clientCode }}
+          </el-tag>
+          <el-tag v-if="detail?.chainName" type="info" effect="plain" size="small" round>
             {{ detail.chainName }}
-          </span>
+          </el-tag>
         </div>
 
         <p v-if="detail?.nameEn" class="subtitle">{{ detail.nameEn }}</p>
       </div>
 
-      <span v-if="detail" class="chip">
+      <el-tag v-if="detail" type="info" effect="plain" size="small" round>
         {{ t('clients.list.shopCount', { count: detail.shopCount }) }}
-      </span>
+      </el-tag>
     </header>
 
     <PageState
@@ -118,104 +125,80 @@ onMounted(() => {
       :empty="false"
       @retry="load"
     >
-      <nav class="tabs" role="tablist">
-        <button
-          v-for="tab in TABS"
-          :key="tab"
-          type="button"
-          role="tab"
-          :aria-selected="activeTab === tab"
-          :class="['tab', { 'tab--active': activeTab === tab }]"
-          :data-testid="`tab-${tab}`"
-          @click="selectTab(tab)"
-        >
-          {{ t(`clients.detail.tabs.${tab}`) }}
-        </button>
-      </nav>
+      <el-tabs v-model="activeTab" class="tabs" @tab-change="syncTab">
 
-      <section
-        v-if="activeTab === 'basic' && detail"
-        class="panel"
-        data-testid="panel-basic"
-      >
-        <dl class="fields">
-          <ClientField
-            :label="t('clients.detail.basic.code')"
-            :value="detail.clientCode"
-            mono
-          />
-          <ClientField
-            :label="t('clients.detail.basic.nameZh')"
-            :value="detail.name"
-          />
-          <ClientField
-            :label="t('clients.detail.basic.nameEn')"
-            :value="text(detail.nameEn)"
-          />
-          <ClientField
-            :label="t('clients.detail.basic.chain')"
-            :value="text(detail.chainName)"
-          />
-          <ClientField
-            :label="t('clients.detail.basic.region')"
-            :value="t(`clients.region.${detail.region}`)"
-          />
-          <ClientField
-            :label="t('clients.detail.basic.address')"
-            :value="text(detail.address)"
-          />
-          <ClientField
-            :label="t('clients.detail.basic.tel')"
-            :value="text(detail.tel)"
-            mono
-          />
-          <ClientField
-            :label="t('clients.detail.basic.fax')"
-            :value="text(detail.fax)"
-            mono
-          />
-          <ClientField
-            :label="t('clients.detail.basic.email')"
-            :value="text(detail.email)"
-          />
-        </dl>
+      <el-tab-pane name="basic">
+        <template #label>
+          <span data-testid="tab-basic">
+            {{ t('clients.detail.tabs.basic') }}
+          </span>
+        </template>
+
+        <section v-if="detail" class="panel" data-testid="panel-basic">
+        <el-descriptions :column="3" border>
+          <el-descriptions-item :label="t('clients.detail.basic.code')">
+            <span class="mono">{{ detail.clientCode }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.nameZh')">
+            {{ detail.name }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.nameEn')">
+            {{ text(detail.nameEn) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.chain')">
+            {{ text(detail.chainName) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.region')">
+            {{ t(`clients.region.${detail.region}`) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.address')">
+            {{ text(detail.address) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.tel')">
+            <span class="mono">{{ text(detail.tel) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.fax')">
+            <span class="mono">{{ text(detail.fax) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.basic.email')">
+            {{ text(detail.email) }}
+          </el-descriptions-item>
+        </el-descriptions>
       </section>
+      </el-tab-pane>
 
-      <section
-        v-if="activeTab === 'contract' && detail"
-        class="panel"
-        data-testid="panel-contract"
-      >
-        <dl class="fields">
-          <ClientField
-            :label="t('clients.detail.contract.maActive')"
-            :value="
+      <el-tab-pane name="contract">
+        <template #label>
+          <span data-testid="tab-contract">
+            {{ t('clients.detail.tabs.contract') }}
+          </span>
+        </template>
+
+        <section v-if="detail" class="panel" data-testid="panel-contract">
+        <el-descriptions :column="3" border>
+          <el-descriptions-item :label="t('clients.detail.contract.maActive')">
+            {{
               detail.maActive
                 ? t('clients.detail.contract.has')
                 : t('clients.detail.contract.none')
-            "
-          />
-          <ClientField
-            :label="t('clients.detail.contract.status')"
-            :value="t(`clients.detail.contract.${warrantyState}`)"
-          />
-          <ClientField
-            :label="t('clients.detail.contract.start')"
-            :value="dateText(detail.warrantyStart)"
-          />
-          <ClientField
-            :label="t('clients.detail.contract.end')"
-            :value="dateText(detail.warrantyEnd)"
-          />
-          <ClientField
-            :label="t('clients.detail.contract.billName')"
-            :value="text(detail.billName)"
-          />
-          <ClientField
-            :label="t('clients.detail.contract.maName')"
-            :value="text(detail.maName)"
-          />
-        </dl>
+            }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.contract.status')">
+            {{ t(`clients.detail.contract.${warrantyState}`) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.contract.start')">
+            {{ dateText(detail.warrantyStart) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.contract.end')">
+            {{ dateText(detail.warrantyEnd) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.contract.billName')">
+            {{ text(detail.billName) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('clients.detail.contract.maName')">
+            {{ text(detail.maName) }}
+          </el-descriptions-item>
+        </el-descriptions>
 
         <div v-if="detail.remark" class="remark">
           <span class="remark__label">
@@ -224,15 +207,21 @@ onMounted(() => {
           <p class="remark__body">{{ detail.remark }}</p>
         </div>
       </section>
+      </el-tab-pane>
 
-      <section
-        v-if="activeTab === 'shops'"
-        class="panel"
-        data-testid="panel-shops"
-      >
-        <p v-if="shops.length === 0" class="empty">
-          {{ t('clients.detail.shops.empty') }}
-        </p>
+      <el-tab-pane name="shops">
+        <template #label>
+          <span data-testid="tab-shops">
+            {{ t('clients.detail.tabs.shops') }}
+          </span>
+        </template>
+
+        <section class="panel" data-testid="panel-shops">
+        <el-empty
+          v-if="shops.length === 0"
+          :description="t('clients.detail.shops.empty')"
+          :image-size="96"
+        />
 
         <ul v-else class="shop-list">
           <li
@@ -277,6 +266,8 @@ onMounted(() => {
           </li>
         </ul>
       </section>
+      </el-tab-pane>
+      </el-tabs>
     </PageState>
   </main>
 </template>
@@ -297,17 +288,8 @@ onMounted(() => {
 }
 
 .back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   margin-bottom: 6px;
-  color: var(--color-text-muted);
   font-size: 13px;
-  text-decoration: none;
-}
-
-.back:hover {
-  color: var(--color-primary-strong);
 }
 
 .title-row {
@@ -328,46 +310,9 @@ onMounted(() => {
   font-size: 13px;
 }
 
-.chip {
-  padding: 2px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
 
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.tab {
-  padding: 10px 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.tab:hover {
-  color: var(--color-text);
-}
-
-.tab--active {
-  border-bottom-color: var(--color-primary-strong);
-  color: var(--color-primary-strong);
-  font-weight: 600;
 }
 
 .panel {
@@ -378,12 +323,6 @@ onMounted(() => {
   box-shadow: var(--shadow-card);
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px 24px;
-  margin: 0;
-}
 
 .remark {
   margin-top: 18px;
@@ -404,11 +343,6 @@ onMounted(() => {
   overflow-wrap: anywhere;
 }
 
-.empty {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
 
 .shop-list {
   display: grid;

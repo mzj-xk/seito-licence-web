@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormRules, UploadRequestOptions } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
 import { partsApi } from '@/api/parts'
 import { uploadsApi } from '@/api/uploads'
@@ -84,7 +84,6 @@ const loading = ref(false)
 const submitting = ref(false)
 const uploading = ref(false)
 const errorCode = ref<number | null>(null)
-const fileInput = ref<HTMLInputElement | null>(null)
 
 const canSubmit = computed(
   () =>
@@ -94,24 +93,16 @@ const canSubmit = computed(
     (isEdit.value || form.code.trim() !== ''),
 )
 
-async function onFileChange(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-
-  if (!file) {
-    return
-  }
-
+async function uploadIcon(options: UploadRequestOptions): Promise<void> {
   uploading.value = true
   errorCode.value = null
 
   try {
-    form.iconUrl = (await uploadsApi.upload(file)).url
+    form.iconUrl = (await uploadsApi.upload(options.file)).url
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {
     uploading.value = false
-    input.value = ''
   }
 }
 
@@ -212,9 +203,9 @@ onMounted(async () => {
       <h1>
         {{ isEdit ? t('parts.form.editTitle') : t('parts.form.createTitle') }}
       </h1>
-      <RouterLink class="secondary" :to="{ name: 'part-list' }">
+      <el-button tag="router-link" :to="{ name: 'part-list' }">
         {{ t('common.cancel') }}
-      </RouterLink>
+      </el-button>
     </header>
 
     <ErrorAlert :code="errorCode" test-id="form-error" />
@@ -372,22 +363,16 @@ onMounted(async () => {
               :alt="form.nameZh"
               class="icon-preview"
             />
-            <input
-              ref="fileInput"
-              type="file"
+            <el-upload
               accept="image/*"
-              class="file-input"
+              :show-file-list="false"
+              :http-request="uploadIcon"
               data-testid="part-icon-input"
-              @change="onFileChange"
-            />
-            <el-button
-              :disabled="uploading"
-              :loading="uploading"
-              data-testid="upload-icon"
-              @click="fileInput?.click()"
             >
-              {{ t('parts.form.uploadIcon') }}
-            </el-button>
+              <el-button :loading="uploading" data-testid="upload-icon">
+                {{ t('parts.form.uploadIcon') }}
+              </el-button>
+            </el-upload>
             <el-button
               v-if="form.iconUrl"
               link
@@ -455,16 +440,6 @@ onMounted(async () => {
   font-size: 22px;
 }
 
-.secondary {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: inherit;
-  font-size: 13px;
-  text-decoration: none;
-  cursor: pointer;
-}
 
 .form {
   display: grid;
@@ -520,10 +495,6 @@ onMounted(async () => {
   border-radius: 10px;
   object-fit: contain;
   background: var(--color-bg);
-}
-
-.file-input {
-  display: none;
 }
 
 .actions {

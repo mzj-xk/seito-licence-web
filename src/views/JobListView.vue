@@ -133,13 +133,12 @@ function arrivalText(job: JobDetail): string {
       :empty-text="t('jobs.list.empty')"
       @retry="store.load()"
     >
-      <p
+      <el-empty
         v-if="visibleJobs.length === 0"
-        class="state"
+        :description="t('jobs.list.emptyCategory')"
+        :image-size="96"
         data-testid="empty-category"
-      >
-        {{ t('jobs.list.emptyCategory') }}
-      </p>
+      />
 
       <ul v-else class="cards">
       <li
@@ -155,7 +154,9 @@ function arrivalText(job: JobDetail): string {
           >
             {{ job.jobNo }}
           </RouterLink>
-          <span class="badge">{{ t(`jobs.category.${job.category}`) }}</span>
+          <el-tag type="info" effect="light" size="small" round>
+            {{ t(`jobs.category.${job.category}`) }}
+          </el-tag>
         </div>
 
         <p class="card__shop">{{ job.shop.name }}</p>
@@ -211,14 +212,6 @@ function arrivalText(job: JobDetail): string {
   gap: 8px;
 }
 
-.secondary {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border, #d1d5db);
-  border-radius: var(--radius-sm, 8px);
-  background: #fff;
-  font-size: 13px;
-  cursor: pointer;
-}
 
 .category-bar {
   display: flex;
@@ -339,12 +332,6 @@ function arrivalText(job: JobDetail): string {
   border-radius: inherit;
 }
 
-.badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgb(15 53 87 / 8%);
-  font-size: 12px;
-}
 
 .card__shop {
   margin: 8px 0 0;
@@ -444,9 +431,6 @@ function arrivalText(job: JobDetail): string {
   font-weight: 500;
 }
 
-.badge {
-  font-weight: 500;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .card,

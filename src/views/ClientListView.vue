@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Search } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { clientsApi } from '@/api/clients'
@@ -23,6 +24,17 @@ const keyword = ref('')
 
 const total = computed(() =>
   mode.value === 'clients' ? clients.value.length : shops.value.length,
+)
+
+const modeOptions = computed(() =>
+  MODES.map((item) => ({
+    value: item,
+    label: t(
+      item === 'clients'
+        ? 'clients.list.modeClients'
+        : 'clients.list.modeShops',
+    ),
+  })),
 )
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
@@ -84,32 +96,28 @@ onUnmounted(() => {
         </p>
       </div>
 
-      <input
-        v-model="keyword"
-        type="search"
-        class="search"
-        data-testid="client-search"
-        :placeholder="t('clients.list.searchPlaceholder')"
-      />
+      <div class="search-field">
+        <el-input
+          v-model="keyword"
+          clearable
+          :prefix-icon="Search"
+          :placeholder="t('clients.list.searchPlaceholder')"
+          data-testid="client-search"
+        />
+      </div>
     </header>
 
-    <div class="modes" role="group" :aria-label="t('clients.list.title')">
-      <button
-        v-for="item in MODES"
-        :key="item"
-        type="button"
-        :class="['mode', { 'mode--active': mode === item }]"
-        :aria-pressed="mode === item"
-        :data-testid="`mode-${item}`"
-        @click="selectMode(item)"
-      >
-        {{
-          item === 'clients'
-            ? t('clients.list.modeClients')
-            : t('clients.list.modeShops')
-        }}
-      </button>
-    </div>
+    <el-segmented
+      :model-value="mode"
+      :options="modeOptions"
+      class="modes"
+      :aria-label="t('clients.list.title')"
+      @change="selectMode"
+    >
+      <template #default="{ item }">
+        <span :data-testid="`mode-${item.value}`">{{ item.label }}</span>
+      </template>
+    </el-segmented>
 
     <PageState
       :loading="loading"
@@ -243,47 +251,14 @@ onUnmounted(() => {
   font-size: 13px;
 }
 
-.search {
+.search-field {
   flex: 1 1 240px;
   max-width: 340px;
-  padding: 9px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  font-size: 14px;
 }
 
-.search:focus {
-  border-color: var(--color-primary-strong);
-  outline: 2px solid rgb(13 99 165 / 18%);
-}
 
 .modes {
-  display: inline-flex;
-  overflow: hidden;
   margin-bottom: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-}
-
-.mode {
-  padding: 7px 18px;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.mode + .mode {
-  border-left: 1px solid var(--color-border);
-}
-
-.mode--active {
-  background: #eaf2fb;
-  color: var(--color-primary-strong);
-  font-weight: 600;
 }
 
 .cards {

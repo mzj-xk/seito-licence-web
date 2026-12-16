@@ -185,7 +185,9 @@ describe('PartFormView', () => {
     })
     const { wrapper } = await mountForm('/parts/new')
 
-    const input = wrapper.get('[data-testid="part-icon-input"]')
+    const input = wrapper
+      .get('[data-testid="part-icon-input"]')
+      .get('input[type="file"]')
     const file = new File(['x'], 'p.png', { type: 'image/png' })
     Object.defineProperty(input.element, 'files', { value: [file] })
     await input.trigger('change')

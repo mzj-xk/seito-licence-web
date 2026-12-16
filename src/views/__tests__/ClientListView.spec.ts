@@ -59,6 +59,23 @@ function mountList() {
   })
 }
 
+/** el-segmented 的选项是 label + 隐藏 radio，要点 radio 才会切换 */
+async function selectMode(
+  wrapper: ReturnType<typeof mountList>,
+  value: string,
+) {
+  const item = wrapper
+    .findAll('.el-segmented__item')
+    .find((el) => el.find(`[data-testid="mode-${value}"]`).exists())
+
+  if (!item) {
+    throw new Error(`mode ${value} not found`)
+  }
+
+  await item.get('input').setValue(true)
+  await flushPromises()
+}
+
 describe('ClientListView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -106,8 +123,7 @@ describe('ClientListView', () => {
     const wrapper = mountList()
     await flushPromises()
 
-    await wrapper.get('[data-testid="mode-shops"]').trigger('click')
-    await flushPromises()
+    await selectMode(wrapper, 'shops')
 
     const row = wrapper.get('[data-testid="shop-SH001"]')
     expect(row.text()).toContain('稻香-尖沙咀店')

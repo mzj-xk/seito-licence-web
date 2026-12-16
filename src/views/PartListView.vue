@@ -3,7 +3,6 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { TableInstance } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { usePartStore } from '@/stores/parts'
@@ -105,13 +104,14 @@ onUnmounted(() => {
         <p class="subtitle">{{ t('parts.list.subtitle') }}</p>
       </div>
 
-      <RouterLink
-        class="primary"
+      <el-button
+        tag="router-link"
+        type="primary"
         :to="{ name: 'part-create' }"
         data-testid="create-part"
       >
         {{ t('parts.list.create') }}
-      </RouterLink>
+      </el-button>
     </header>
 
     <div class="filters">
@@ -288,15 +288,6 @@ onUnmounted(() => {
   font-size: 13px;
 }
 
-.primary {
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-strong);
-  color: #fff;
-  font-size: 14px;
-  text-decoration: none;
-  white-space: nowrap;
-}
 
 .filters {
   display: flex;

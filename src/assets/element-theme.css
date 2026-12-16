@@ -47,6 +47,11 @@
   letter-spacing: 0.01em;
 }
 
+/* el-button 用 tag="router-link" 时会渲染成 <a>，去掉浏览器默认的下划线 */
+a.el-button {
+  text-decoration: none;
+}
+
 .el-button--large {
   height: 44px;
 }
@@ -103,5 +108,21 @@
 /* 标签：胶囊形状 */
 .el-tag {
   border-radius: 999px;
+  font-weight: 500;
+}
+
+/* 分段控件：浅灰轨道 + 白色滑块（Apple 分段控件的形态），而非默认的主色块 */
+.el-segmented {
+  --el-segmented-bg-color: #eef2f7;
+  --el-segmented-color: var(--el-text-color-regular);
+  --el-segmented-item-selected-bg-color: #ffffff;
+  --el-segmented-item-selected-color: var(--el-text-color-primary);
+  --el-segmented-item-hover-bg-color: rgb(15 53 87 / 6%);
+  --el-segmented-item-active-bg-color: rgb(15 53 87 / 10%);
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.el-segmented__item-label {
   font-weight: 500;
 }

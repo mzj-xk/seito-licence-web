@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { MoreFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { errorCodeOf } from '@/api/http'
 import { jobsApi } from '@/api/jobs'
@@ -25,9 +26,7 @@ const loading = ref(false)
 const changing = ref(false)
 const errorCode = ref<number | null>(null)
 
-const menuRef = ref<HTMLDetailsElement | null>(null)
 const pendingStatus = ref<JobStatus | null>(null)
-
 const editing = ref(false)
 const saving = ref(false)
 const discardOpen = ref(false)
@@ -181,15 +180,14 @@ async function load(): Promise<void> {
   }
 }
 
-function closeMenu(): void {
-  if (menuRef.value) {
-    menuRef.value.open = false
-  }
+function askStatus(status: JobStatus): void {
+  pendingStatus.value = status
 }
 
-function askStatus(status: JobStatus): void {
-  closeMenu()
-  pendingStatus.value = status
+function onCommand(command: string | number | object): void {
+  if (command === 'COMPLETED' || command === 'CANCELLED' || command === 'OPEN') {
+    askStatus(command)
+  }
 }
 
 function closeConfirm(): void {
@@ -226,60 +224,59 @@ onMounted(load)
       <h1>{{ t('jobs.detail.title') }}</h1>
 
       <div class="toolbar__actions">
-        <RouterLink class="secondary" :to="{ name: 'job-list' }">
+        <el-button tag="router-link" :to="{ name: 'job-list' }">
           {{ t('jobs.detail.backToList') }}
-        </RouterLink>
+        </el-button>
 
-        <button
+        <el-button
           v-if="job && !editing"
-          type="button"
-          class="secondary"
           data-testid="edit-job"
           @click="startEdit"
         >
           {{ t('jobs.detail.edit') }}
-        </button>
+        </el-button>
 
-        <details v-if="job" ref="menuRef" class="menu">
-          <summary
-            class="secondary menu__trigger"
+        <el-dropdown
+          v-if="job"
+          trigger="click"
+          :teleported="false"
+          @command="onCommand"
+        >
+          <el-button
             :aria-label="t('jobs.actions.more')"
             data-testid="job-actions-trigger"
           >
-            ⋯
-          </summary>
+            <el-icon><MoreFilled /></el-icon>
+          </el-button>
 
-          <ul class="menu__list">
-            <li v-if="job.status === 'OPEN'">
-              <button
-                type="button"
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-if="job.status === 'OPEN'"
+                command="COMPLETED"
                 data-testid="complete-job"
-                @click="askStatus('COMPLETED')"
               >
                 {{ t('jobs.actions.complete') }}
-              </button>
-            </li>
-            <li v-if="job.status === 'OPEN'">
-              <button
-                type="button"
-                class="menu__danger"
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="job.status === 'OPEN'"
+                class="danger"
+                command="CANCELLED"
+                divided
                 data-testid="cancel-job"
-                @click="askStatus('CANCELLED')"
               >
                 {{ t('jobs.actions.cancel') }}
-              </button>
-            </li>
-            <li v-if="job.status !== 'OPEN'">
-              <button
-                type="button"
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="job.status !== 'OPEN'"
+                command="OPEN"
                 data-testid="reopen-job"
-                @click="askStatus('OPEN')"
               >
                 {{ t('jobs.actions.reopen') }}
-              </button>
-            </li>
-          </ul>
-        </details>
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </header>
 
@@ -292,7 +289,9 @@ onMounted(load)
       <article v-if="job" class="card" :class="`card--${job.category}`">
       <div class="card__head">
         <strong data-testid="job-no">{{ job.jobNo }}</strong>
-        <span class="badge">{{ t(`jobs.category.${job.category}`) }}</span>
+        <el-tag type="info" effect="light" size="small" round>
+          {{ t(`jobs.category.${job.category}`) }}
+        </el-tag>
       </div>
 
       <div class="status-row">
@@ -562,65 +561,8 @@ onMounted(load)
   gap: 8px;
 }
 
-.secondary {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: inherit;
-  font-size: 13px;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.menu {
-  position: relative;
-}
-
-.menu__trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  list-style: none;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.menu__trigger::-webkit-details-marker {
-  display: none;
-}
-
-.menu__list {
-  position: absolute;
-  right: 0;
-  z-index: 20;
-  min-width: 160px;
-  margin: 6px 0 0;
-  padding: 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: 0 8px 24px rgb(15 53 87 / 14%);
-  list-style: none;
-}
-
-.menu__list button {
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu__list button:hover {
-  background: var(--color-bg);
-}
-
-.menu__danger {
+/* 下拉里的「取消工单」用危险色，其余沿用 Element Plus 菜单样式 */
+.toolbar :deep(.el-dropdown-menu__item.danger) {
   color: var(--color-danger);
 }
 
@@ -642,12 +584,6 @@ onMounted(load)
   margin-bottom: 16px;
 }
 
-.badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgb(15 53 87 / 8%);
-  font-size: 12px;
-}
 
 .status-row {
   display: flex;

@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
 
 const { t } = useI18n()
 </script>
 
 <template>
   <main class="not-found">
-    <h1>{{ t('notFound.title') }}</h1>
-    <p>{{ t('notFound.description') }}</p>
-    <RouterLink to="/">{{ t('common.backHome') }}</RouterLink>
+    <el-result icon="warning" :title="t('notFound.title')" :sub-title="t('notFound.description')">
+      <template #extra>
+        <el-button tag="router-link" to="/" type="primary">
+          {{ t('common.backHome') }}
+        </el-button>
+      </template>
+    </el-result>
   </main>
 </template>
 
 <style scoped>
 .not-found {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   padding: 32px;
 }
 </style>

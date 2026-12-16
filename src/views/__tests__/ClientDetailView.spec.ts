@@ -100,6 +100,19 @@ async function mountDetail(tab?: string) {
   return wrapper
 }
 
+/** el-tabs 用 aria-hidden 标记非激活页签 */
+function paneHidden(
+  wrapper: Awaited<ReturnType<typeof mountDetail>>,
+  panelTestId: string,
+): string | null {
+  return (
+    wrapper
+      .get(`[data-testid="${panelTestId}"]`)
+      .element.closest('.el-tab-pane')
+      ?.getAttribute('aria-hidden') ?? null
+  )
+}
+
 describe('ClientDetailView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -147,8 +160,9 @@ describe('ClientDetailView', () => {
   it('支持通过 ?tab= 直接打开指定页签', async () => {
     const wrapper = await mountDetail('shops')
 
-    expect(wrapper.find('[data-testid="panel-shops"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="panel-basic"]').exists()).toBe(false)
+    // el-tabs 保留所有页签的 DOM，非激活页签用 aria-hidden + display:none 隐藏
+    expect(paneHidden(wrapper, 'panel-shops')).toBe('false')
+    expect(paneHidden(wrapper, 'panel-basic')).toBe('true')
   })
 
   it('客户不存在（404103）时显示「客戶不存在」', async () => {

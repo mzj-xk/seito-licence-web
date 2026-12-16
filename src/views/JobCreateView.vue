@@ -3,7 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
@@ -109,9 +109,9 @@ async function submit(): Promise<void> {
   <main class="job-form">
     <header class="toolbar">
       <h1>{{ t('jobs.form.title') }}</h1>
-      <RouterLink class="secondary" :to="{ name: 'job-list' }">
+      <el-button tag="router-link" :to="{ name: 'job-list' }">
         {{ t('common.cancel') }}
-      </RouterLink>
+      </el-button>
     </header>
 
     <ErrorAlert :code="errorCode" test-id="form-error" />
@@ -261,14 +261,6 @@ async function submit(): Promise<void> {
   font-size: 22px;
 }
 
-.secondary {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border, #d1d5db);
-  border-radius: var(--radius-sm, 8px);
-  color: inherit;
-  font-size: 13px;
-  text-decoration: none;
-}
 
 .form {
   display: grid;
