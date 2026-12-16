@@ -17,6 +17,10 @@ export const useJobStore = defineStore('jobs', () => {
   const errorCode = ref<number | null>(null)
   const connected = ref(false)
 
+  const history = ref<JobDetail[]>([])
+  const historyLoading = ref(false)
+  const historyErrorCode = ref<number | null>(null)
+
   let connection: RealtimeConnection | null = null
   let wasConnected = false
 
@@ -35,6 +39,19 @@ export const useJobStore = defineStore('jobs', () => {
       errorCode.value = errorCodeOf(error) ?? 0
     } finally {
       loading.value = false
+    }
+  }
+
+  async function loadHistory(): Promise<void> {
+    historyLoading.value = true
+    historyErrorCode.value = null
+
+    try {
+      history.value = await jobsApi.listHistory()
+    } catch (error) {
+      historyErrorCode.value = errorCodeOf(error) ?? 0
+    } finally {
+      historyLoading.value = false
     }
   }
 
@@ -88,12 +105,17 @@ export const useJobStore = defineStore('jobs', () => {
   }
 
   function applyEvent(event: JobCloudEvent): void {
-    if (event.type === 'job.deleted') {
+    // 取消 / 完成 / 删除：该单不再属于「今日工单」，本地直接移除
+    if (
+      event.type === 'job.cancelled' ||
+      event.type === 'job.completed' ||
+      event.type === 'job.deleted'
+    ) {
       remove(event.data.jobId)
       return
     }
 
-    // created / updated / reassigned：事件只带结构化字段，重新拉取以保证分类与排序正确
+    // created / updated / reopened / reassigned：事件只带结构化字段，重拉保证分类与排序正确
     void load()
   }
 
@@ -129,7 +151,11 @@ export const useJobStore = defineStore('jobs', () => {
     errorCode,
     connected,
     pendingCount,
+    history,
+    historyLoading,
+    historyErrorCode,
     load,
+    loadHistory,
     create,
     update,
     changeStatus,

@@ -139,6 +139,17 @@ export const zhCN = {
     },
   },
   jobs: {
+    history: {
+      title: '历史工单',
+      entry: '历史工单',
+      back: '返回列表',
+      empty: '暂无已取消工单',
+      colJobNo: '工单号',
+      colShop: '店铺',
+      colProblem: '报修问题',
+      colStatus: '状态',
+      colUpdatedAt: '更新时间',
+    },
     list: {
       title: '今日工单',
       pending: '待处理 {count}',

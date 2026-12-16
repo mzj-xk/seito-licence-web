@@ -11,6 +11,7 @@ vi.mock('@/api/jobs', () => ({
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
+    listHistory: vi.fn<() => Promise<JobDetail[]>>(),
   },
 }))
 
@@ -46,6 +47,7 @@ const job: JobDetail = {
   problem: '收銀機黑屏',
   status: 'OPEN',
   myStatus: 'pending',
+  updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: '2026-12-15T09:00:00.000Z',
   bookingStartInMin: 45,
@@ -151,5 +153,42 @@ describe('useJobStore', () => {
     await Promise.resolve()
 
     expect(jobsApi.listToday).toHaveBeenCalledTimes(1)
+  })
+
+  it('loadHistory 填充历史列表（默认已取消）', async () => {
+    vi.mocked(jobsApi.listHistory).mockResolvedValue([
+      { ...job, status: 'CANCELLED' },
+    ])
+    const store = useJobStore()
+
+    await store.loadHistory()
+
+    expect(store.history).toHaveLength(1)
+    expect(store.history[0]?.status).toBe('CANCELLED')
+    expect(store.historyErrorCode).toBeNull()
+  })
+
+  it('loadHistory 失败时记录 errorCode', async () => {
+    vi.mocked(jobsApi.listHistory).mockRejectedValue(
+      new ApiError(500100, 'boom'),
+    )
+    const store = useJobStore()
+
+    await store.loadHistory()
+
+    expect(store.history).toEqual([])
+    expect(store.historyErrorCode).toBe(500100)
+  })
+
+  it('job.cancelled 事件把该工单从列表移除，且不重拉', async () => {
+    vi.mocked(jobsApi.listToday).mockResolvedValue([job])
+    const store = useJobStore()
+    await store.load()
+    vi.mocked(jobsApi.listToday).mockClear()
+
+    store.applyEvent(cloudEvent('job.cancelled'))
+
+    expect(store.jobs).toHaveLength(0)
+    expect(jobsApi.listToday).not.toHaveBeenCalled()
   })
 })

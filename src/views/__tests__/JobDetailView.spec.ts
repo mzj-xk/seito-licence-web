@@ -64,6 +64,7 @@ const openJob: JobDetail = {
   problem: '收銀機無法開機',
   status: 'OPEN',
   myStatus: 'pending',
+  updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: '2026-12-15T09:00:00.000Z',
   bookingStartInMin: 45,

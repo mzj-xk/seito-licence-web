@@ -15,6 +15,16 @@ export const jobsApi = {
     return data.jobs
   },
 
+  /** 历史工单：默认已取消，`status: 'COMPLETED'` 可看已完成 */
+  async listHistory(params?: {
+    status?: 'CANCELLED' | 'COMPLETED'
+    kw?: string
+    limit?: number
+  }): Promise<JobDetail[]> {
+    const data = await http.get<{ jobs: JobDetail[] }>('/jobs/history', params)
+    return data.jobs
+  },
+
   get(jobId: string): Promise<JobDetail> {
     return http.get<JobDetail>(`/jobs/${encodeURIComponent(jobId)}`)
   },

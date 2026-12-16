@@ -141,6 +141,17 @@ export const en: MessageSchema = {
     },
   },
   jobs: {
+    history: {
+      title: 'Job history',
+      entry: 'History',
+      back: 'Back to list',
+      empty: 'No cancelled jobs',
+      colJobNo: 'Job no.',
+      colShop: 'Shop',
+      colProblem: 'Problem',
+      colStatus: 'Status',
+      colUpdatedAt: 'Updated',
+    },
     list: {
       title: "Today's jobs",
       pending: 'Pending {count}',

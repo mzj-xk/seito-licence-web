@@ -141,6 +141,17 @@ export const zhTW: MessageSchema = {
     },
   },
   jobs: {
+    history: {
+      title: '歷史工單',
+      entry: '歷史工單',
+      back: '返回列表',
+      empty: '暫無已取消工單',
+      colJobNo: '工單號',
+      colShop: '店舖',
+      colProblem: '報修問題',
+      colStatus: '狀態',
+      colUpdatedAt: '更新時間',
+    },
     list: {
       title: '今日工單',
       pending: '待處理 {count}',

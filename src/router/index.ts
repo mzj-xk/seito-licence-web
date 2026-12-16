@@ -27,6 +27,12 @@ const router = createRouter({
       meta: { titleKey: 'jobs.form.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/jobs/history',
+      name: 'job-history',
+      component: () => import('@/views/JobHistoryView.vue'),
+      meta: { titleKey: 'jobs.history.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/jobs/:jobId',
       name: 'job-detail',
       component: () => import('@/views/JobDetailView.vue'),

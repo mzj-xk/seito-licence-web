@@ -61,6 +61,7 @@ const createdJob: JobDetail = {
   problem: '收銀機黑屏',
   status: 'OPEN',
   myStatus: 'pending',
+  updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: null,
   bookingStartInMin: null,

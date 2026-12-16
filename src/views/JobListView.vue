@@ -76,13 +76,22 @@ function arrivalText(job: JobDetail): string {
         </p>
       </div>
 
-      <RouterLink
-        class="primary"
-        :to="{ name: 'job-create' }"
-        data-testid="create-job"
-      >
-        {{ t('jobs.list.create') }}
-      </RouterLink>
+      <div class="toolbar__actions">
+        <RouterLink
+          class="secondary"
+          :to="{ name: 'job-history' }"
+          data-testid="open-history"
+        >
+          {{ t('jobs.history.entry') }}
+        </RouterLink>
+        <RouterLink
+          class="primary"
+          :to="{ name: 'job-create' }"
+          data-testid="create-job"
+        >
+          {{ t('jobs.list.create') }}
+        </RouterLink>
+      </div>
     </header>
 
     <nav class="category-bar" data-testid="category-bar">
@@ -193,6 +202,12 @@ function arrivalText(job: JobDetail): string {
   margin: 4px 0 0;
   color: var(--color-text-muted, #6b7280);
   font-size: 13px;
+}
+
+.toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .primary {
