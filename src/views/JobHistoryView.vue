@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import PageState from '@/components/PageState.vue'
 import { useJobStore } from '@/stores/jobs'
+import type { HistoryJobStatus } from '@/types/job'
 
 const { t, d } = useI18n()
 const store = useJobStore()
+
+const status = computed<HistoryJobStatus>({
+  get: () => store.historyStatus,
+  set: (value) => void store.loadHistory(value),
+})
+
+const statusOptions = computed(() => [
+  { label: t('jobs.status.CANCELLED'), value: 'CANCELLED' },
+  { label: t('jobs.status.COMPLETED'), value: 'COMPLETED' },
+])
 
 onMounted(() => {
   void store.loadHistory()
@@ -29,6 +40,14 @@ onMounted(() => {
         {{ t('jobs.history.back') }}
       </el-button>
     </header>
+
+    <div class="history__filter">
+      <el-segmented
+        v-model="status"
+        :options="statusOptions"
+        data-testid="history-status"
+      />
+    </div>
 
     <PageState
       :loading="store.historyLoading"
@@ -113,6 +132,10 @@ onMounted(() => {
   margin: 4px 0 0;
   color: var(--color-text-muted);
   font-size: 13px;
+}
+
+.history__filter {
+  margin-bottom: 16px;
 }
 
 .job-link {

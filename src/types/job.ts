@@ -33,6 +33,9 @@ export const JobStatus = {
 
 export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
 
+/** 历史工单只包含已结束的状态 */
+export type HistoryJobStatus = Extract<JobStatus, 'COMPLETED' | 'CANCELLED'>
+
 export type MyStatus =
   | 'pending'
   | 'enRoute'

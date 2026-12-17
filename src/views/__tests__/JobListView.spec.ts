@@ -8,7 +8,7 @@ import JobListView from '../JobListView.vue'
 
 vi.mock('@/api/jobs', () => ({
   jobsApi: {
-    listToday: vi.fn<() => Promise<JobDetail[]>>(),
+    list: vi.fn<() => Promise<{ jobs: JobDetail[]; total: number }>>(),
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
@@ -57,6 +57,10 @@ const job: JobDetail = {
   maintenanceAt: null,
 }
 
+function mockList(jobs: JobDetail[]): void {
+  vi.mocked(jobsApi.list).mockResolvedValue({ jobs, total: jobs.length })
+}
+
 function mountList() {
   return mount(JobListView, {
     global: {
@@ -74,7 +78,7 @@ describe('JobListView', () => {
   })
 
   it('渲染工单卡片：编号、店名、分类标签与负责人', async () => {
-    vi.mocked(jobsApi.listToday).mockResolvedValue([job])
+    mockList([job])
 
     const wrapper = mountList()
     await flushPromises()
@@ -89,7 +93,7 @@ describe('JobListView', () => {
   })
 
   it('只有绿卡/黄卡显示预约时间，其他卡保留标签但留空（PRD §3.1）', async () => {
-    vi.mocked(jobsApi.listToday).mockResolvedValue([
+    mockList([
       { ...job, jobId: 'J-1', jobNo: 'BOOKED', category: 'booked_today' },
       { ...job, jobId: 'J-2', jobNo: 'NOMA', category: 'no_ma' },
       { ...job, jobId: 'J-3', jobNo: 'URGENT', category: 'urgent' },
@@ -118,7 +122,7 @@ describe('JobListView', () => {
   })
 
   it('分类栏显示各分类数量，点击后只保留该分类', async () => {
-    vi.mocked(jobsApi.listToday).mockResolvedValue([
+    mockList([
       { ...job, jobId: 'J-1', jobNo: 'URGENT-1', category: 'urgent' },
       { ...job, jobId: 'J-2', jobNo: 'URGENT-2', category: 'urgent' },
       { ...job, jobId: 'J-3', jobNo: 'NORMAL-1', category: 'normal' },
@@ -143,7 +147,7 @@ describe('JobListView', () => {
   })
 
   it('选中分类无数据时显示该分类空态', async () => {
-    vi.mocked(jobsApi.listToday).mockResolvedValue([
+    mockList([
       { ...job, jobId: 'J-1', jobNo: 'URGENT-1', category: 'urgent' },
     ])
 
@@ -156,7 +160,7 @@ describe('JobListView', () => {
   })
 
   it('卡片内链接指向工单详情路由（整卡可点）', async () => {
-    vi.mocked(jobsApi.listToday).mockResolvedValue([job])
+    mockList([job])
 
     const wrapper = mountList()
     await flushPromises()
@@ -172,17 +176,17 @@ describe('JobListView', () => {
   })
 
   it('无工单时显示空态', async () => {
-    vi.mocked(jobsApi.listToday).mockResolvedValue([])
+    mockList([])
 
     const wrapper = mountList()
     await flushPromises()
 
     expect(wrapper.find('[data-testid="empty"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('暫無待處理工單')
+    expect(wrapper.text()).toContain('暫無工單')
   })
 
   it('加载失败时显示错误态与重试按钮', async () => {
-    vi.mocked(jobsApi.listToday).mockRejectedValue(new Error('network'))
+    vi.mocked(jobsApi.list).mockRejectedValue(new Error('network'))
 
     const wrapper = mountList()
     await flushPromises()

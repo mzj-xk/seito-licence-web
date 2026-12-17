@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth'
 import type {
   CreateJobPayload,
   UpdateJobPayload,
+  HistoryJobStatus,
   JobCloudEvent,
   JobDetail,
   JobStatus,
@@ -21,6 +22,7 @@ export const useJobStore = defineStore('jobs', () => {
   const history = ref<JobDetail[]>([])
   const historyLoading = ref(false)
   const historyErrorCode = ref<number | null>(null)
+  const historyStatus = ref<HistoryJobStatus>('CANCELLED')
 
   let connection: RealtimeConnection | null = null
   let wasConnected = false
@@ -34,7 +36,8 @@ export const useJobStore = defineStore('jobs', () => {
     errorCode.value = null
 
     try {
-      jobs.value = await jobsApi.listToday()
+      const data = await jobsApi.list({ status: 'OPEN' })
+      jobs.value = data.jobs
     } catch (error) {
       // 0 表示非业务错误（网络/未知），视图统一按错误态处理
       errorCode.value = errorCodeOf(error) ?? 0
@@ -43,12 +46,15 @@ export const useJobStore = defineStore('jobs', () => {
     }
   }
 
-  async function loadHistory(): Promise<void> {
+  async function loadHistory(
+    status: HistoryJobStatus = historyStatus.value,
+  ): Promise<void> {
+    historyStatus.value = status
     historyLoading.value = true
     historyErrorCode.value = null
 
     try {
-      history.value = await jobsApi.listHistory()
+      history.value = await jobsApi.listHistory({ status })
     } catch (error) {
       historyErrorCode.value = errorCodeOf(error) ?? 0
     } finally {
@@ -159,6 +165,7 @@ export const useJobStore = defineStore('jobs', () => {
     history,
     historyLoading,
     historyErrorCode,
+    historyStatus,
     load,
     loadHistory,
     create,

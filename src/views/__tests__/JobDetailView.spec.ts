@@ -12,7 +12,6 @@ import JobDetailView from '../JobDetailView.vue'
 
 vi.mock('@/api/jobs', () => ({
   jobsApi: {
-    listToday: vi.fn<() => Promise<JobDetail[]>>(),
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
     update: vi.fn<() => Promise<JobDetail>>(),
