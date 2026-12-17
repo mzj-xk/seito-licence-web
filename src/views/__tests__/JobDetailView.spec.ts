@@ -281,6 +281,63 @@ describe('JobDetailView', () => {
     expect(labels.some((label) => label.includes('1000002'))).toBe(true)
   })
 
+  it('确认改派调用更新接口并刷新负责人', async () => {
+    vi.mocked(staffApi.list).mockResolvedValue([
+      {
+        staffId: '1000001',
+        name: '陳大文',
+        nameEn: 'Frankie Chan',
+        position: '現場支援工程師',
+        initials: 'FC',
+      },
+      {
+        staffId: '1000002',
+        name: '李小明',
+        nameEn: 'Ming Lee',
+        position: '現場支援工程師',
+        initials: 'ML',
+      },
+    ])
+    vi.mocked(jobsApi.update).mockResolvedValue({
+      ...openJob,
+      assignee: {
+        ...openJob.assignee,
+        staffId: '1000002',
+        name: '李小明',
+        nameEn: 'Ming Lee',
+        initials: 'ML',
+      },
+    })
+
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="reassign-job"]').trigger('click')
+    await flushPromises()
+
+    const select = wrapper.get('[data-testid="reassign-select"]')
+    const listId = select.get('[role="combobox"]').attributes('aria-controls')
+    await select.find('.el-select__wrapper').trigger('click')
+    await flushPromises()
+
+    const list = listId ? document.getElementById(listId) : null
+    const option = [...(list?.querySelectorAll('.el-select-dropdown__item') ?? [])].find(
+      (item) => item.textContent?.includes('1000002'),
+    )
+    expect(option).toBeTruthy()
+    option?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+
+    await wrapper.get('[data-testid="reassign-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(jobsApi.update).toHaveBeenCalledWith('J2026-1001', {
+      assigneeId: '1000002',
+    })
+    expect(wrapper.get('[data-testid="job-assignee"]').text()).toContain(
+      '1000002 - 李小明',
+    )
+  })
+
   it('编辑模式下隐藏「改派」按钮', async () => {
     const { wrapper } = await mountDetail(openJob)
 

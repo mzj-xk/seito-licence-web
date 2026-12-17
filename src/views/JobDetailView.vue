@@ -32,6 +32,7 @@ const editing = ref(false)
 const saving = ref(false)
 const reassignOpen = ref(false)
 const reassignTarget = ref('')
+const reassigning = ref(false)
 const discardOpen = ref(false)
 const formRef = ref<FormInstance>()
 const shops = ref<ShopSummary[]>([])
@@ -147,9 +148,26 @@ function cancelReassign(): void {
   reassignOpen.value = false
 }
 
-function confirmReassign(): void {
-  // TODO: 接 PATCH /jobs/{jobId} { assigneeId }，并处理 job.updated 推送
-  reassignOpen.value = false
+async function confirmReassign(): Promise<void> {
+  const current = job.value
+  const target = reassignTarget.value
+
+  if (!current || target === '' || reassigning.value) {
+    return
+  }
+
+  reassigning.value = true
+  errorCode.value = null
+
+  try {
+    job.value = await store.update(current.jobId, { assigneeId: target })
+    reassignOpen.value = false
+    ElMessage.success(t('common.updated'))
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    reassigning.value = false
+  }
 }
 
 function cancelEdit(): void {
@@ -592,6 +610,7 @@ onMounted(load)
         <el-button
           type="primary"
           :disabled="reassignTarget === ''"
+          :loading="reassigning"
           data-testid="reassign-confirm"
           @click="confirmReassign"
         >
