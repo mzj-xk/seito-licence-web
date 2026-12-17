@@ -2,6 +2,11 @@ import { http } from './http'
 import type { LoginResult, OtpSendResult } from '@/types/auth'
 
 export const authApi = {
+  /** 主动登出：服务端删除当前 token 对应的会话 */
+  logout(): Promise<{ loggedOut: boolean }> {
+    return http.post<{ loggedOut: boolean }>('/auth/logout')
+  },
+
   sendOtp(staffId: string): Promise<OtpSendResult> {
     return http.post<OtpSendResult>('/auth/otp/send', { staffId })
   },

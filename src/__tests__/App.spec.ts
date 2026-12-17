@@ -2,12 +2,19 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { authApi } from '@/api/auth'
 import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import App from '../App.vue'
 
 const realtimeMock = vi.hoisted(() => ({
   handlers: null as Record<string, unknown> | null,
+}))
+
+vi.mock('@/api/auth', () => ({
+  authApi: {
+    logout: vi.fn<() => Promise<{ loggedOut: boolean }>>(),
+  },
 }))
 
 vi.mock('@/api/realtime', () => ({
@@ -72,6 +79,7 @@ describe('App header', () => {
     localStorage.clear()
     setActivePinia(createPinia())
     i18n.global.locale.value = 'zh-TW'
+    vi.mocked(authApi.logout).mockResolvedValue({ loggedOut: true })
   })
 
   afterEach(() => {
@@ -109,6 +117,7 @@ describe('App header', () => {
 
     expect(auth.signedIn).toBe(false)
     expect(router.currentRoute.value.name).toBe('login')
+    expect(authApi.logout).not.toHaveBeenCalled()
 
     wrapper.unmount()
   })
@@ -135,6 +144,7 @@ describe('App header', () => {
     expect(auth.signedIn).toBe(false)
     expect(localStorage.getItem('seito.session')).toBeNull()
     expect(router.currentRoute.value.name).toBe('login')
+    expect(authApi.logout).toHaveBeenCalledTimes(1)
 
     wrapper.unmount()
   })

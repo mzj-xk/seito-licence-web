@@ -5,6 +5,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
 import en from 'element-plus/es/locale/lang/en'
+import { authApi } from '@/api/auth'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
 import { connectRealtime, type RealtimeConnection } from '@/api/realtime'
@@ -61,8 +62,10 @@ function confirmSessionRevoked(): void {
   void router.push({ name: 'login' })
 }
 
-function onAccountCommand(command: string): void {
+async function onAccountCommand(command: string): Promise<void> {
   if (command === 'sign-out') {
+    // 先让服务端删掉会话，再清本地；失败也要清（token 可能已失效）
+    await authApi.logout().catch(() => undefined)
     auth.signOut()
     void router.push({ name: 'login' })
   }
