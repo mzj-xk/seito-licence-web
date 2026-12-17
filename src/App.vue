@@ -99,6 +99,9 @@ const elLocale = computed(() => {
             <RouterLink :to="{ name: 'part-list' }">
               {{ t('nav.parts') }}
             </RouterLink>
+            <RouterLink :to="{ name: 'db-browser' }">
+              {{ t('nav.database') }}
+            </RouterLink>
           </nav>
         </div>
         <div class="app-header__right">

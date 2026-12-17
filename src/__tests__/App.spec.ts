@@ -48,6 +48,11 @@ async function mountApp() {
       { path: '/jobs', name: 'job-list', component: { template: '<div />' } },
       { path: '/clients', name: 'client-list', component: { template: '<div />' } },
       { path: '/parts', name: 'part-list', component: { template: '<div />' } },
+      {
+        path: '/database',
+        name: 'db-browser',
+        component: { template: '<div />' },
+      },
     ],
   })
   await router.push('/jobs')

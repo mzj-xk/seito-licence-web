@@ -86,6 +86,12 @@ const router = createRouter({
       meta: { titleKey: 'parts.form.editTitle' } satisfies AppRouteMeta,
     },
     {
+      path: '/database',
+      name: 'db-browser',
+      component: () => import('@/views/DbBrowserView.vue'),
+      meta: { titleKey: 'db.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),

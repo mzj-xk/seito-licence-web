@@ -50,6 +50,7 @@ export const zhTW: MessageSchema = {
     jobs: '工單',
     clients: '客戶與門店',
     parts: '零件',
+    database: '資料庫',
   },
   clients: {
     list: {
@@ -317,6 +318,19 @@ export const zhTW: MessageSchema = {
     confirm: {
       delete: '確認刪除零件 {code}？刪除後不再出現在列表中。',
     },
+  },
+  db: {
+    title: '資料庫',
+    debugOnly: '僅供除錯',
+    subtitle: '唯讀瀏覽目前資料庫的所有表與資料',
+    readOnly: '唯讀模式：此頁面不能修改任何資料',
+    searchPlaceholder: '搜尋表名',
+    refresh: '重新整理',
+    tableCount: '共 {count} 張表',
+    columns: '{count} 欄',
+    rows: '共 {count} 行',
+    empty: '此表暫無資料',
+    noTables: '沒有符合的表',
   },
   hardware: {
     list: {

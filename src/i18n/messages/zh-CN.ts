@@ -48,6 +48,7 @@ export const zhCN = {
     jobs: '工单',
     clients: '客户与门店',
     parts: '零件',
+    database: '数据库',
   },
   clients: {
     list: {
@@ -315,6 +316,19 @@ export const zhCN = {
     confirm: {
       delete: '确认删除零件 {code}？删除后不再出现在列表中。',
     },
+  },
+  db: {
+    title: '数据库',
+    debugOnly: '仅调试用',
+    subtitle: '只读浏览当前数据库的所有表与数据',
+    readOnly: '只读模式：此页面不能修改任何数据',
+    searchPlaceholder: '搜索表名',
+    refresh: '刷新',
+    tableCount: '共 {count} 张表',
+    columns: '{count} 列',
+    rows: '共 {count} 行',
+    empty: '该表暂无数据',
+    noTables: '没有匹配的表',
   },
   hardware: {
     list: {

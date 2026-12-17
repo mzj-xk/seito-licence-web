@@ -50,6 +50,7 @@ export const en: MessageSchema = {
     jobs: 'Jobs',
     clients: 'Clients & Shops',
     parts: 'Parts',
+    database: 'Database',
   },
   clients: {
     list: {
@@ -317,6 +318,19 @@ export const en: MessageSchema = {
     confirm: {
       delete: 'Delete part {code}? It will no longer appear in the list.',
     },
+  },
+  db: {
+    title: 'Database',
+    debugOnly: 'Debug only',
+    subtitle: 'Read-only view of every table and row in the current database',
+    readOnly: 'Read-only: nothing on this page can change data',
+    searchPlaceholder: 'Search tables',
+    refresh: 'Refresh',
+    tableCount: '{count} tables',
+    columns: '{count} columns',
+    rows: '{count} rows',
+    empty: 'This table has no rows',
+    noTables: 'No matching tables',
   },
   hardware: {
     list: {
