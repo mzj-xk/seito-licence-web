@@ -216,6 +216,80 @@ describe('JobDetailView', () => {
     expect(wrapper.text()).toContain('目前工單狀態不允許此操作')
   })
 
+  it('详情页有「改派」按钮，点击弹出对话框', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    expect(wrapper.find('[data-testid="reassign-job"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="reassign-job"]').trigger('click')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="reassign-dialog"]')
+    expect(dialog.isVisible()).toBe(true)
+    expect(dialog.text()).toContain('目前負責人：1000001 - 陳大文')
+    expect(
+      wrapper.get('[data-testid="reassign-confirm"]').attributes('disabled'),
+    ).toBeDefined()
+
+    await wrapper.get('[data-testid="reassign-cancel"]').trigger('click')
+    await flushPromises()
+
+    // el-dialog 关闭后保留 DOM，但外层 overlay 会变成 display:none
+    const overlay = wrapper
+      .get('[data-testid="reassign-dialog"]')
+      .element.closest('.el-overlay')
+    expect(overlay?.getAttribute('style')).toContain('display: none')
+  })
+
+  it('改派下拉排除当前负责人', async () => {
+    vi.mocked(staffApi.list).mockResolvedValue([
+      {
+        staffId: '1000001',
+        name: '陳大文',
+        nameEn: 'Frankie Chan',
+        position: '現場支援工程師',
+        initials: 'FC',
+      },
+      {
+        staffId: '1000002',
+        name: '李小明',
+        nameEn: 'Ming Lee',
+        position: '現場支援工程師',
+        initials: 'ML',
+      },
+    ])
+
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="reassign-job"]').trigger('click')
+    await flushPromises()
+
+    const select = wrapper.get('[data-testid="reassign-select"]')
+    const listId = select.get('[role="combobox"]').attributes('aria-controls')
+
+    await select.find('.el-select__wrapper').trigger('click')
+    await flushPromises()
+
+    const list = listId ? document.getElementById(listId) : null
+    expect(list).not.toBeNull()
+
+    const labels = [
+      ...(list?.querySelectorAll('.el-select-dropdown__item') ?? []),
+    ].map((item) => item.textContent ?? '')
+
+    expect(labels.some((label) => label.includes('1000001'))).toBe(false)
+    expect(labels.some((label) => label.includes('1000002'))).toBe(true)
+  })
+
+  it('编辑模式下隐藏「改派」按钮', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="reassign-job"]').exists()).toBe(false)
+  })
+
   it('点「编辑」进入编辑模式，可取消', async () => {
     const { wrapper } = await mountDetail(openJob)
 

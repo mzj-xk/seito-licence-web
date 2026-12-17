@@ -30,6 +30,8 @@ const errorCode = ref<number | null>(null)
 const pendingStatus = ref<JobStatus | null>(null)
 const editing = ref(false)
 const saving = ref(false)
+const reassignOpen = ref(false)
+const reassignTarget = ref('')
 const discardOpen = ref(false)
 const formRef = ref<FormInstance>()
 const shops = ref<ShopSummary[]>([])
@@ -60,6 +62,13 @@ const staffOptions = computed(() =>
 
 const assigneeLabel = computed(() =>
   job.value ? staffLabel(job.value.assignee) : '',
+)
+
+/** 改派时排除当前负责人 */
+const reassignOptions = computed(() =>
+  staffOptions.value.filter(
+    (option) => option.value !== job.value?.assignee.staffId,
+  ),
 )
 
 const priorityOptions = computed(() => [
@@ -117,6 +126,30 @@ async function startEdit(): Promise<void> {
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   }
+}
+
+async function openReassign(): Promise<void> {
+  reassignTarget.value = ''
+  reassignOpen.value = true
+
+  if (staff.value.length > 0) {
+    return
+  }
+
+  try {
+    staff.value = await staffApi.list()
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  }
+}
+
+function cancelReassign(): void {
+  reassignOpen.value = false
+}
+
+function confirmReassign(): void {
+  // TODO: 接 PATCH /jobs/{jobId} { assigneeId }，并处理 job.updated 推送
+  reassignOpen.value = false
 }
 
 function cancelEdit(): void {
@@ -246,6 +279,14 @@ onMounted(load)
           @click="startEdit"
         >
           {{ t('jobs.detail.edit') }}
+        </el-button>
+
+        <el-button
+          v-if="job && !editing"
+          data-testid="reassign-job"
+          @click="openReassign"
+        >
+          {{ t('jobs.detail.reassign') }}
         </el-button>
 
         <el-dropdown
@@ -518,6 +559,46 @@ onMounted(load)
       @confirm="confirmStatus"
       @cancel="closeConfirm"
     />
+
+    <el-dialog
+      v-model="reassignOpen"
+      :title="t('jobs.detail.reassignTitle')"
+      width="420px"
+      :close-on-click-modal="false"
+    >
+      <div data-testid="reassign-dialog">
+        <p class="reassign__current">
+          {{ t('jobs.detail.reassignCurrent', { assignee: assigneeLabel }) }}
+        </p>
+        <el-select
+          v-model="reassignTarget"
+          class="control"
+          :placeholder="t('jobs.detail.reassignTarget')"
+          data-testid="reassign-select"
+        >
+          <el-option
+            v-for="option in reassignOptions"
+            :key="option.value"
+            :value="option.value"
+            :label="option.label"
+          />
+        </el-select>
+      </div>
+
+      <template #footer>
+        <el-button data-testid="reassign-cancel" @click="cancelReassign">
+          {{ t('common.cancel') }}
+        </el-button>
+        <el-button
+          type="primary"
+          :disabled="reassignTarget === ''"
+          data-testid="reassign-confirm"
+          @click="confirmReassign"
+        >
+          {{ t('jobs.detail.reassignConfirm') }}
+        </el-button>
+      </template>
+    </el-dialog>
   </main>
 </template>
 
@@ -565,6 +646,12 @@ onMounted(load)
   grid-column: 1 / -1;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.reassign__current {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 .toolbar__actions {
