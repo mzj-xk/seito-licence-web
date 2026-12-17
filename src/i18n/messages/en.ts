@@ -41,6 +41,8 @@ export const en: MessageSchema = {
     forceSignIn: 'Sign in anyway',
   },
   auth: {
+    sessionRevokedTitle: 'Signed in elsewhere',
+    sessionRevokedBody: 'This account was signed in on another device. Your session has ended.',
     signOut: 'Sign out',
     sessionExpired: 'Your session has expired. Please sign in again.',
   },

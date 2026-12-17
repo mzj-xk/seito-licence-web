@@ -1,10 +1,27 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import App from '../App.vue'
+
+const realtimeMock = vi.hoisted(() => ({
+  handlers: null as Record<string, unknown> | null,
+}))
+
+vi.mock('@/api/realtime', () => ({
+  connectRealtime: vi.fn<
+    (
+      url: string,
+      handlers: Record<string, unknown>,
+      token?: string | null,
+    ) => { disconnect: () => void }
+  >((_url, handlers) => {
+    realtimeMock.handlers = handlers
+    return { disconnect: vi.fn<() => void>() }
+  }),
+}))
 
 const session = {
   token: 'token-abc',
@@ -60,6 +77,33 @@ describe('App header', () => {
     const { wrapper } = await mountApp()
 
     expect(wrapper.find('[data-testid="account-trigger"]').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('收到 session.revoked 时弹提示，确定后回登录页', async () => {
+    const auth = useAuthStore()
+    auth.signIn(session)
+
+    const { wrapper, router } = await mountApp()
+
+    const onRevoked = realtimeMock.handlers?.onSessionRevoked as
+      | (() => void)
+      | undefined
+    expect(onRevoked).toBeTypeOf('function')
+    onRevoked?.()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="confirm-text"]').text()).toContain(
+      '此帳號已在其他裝置登入',
+    )
+
+    await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
+    await flushPromises()
+
+    expect(auth.signedIn).toBe(false)
+    expect(router.currentRoute.value.name).toBe('login')
 
     wrapper.unmount()
   })

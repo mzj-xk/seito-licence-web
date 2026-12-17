@@ -42,6 +42,24 @@ describe('connectRealtime', () => {
     expect(ioMock.mock.calls[0]?.[1]).toMatchObject({ auth: undefined })
   })
 
+  it('session.revoked 事件触发 onSessionRevoked', () => {
+    const onSessionRevoked = vi.fn<() => void>()
+
+    connectRealtime(
+      'http://localhost:3000/ws',
+      { onSessionRevoked },
+      'token-1',
+    )
+
+    const call = socketMock.on.mock.calls.find(
+      ([name]) => name === 'session.revoked',
+    )
+    expect(call).toBeTruthy()
+    call?.[1]()
+
+    expect(onSessionRevoked).toHaveBeenCalledTimes(1)
+  })
+
   it('disconnect 会移除监听并关闭连接', () => {
     const connection = connectRealtime('http://localhost:3000/ws', handlers, null)
 

@@ -39,6 +39,8 @@ export const zhCN = {
     forceSignIn: '强制登录',
   },
   auth: {
+    sessionRevokedTitle: '该账号已在其他设备登录',
+    sessionRevokedBody: '该账号已在其他设备登录，当前会话已失效。',
     signOut: '退出登录',
     sessionExpired: '登录已失效，请重新登录',
   },

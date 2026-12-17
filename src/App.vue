@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
 import en from 'element-plus/es/locale/lang/en'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
+import { connectRealtime, type RealtimeConnection } from '@/api/realtime'
 import { useAuthStore } from '@/stores/auth'
 import { readChrome } from '@/types/route-meta'
 
@@ -20,6 +22,44 @@ const showChrome = computed(() => readChrome(route.meta))
 const initials = computed(
   () => auth.staff?.initials ?? auth.staff?.name.slice(0, 1) ?? '',
 )
+
+const sessionRevoked = ref(false)
+let sessionConnection: RealtimeConnection | null = null
+
+/** 登录后保持一条全局连接，只用来接收「会话被顶掉」的通知 */
+watch(
+  () => auth.signedIn,
+  (signedIn) => {
+    if (signedIn) {
+      sessionConnection ??= connectRealtime(
+        import.meta.env.VITE_WS_URL,
+        {
+          onSessionRevoked: () => {
+            sessionRevoked.value = true
+          },
+        },
+        auth.token,
+      )
+      return
+    }
+
+    sessionConnection?.disconnect()
+    sessionConnection = null
+    sessionRevoked.value = false
+  },
+  { immediate: true },
+)
+
+onUnmounted(() => {
+  sessionConnection?.disconnect()
+  sessionConnection = null
+})
+
+function confirmSessionRevoked(): void {
+  sessionRevoked.value = false
+  auth.signOut()
+  void router.push({ name: 'login' })
+}
 
 function onAccountCommand(command: string): void {
   if (command === 'sign-out') {
@@ -94,6 +134,17 @@ const elLocale = computed(() => {
     <main class="app-main">
       <RouterView />
     </main>
+
+    <ConfirmDialog
+      :open="sessionRevoked"
+      :title="t('auth.sessionRevokedTitle')"
+      :message="t('auth.sessionRevokedBody')"
+      :confirm-label="t('common.confirm')"
+      :cancel-label="t('common.cancel')"
+      :show-cancel="false"
+      @confirm="confirmSessionRevoked"
+      @cancel="confirmSessionRevoked"
+    />
   </el-config-provider>
 </template>
 

@@ -41,6 +41,8 @@ export const zhTW: MessageSchema = {
     forceSignIn: '強制登入',
   },
   auth: {
+    sessionRevokedTitle: '此帳號已在其他裝置登入',
+    sessionRevokedBody: '此帳號已在其他裝置登入，目前的工作階段已失效。',
     signOut: '登出',
     sessionExpired: '登入已失效，請重新登入',
   },

@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 
-const props = defineProps<{
-  open: boolean
-  /** 可选标题；不传则只有正文 */
-  title?: string
-  message: string
-  confirmLabel: string
-  cancelLabel: string
-  busy?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    /** 可选标题；不传则只有正文 */
+    title?: string
+    message: string
+    confirmLabel: string
+    cancelLabel: string
+    busy?: boolean
+    /** 只有「确定」按钮时设为 false（如会话失效提示） */
+    showCancel?: boolean
+  }>(),
+  { showCancel: true },
+)
 
 const emit = defineEmits<{
   confirm: []
@@ -56,6 +61,7 @@ watch(
 
       <div class="confirm__actions">
         <el-button
+          v-if="showCancel !== false"
           ref="cancelButton"
           data-testid="confirm-cancel"
           @click="emit('cancel')"

@@ -2,8 +2,10 @@ import { io } from 'socket.io-client'
 import { JobEventType, type JobCloudEvent } from '@/types/job'
 
 export interface RealtimeHandlers {
-  onEvent: (event: JobCloudEvent) => void
+  onEvent?: (event: JobCloudEvent) => void
   onStatusChange?: (connected: boolean) => void
+  /** 账号在别处登录，当前会话已被顶掉 */
+  onSessionRevoked?: () => void
 }
 
 export interface RealtimeConnection {
@@ -32,8 +34,10 @@ export function connectRealtime(
   socket.on('disconnect', () => handlers.onStatusChange?.(false))
 
   for (const name of EVENT_NAMES) {
-    socket.on(name, (event: JobCloudEvent) => handlers.onEvent(event))
+    socket.on(name, (event: JobCloudEvent) => handlers.onEvent?.(event))
   }
+
+  socket.on('session.revoked', () => handlers.onSessionRevoked?.())
 
   return {
     disconnect: () => {
