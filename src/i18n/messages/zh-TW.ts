@@ -36,6 +36,9 @@ export const zhTW: MessageSchema = {
     verifying: '登入中…',
     resend: '重新取得',
     changeStaff: '更換工號',
+    sessionActiveTitle: '此工號已在其他裝置登入',
+    sessionActiveBody: '工號 {staffId} 目前已在其他裝置登入。繼續登入將使原裝置登出，是否繼續？',
+    forceSignIn: '強制登入',
   },
   auth: {
     signOut: '登出',

@@ -4,10 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import { errorCodeOf } from '@/api/http'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
 import { safeRedirect } from '@/router/guards'
 import { useAuthStore } from '@/stores/auth'
+
+/** 该工号已有活跃会话：需要用户二次确认后才顶掉旧会话 */
+const SESSION_ACTIVE = 409200
 
 const { t } = useI18n()
 const route = useRoute()
@@ -19,6 +23,7 @@ const sending = ref(false)
 const verifying = ref(false)
 const errorCode = ref<number | null>(null)
 const emailMasked = ref('')
+const sessionActive = ref(false)
 
 const form = reactive({
   staffId: '',
@@ -48,7 +53,7 @@ async function sendOtp(): Promise<void> {
   }
 }
 
-async function verify(): Promise<void> {
+async function verify(force = false): Promise<void> {
   if (!canVerify.value || verifying.value) {
     return
   }
@@ -57,14 +62,35 @@ async function verify(): Promise<void> {
   errorCode.value = null
 
   try {
-    const result = await authApi.verifyOtp(form.staffId.trim(), form.code.trim())
+    const result = await authApi.verifyOtp(
+      form.staffId.trim(),
+      form.code.trim(),
+      force,
+    )
     auth.signIn(result)
     await router.push(safeRedirect(route.query.redirect) ?? { name: 'job-list' })
   } catch (error) {
-    errorCode.value = errorCodeOf(error) ?? 0
+    const code = errorCodeOf(error)
+
+    // 已有活跃会话：先弹确认框，验证码不核销，确认后可用同一个码重试
+    if (code === SESSION_ACTIVE) {
+      sessionActive.value = true
+      return
+    }
+
+    errorCode.value = code ?? 0
   } finally {
     verifying.value = false
   }
+}
+
+async function confirmForceSignIn(): Promise<void> {
+  sessionActive.value = false
+  await verify(true)
+}
+
+function cancelForceSignIn(): void {
+  sessionActive.value = false
 }
 
 function changeStaff(): void {
@@ -122,7 +148,7 @@ function changeStaff(): void {
         :model="form"
         label-position="top"
         novalidate
-        @submit.prevent="verify"
+        @submit.prevent="verify()"
       >
         <p class="login__hint" data-testid="login-sent-to">
           {{ t('login.sentTo', { email: emailMasked, minutes: 10 }) }}
@@ -166,6 +192,17 @@ function changeStaff(): void {
         </div>
       </el-form>
     </section>
+
+    <ConfirmDialog
+      :open="sessionActive"
+      :title="t('login.sessionActiveTitle')"
+      :message="t('login.sessionActiveBody', { staffId: form.staffId.trim() })"
+      :confirm-label="t('login.forceSignIn')"
+      :cancel-label="t('common.cancel')"
+      :busy="verifying"
+      @confirm="confirmForceSignIn"
+      @cancel="cancelForceSignIn"
+    />
   </main>
 </template>
 

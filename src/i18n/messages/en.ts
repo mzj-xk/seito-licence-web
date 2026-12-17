@@ -36,6 +36,9 @@ export const en: MessageSchema = {
     verifying: 'Signing in…',
     resend: 'Resend',
     changeStaff: 'Change staff ID',
+    sessionActiveTitle: 'Already signed in elsewhere',
+    sessionActiveBody: 'Staff ID {staffId} is already signed in on another device. Continuing will sign that device out. Continue?',
+    forceSignIn: 'Sign in anyway',
   },
   auth: {
     signOut: 'Sign out',

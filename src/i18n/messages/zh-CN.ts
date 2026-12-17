@@ -34,6 +34,9 @@ export const zhCN = {
     verifying: '登录中…',
     resend: '重新获取',
     changeStaff: '更换工号',
+    sessionActiveTitle: '该工号已在其他设备登录',
+    sessionActiveBody: '工号 {staffId} 当前已在其他设备登录。继续登录将使原设备下线，是否继续？',
+    forceSignIn: '强制登录',
   },
   auth: {
     signOut: '退出登录',

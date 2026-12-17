@@ -3,6 +3,8 @@ import { nextTick, ref, watch } from 'vue'
 
 const props = defineProps<{
   open: boolean
+  /** 可选标题；不传则只有正文 */
+  title?: string
   message: string
   confirmLabel: string
   cancelLabel: string
@@ -47,6 +49,9 @@ watch(
       aria-modal="true"
       data-testid="confirm-dialog"
     >
+      <h3 v-if="title" class="confirm__title" data-testid="confirm-title">
+        {{ title }}
+      </h3>
       <p class="confirm__text" data-testid="confirm-text">{{ message }}</p>
 
       <div class="confirm__actions">
@@ -71,6 +76,12 @@ watch(
 </template>
 
 <style scoped>
+.confirm__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .confirm__text {
   margin: 0 0 20px;
   color: var(--color-text);

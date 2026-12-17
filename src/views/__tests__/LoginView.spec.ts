@@ -32,18 +32,20 @@ async function mountLogin(path = '/') {
   return { wrapper, router }
 }
 
+const loginResult = {
+  token: 'token-abc',
+  expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+  staff: {
+    staffId: '0001234',
+    name: 'Zoey',
+    nameEn: null,
+    position: '現場支援工程師',
+    initials: 'Z',
+  },
+}
+
 function mockLoginSuccess() {
-  vi.mocked(authApi.verifyOtp).mockResolvedValue({
-    token: 'token-abc',
-    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
-    staff: {
-      staffId: '0001234',
-      name: 'Zoey',
-      nameEn: null,
-      position: '現場支援工程師',
-      initials: 'Z',
-    },
-  })
+  vi.mocked(authApi.verifyOtp).mockResolvedValue(loginResult)
 }
 
 async function submitCode(
@@ -145,9 +147,52 @@ describe('LoginView', () => {
     const { wrapper, router } = await mountLogin()
     await submitCode(wrapper)
 
-    expect(authApi.verifyOtp).toHaveBeenCalledWith('0001234', '123456')
+    expect(authApi.verifyOtp).toHaveBeenCalledWith('0001234', '123456', false)
     expect(router.currentRoute.value.name).toBe('job-list')
     expect(localStorage.getItem('seito.session')).toContain('token-abc')
+  })
+
+  it('已有活跃会话时弹确认框，确认后带 force 重试', async () => {
+    vi.mocked(authApi.verifyOtp)
+      .mockRejectedValueOnce(new ApiError(409200, 'session active'))
+      .mockResolvedValueOnce(loginResult)
+
+    const { wrapper, router } = await mountLogin()
+    await submitCode(wrapper)
+
+    expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="confirm-title"]').text()).toContain(
+      '此工號已在其他裝置登入',
+    )
+    expect(wrapper.get('[data-testid="confirm-text"]').text()).toContain(
+      '0001234',
+    )
+
+    await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
+    await flushPromises()
+
+    expect(authApi.verifyOtp).toHaveBeenLastCalledWith(
+      '0001234',
+      '123456',
+      true,
+    )
+    expect(router.currentRoute.value.name).toBe('job-list')
+  })
+
+  it('确认框点取消时不会重试登录', async () => {
+    vi.mocked(authApi.verifyOtp).mockRejectedValueOnce(
+      new ApiError(409200, 'session active'),
+    )
+
+    const { wrapper, router } = await mountLogin()
+    await submitCode(wrapper)
+
+    await wrapper.get('[data-testid="confirm-cancel"]').trigger('click')
+    await flushPromises()
+
+    expect(authApi.verifyOtp).toHaveBeenCalledTimes(1)
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(wrapper.find('[data-testid="login-code"]').exists()).toBe(true)
   })
 
   it('登录成功后回跳 redirect 指定的页面', async () => {

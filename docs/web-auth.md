@@ -326,7 +326,7 @@ beforeEach(to):
 | P2 | 请求注入 `Authorization` | ✅ 已完成 |
 | P3 | 路由守卫 + 回跳 | ✅ 已完成 |
 | P4 | 会话失效码统一处理 | ✅ 已完成 |
-| P5 | 后端 `SessionGuard` + WS 鉴权 | ✅ 已实现（灰度中，`AUTH_ENFORCE=false`） |
+| P5 | 后端 `SessionGuard` + WS 鉴权 | ✅ 已实现（灰度中，`AUTH_ENFORCE=false`）；后端另已支持单设备登录：`409200` + `force: true`，旧设备收到 `401101` |
 
 P4 的验证结果：`npm run lint`、`npm run type-check`、`npm run test:unit`（21 个文件 / 112 例）、`npm run build` 全部通过。
 
