@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
-import { errorCodeOf } from '@/api/http'
+import { ApiError, errorCodeOf } from '@/api/http'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
@@ -12,6 +12,10 @@ import { useAuthStore } from '@/stores/auth'
 
 /** 该工号已有活跃会话：需要用户二次确认后才顶掉旧会话 */
 const SESSION_ACTIVE = 409200
+/** 验证码重发冷却中：不当错误提示，直接按服务端剩余秒数走倒计时 */
+const OTP_SEND_COOLDOWN = 429200
+/** 旧版本后端不返回冷却字段时的兜底值 */
+const DEFAULT_COOLDOWN_SEC = 60
 
 const { t } = useI18n()
 const route = useRoute()
@@ -25,6 +29,12 @@ const errorCode = ref<number | null>(null)
 const emailMasked = ref('')
 const sessionActive = ref(false)
 
+/** 重发冷却倒计时（剩余秒）；按截止时间算而不是递减，标签页节流也不漂移；冷却是按工号算的，换工号不沿用 */
+const cooldownSec = ref(0)
+const cooldownStaffId = ref('')
+let cooldownEndsAtMs = 0
+let cooldownTimer: ReturnType<typeof setInterval> | undefined
+
 const form = reactive({
   staffId: '',
   code: '',
@@ -32,6 +42,82 @@ const form = reactive({
 
 const canSend = computed(() => form.staffId.trim() !== '')
 const canVerify = computed(() => /^\d{6}$/.test(form.code.trim()))
+const cooling = computed(
+  () =>
+    cooldownSec.value > 0 &&
+    form.staffId.trim() === cooldownStaffId.value,
+)
+
+const sendLabel = computed(() => {
+  if (cooling.value) {
+    return t('login.resendIn', { seconds: cooldownSec.value })
+  }
+
+  return sending.value ? t('login.sending') : t('login.sendCode')
+})
+
+const resendLabel = computed(() => {
+  if (cooling.value) {
+    return t('login.resendIn', { seconds: cooldownSec.value })
+  }
+
+  return sending.value ? t('login.sending') : t('login.resend')
+})
+
+function startCooldown(endsAtMs: number): void {
+  if (cooldownTimer !== undefined) {
+    clearInterval(cooldownTimer)
+    cooldownTimer = undefined
+  }
+
+  cooldownStaffId.value = form.staffId.trim()
+  cooldownEndsAtMs = endsAtMs
+  cooldownSec.value = Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000))
+
+  if (cooldownSec.value <= 0) {
+    return
+  }
+
+  cooldownTimer = setInterval(() => {
+    cooldownSec.value = Math.max(
+      0,
+      Math.ceil((cooldownEndsAtMs - Date.now()) / 1000),
+    )
+
+    if (cooldownSec.value <= 0 && cooldownTimer !== undefined) {
+      clearInterval(cooldownTimer)
+      cooldownTimer = undefined
+    }
+  }, 1000)
+}
+
+/** 429200 的冷却截止时间：优先 data.cooldownEndsAt，其次 retryAfterSec，兜底完整冷却 */
+function cooldownEndsAtOf(error: unknown): number {
+  if (error instanceof ApiError) {
+    const details = error.details as
+      | { retryAfterSec?: unknown; cooldownEndsAt?: unknown }
+      | undefined
+
+    if (typeof details?.cooldownEndsAt === 'string') {
+      const ms = Date.parse(details.cooldownEndsAt)
+      if (!Number.isNaN(ms)) {
+        return ms
+      }
+    }
+
+    if (typeof details?.retryAfterSec === 'number') {
+      return Date.now() + details.retryAfterSec * 1000
+    }
+  }
+
+  return Date.now() + DEFAULT_COOLDOWN_SEC * 1000
+}
+
+onBeforeUnmount(() => {
+  if (cooldownTimer !== undefined) {
+    clearInterval(cooldownTimer)
+  }
+})
 
 async function sendOtp(): Promise<void> {
   if (!canSend.value || sending.value) {
@@ -46,7 +132,22 @@ async function sendOtp(): Promise<void> {
     emailMasked.value = result.emailMasked
     form.code = ''
     step.value = 'code'
+
+    const endsAt = result.cooldownEndsAt
+      ? Date.parse(result.cooldownEndsAt)
+      : Number.NaN
+    startCooldown(
+      Number.isNaN(endsAt)
+        ? Date.now() + DEFAULT_COOLDOWN_SEC * 1000
+        : endsAt,
+    )
   } catch (error) {
+    // 冷却期内重发：按服务端截止时间进入倒计时，已发出的码仍有效
+    if (errorCodeOf(error) === OTP_SEND_COOLDOWN) {
+      startCooldown(cooldownEndsAtOf(error))
+      return
+    }
+
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {
     sending.value = false
@@ -134,11 +235,11 @@ function changeStaff(): void {
           class="login__submit"
           native-type="submit"
           type="primary"
-          :disabled="!canSend"
+          :disabled="!canSend || cooling"
           :loading="sending"
           data-testid="login-send-code"
         >
-          {{ sending ? t('login.sending') : t('login.sendCode') }}
+          {{ sendLabel }}
         </el-button>
       </el-form>
 
@@ -180,11 +281,11 @@ function changeStaff(): void {
           <el-button
             link
             type="primary"
-            :disabled="sending"
+            :disabled="sending || cooling"
             data-testid="login-resend"
             @click="sendOtp"
           >
-            {{ sending ? t('login.sending') : t('login.resend') }}
+            {{ resendLabel }}
           </el-button>
           <el-button link data-testid="login-change-staff" @click="changeStaff">
             {{ t('login.changeStaff') }}

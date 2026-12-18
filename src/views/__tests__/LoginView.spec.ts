@@ -72,6 +72,7 @@ describe('LoginView', () => {
     vi.mocked(authApi.sendOtp).mockResolvedValue({
       emailMasked: 'z***@seitopos.com',
       expiresAt: '2026-12-16T10:00:00.000Z',
+      cooldownEndsAt: new Date(Date.now() + 60_000).toISOString(),
     })
   })
 
@@ -222,5 +223,47 @@ describe('LoginView', () => {
 
     expect(wrapper.find('[data-testid="login-staff-id"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="login-code"]').exists()).toBe(false)
+  })
+
+  it('发码成功后「重新获取」进入冷却倒计时，倒计时结束恢复', async () => {
+    vi.useFakeTimers()
+
+    try {
+      const { wrapper } = await mountLogin()
+      await requestCode(wrapper)
+
+      const resend = wrapper.get('[data-testid="login-resend"]')
+      expect(resend.attributes('disabled')).toBeDefined()
+      expect(resend.text()).toContain('60')
+
+      vi.advanceTimersByTime(1000)
+      await wrapper.vm.$nextTick()
+      expect(resend.text()).toContain('59')
+
+      vi.advanceTimersByTime(60_000)
+      await wrapper.vm.$nextTick()
+      expect(resend.attributes('disabled')).toBeUndefined()
+      expect(resend.text()).toContain('重新取得')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('服务端返回 429200 时按 retryAfterSec 进入冷却，不弹错误提示', async () => {
+    // 场景：页面刷新后本地无冷却，服务端仍在冷却期
+    vi.mocked(authApi.sendOtp).mockRejectedValue(
+      new ApiError(429200, 'cooldown', undefined, {
+        retryAfterSec: 42,
+        cooldownEndsAt: new Date(Date.now() + 42_000).toISOString(),
+      }),
+    )
+
+    const { wrapper } = await mountLogin()
+    await requestCode(wrapper)
+
+    const send = wrapper.get('[data-testid="login-send-code"]')
+    expect(send.attributes('disabled')).toBeDefined()
+    expect(send.text()).toContain('42')
+    expect(wrapper.find('[data-testid="login-error"]').exists()).toBe(false)
   })
 })

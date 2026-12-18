@@ -9,6 +9,7 @@ export const OK_CODE = 200000
 export interface ApiEnvelope<T> {
   code: number
   message: string
+  /** 成功时是业务数据；错误时放异常 details（如 429200 的 { retryAfterSec, cooldownEndsAt }） */
   data: T
   traceId: string
   timestamp: string
@@ -20,6 +21,7 @@ export class ApiError extends Error {
     readonly code: number,
     message: string,
     readonly traceId?: string,
+    readonly details?: unknown,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -68,12 +70,17 @@ export function applyAuthHeader(
 
 client.interceptors.request.use(applyAuthHeader)
 
-function fail(code: number, message: string, traceId?: string): never {
+function fail(
+  code: number,
+  message: string,
+  traceId?: string,
+  details?: unknown,
+): never {
   if (SESSION_INVALID_CODES.has(code)) {
     unauthorizedHandler?.()
   }
 
-  throw new ApiError(code, message, traceId)
+  throw new ApiError(code, message, traceId, details)
 }
 
 async function request<T>(config: AxiosRequestConfig): Promise<T> {
@@ -82,7 +89,7 @@ async function request<T>(config: AxiosRequestConfig): Promise<T> {
     const body = response.data
 
     if (body.code !== OK_CODE) {
-      fail(body.code, body.message, body.traceId)
+      fail(body.code, body.message, body.traceId, body.data)
     }
 
     return body.data
@@ -95,7 +102,7 @@ async function request<T>(config: AxiosRequestConfig): Promise<T> {
       const body = error.response?.data as Partial<ApiEnvelope<unknown>> | undefined
 
       if (body && typeof body.code === 'number') {
-        fail(body.code, body.message ?? error.message, body.traceId)
+        fail(body.code, body.message ?? error.message, body.traceId, body.data)
       }
 
       throw new ApiError(0, error.message)
