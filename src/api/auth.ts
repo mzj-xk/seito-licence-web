@@ -1,4 +1,5 @@
 import { http } from './http'
+import { i18n } from '@/i18n'
 import type { LoginResult, OtpSendResult } from '@/types/auth'
 
 export const authApi = {
@@ -8,7 +9,10 @@ export const authApi = {
   },
 
   sendOtp(staffId: string): Promise<OtpSendResult> {
-    return http.post<OtpSendResult>('/auth/otp/send', { staffId })
+    return http.post<OtpSendResult>('/auth/otp/send', {
+      staffId,
+      language: i18n.global.locale.value,
+    })
   },
 
   /**
