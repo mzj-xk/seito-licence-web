@@ -253,6 +253,9 @@ export const zhCN = {
       jobType: '工单类型',
       createdAt: '创建时间',
       createdBy: '建单人',
+      tabHardware: '店铺硬件',
+      tabRecords: '维修记录',
+      noShop: '此工单挂在客户层级，没有店铺硬件',
       status: '状态',
       edit: '编辑',
       save: '保存',
@@ -265,7 +268,21 @@ export const zhCN = {
       reassignConfirm: '确认改派',
       notSet: '未填写',
     },
+    hardware: {
+      empty: '此店铺没有登记设备',
+    },
+    records: {
+      typeSR: '现场',
+      typeRM: '遥控',
+      empty: '暂无维修记录',
+      colDate: '日期',
+      colSrNo: '维修单号',
+      colJobNo: '工单号',
+      colDevices: '设备数',
+      colProblem: '问题',
+    },
   },
+
   parts: {
     list: {
       title: '零件管理',
@@ -383,6 +400,32 @@ export const zhCN = {
       noCategory: '未分类',
     },
   },
+  records: {
+    title: '维修单详情',
+    back: '返回工单',
+    readOnly: '只读',
+    fields: {
+      shop: '店铺',
+      client: '客户',
+      staff: '处理人',
+      repairedAt: '维修时间',
+      arrivedAt: '到场时间',
+      departedAt: '离场时间',
+      remark: '备注',
+    },
+    devices: '已维修设备（{count}）',
+    emptyDevices: '此维修单没有设备明细',
+    columns: {
+      sn: '序号',
+      model: '型号',
+      problem: '问题',
+      problemSet: '问题分类',
+      problemCause: '问题原因',
+      solution: '处理方法',
+      remark: '备注',
+    },
+  },
+
   errors: {
     unknown: '操作失败，请稍后重试',
     network: '网络异常，请检查连接后重试',

@@ -255,6 +255,9 @@ export const en: MessageSchema = {
       jobType: 'Job type',
       createdAt: 'Created at',
       createdBy: 'Created by',
+      tabHardware: 'Shop hardware',
+      tabRecords: 'Repair records',
+      noShop: 'This job is client-level and has no shop hardware',
       status: 'Status',
       edit: 'Edit',
       save: 'Save',
@@ -267,7 +270,21 @@ export const en: MessageSchema = {
       reassignConfirm: 'Reassign',
       notSet: 'Not provided',
     },
+    hardware: {
+      empty: 'No registered hardware at this shop',
+    },
+    records: {
+      typeSR: 'On-site',
+      typeRM: 'Remote',
+      empty: 'No repair records',
+      colDate: 'Date',
+      colSrNo: 'Record no.',
+      colJobNo: 'Job no.',
+      colDevices: 'Devices',
+      colProblem: 'Problem',
+    },
   },
+
   parts: {
     list: {
       title: 'Parts',
@@ -385,6 +402,32 @@ export const en: MessageSchema = {
       noCategory: 'Uncategorised',
     },
   },
+  records: {
+    title: 'Repair record',
+    back: 'Back to job',
+    readOnly: 'READ ONLY',
+    fields: {
+      shop: 'Shop',
+      client: 'Client',
+      staff: 'Engineer',
+      repairedAt: 'Repaired at',
+      arrivedAt: 'Arrived at',
+      departedAt: 'Departed at',
+      remark: 'Remark',
+    },
+    devices: 'Serviced devices ({count})',
+    emptyDevices: 'No device details in this record',
+    columns: {
+      sn: 'Serial no.',
+      model: 'Model',
+      problem: 'Problem',
+      problemSet: 'Problem set',
+      problemCause: 'Problem cause',
+      solution: 'Solution',
+      remark: 'Remark',
+    },
+  },
+
   errors: {
     unknown: 'Something went wrong. Please try again.',
     network: 'Network error. Check your connection and retry.',

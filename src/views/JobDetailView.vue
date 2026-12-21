@@ -4,7 +4,7 @@ import { MoreFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import PageState from '@/components/PageState.vue'
@@ -15,11 +15,14 @@ import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import { staffLabel } from '@/utils/staff'
 import { JobStatus, JOB_TYPES } from '@/types/job'
+import type { HardwareItem } from '@/types/hardware'
 import type { JobDetail, StaffSummary } from '@/types/job'
+import type { ServiceRecordType, ShopRecordSummary } from '@/types/record'
 import type { ShopSummary } from '@/types/shop'
 
 const { t, d } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const store = useJobStore()
 
 const job = ref<JobDetail | null>(null)
@@ -45,6 +48,18 @@ const reassignOpen = ref(false)
 const reassignTarget = ref('')
 const reassigning = ref(false)
 const staff = ref<StaffSummary[]>([])
+
+const activeTab = ref('hardware')
+const hardware = ref<HardwareItem[]>([])
+const hardwareLoading = ref(false)
+const records = ref<ShopRecordSummary[]>([])
+const recordsLoading = ref(false)
+const recordsType = ref<ServiceRecordType>('SR')
+
+const recordTypeOptions = computed(() => [
+  { label: t('jobs.records.typeSR'), value: 'SR' },
+  { label: t('jobs.records.typeRM'), value: 'RM' },
+])
 
 const staffOptions = computed(() =>
   staff.value.map((member) => ({
@@ -211,17 +226,66 @@ function formatDateTime(iso: string | null): string {
   return iso ? d(new Date(iso), 'long') : t('jobs.detail.notSet')
 }
 
+async function loadHardware(shopCode: string): Promise<void> {
+  hardwareLoading.value = true
+
+  try {
+    const data = await shopsApi.hardware(shopCode)
+    hardware.value = data.hardware
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    hardwareLoading.value = false
+  }
+}
+
+async function loadRecords(shopCode: string, type = recordsType.value): Promise<void> {
+  recordsLoading.value = true
+  recordsType.value = type
+
+  try {
+    records.value = await shopsApi.records(shopCode, type, 10)
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    recordsLoading.value = false
+  }
+}
+
+function changeRecordsType(value: string | number | boolean): void {
+  const shopCode = job.value?.shop.shopCode
+  if (!shopCode) return
+  void loadRecords(shopCode, value as ServiceRecordType)
+}
+
 async function load(): Promise<void> {
   loading.value = true
   errorCode.value = null
 
   try {
     job.value = await jobsApi.get(String(route.params.jobId))
+
+    const shopCode = job.value.shop.shopCode
+    if (shopCode) {
+      await Promise.all([loadHardware(shopCode), loadRecords(shopCode)])
+    }
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {
     loading.value = false
   }
+}
+
+function warrantyLabel(scope: HardwareItem['warrantyScope']): string {
+  return t(`hardware.warranty.${scope}`)
+}
+
+function openHardware(sn: string): void {
+  void router.push({ name: 'hardware-detail', params: { sn } })
+}
+
+function openRecord(srNo: string): void {
+  void router.push({ name: 'record-detail', params: { srNo } })
 }
 
 function askStatus(status: JobStatus): void {
@@ -507,6 +571,109 @@ onMounted(load)
 
         <ErrorAlert :code="errorCode" test-id="action-error" />
       </article>
+
+      <el-tabs
+        v-if="job"
+        v-model="activeTab"
+        class="sections"
+        data-testid="job-sections"
+      >
+        <el-tab-pane :label="t('jobs.detail.tabHardware')" name="hardware">
+          <el-empty
+            v-if="!job.shop.shopCode"
+            :description="t('jobs.detail.noShop')"
+            :image-size="80"
+            data-testid="hardware-no-shop"
+          />
+          <p v-else-if="hardwareLoading" class="section-loading">
+            {{ t('common.loading') }}
+          </p>
+          <el-empty
+            v-else-if="hardware.length === 0"
+            :description="t('jobs.hardware.empty')"
+            :image-size="80"
+            data-testid="hardware-empty"
+          />
+          <ul v-else class="hw-list">
+            <li
+              v-for="item in hardware"
+              :key="item.id"
+              class="hw-card"
+              :data-testid="`hw-${item.sn}`"
+              @click="openHardware(item.sn)"
+            >
+              <div class="hw-card__head">
+                <span class="hw-card__type">
+                  {{ item.equipmentType?.nameZh ?? item.model.code }}
+                </span>
+                <el-tag size="small" effect="light" round>
+                  {{ warrantyLabel(item.warrantyScope) }}
+                </el-tag>
+              </div>
+              <p class="hw-card__model">
+                {{ item.model.nameEn ?? item.model.nameZh }}
+              </p>
+              <p class="hw-card__sn">
+                {{ t('hardware.card.sn') }}: {{ item.sn }}
+              </p>
+            </li>
+          </ul>
+        </el-tab-pane>
+
+        <el-tab-pane :label="t('jobs.detail.tabRecords')" name="records">
+          <div class="records__filter">
+            <el-segmented
+              :model-value="recordsType"
+              :options="recordTypeOptions"
+              data-testid="records-type"
+              @update:model-value="changeRecordsType"
+            />
+          </div>
+
+          <p v-if="recordsLoading" class="section-loading">
+            {{ t('common.loading') }}
+          </p>
+          <el-empty
+            v-else-if="records.length === 0"
+            :description="t('jobs.records.empty')"
+            :image-size="80"
+            data-testid="records-empty"
+          />
+          <el-table
+            v-else
+            :data="records"
+            row-key="srNo"
+            stripe
+            data-testid="records-table"
+            @row-click="(row: ShopRecordSummary) => openRecord(row.srNo)"
+          >
+            <el-table-column :label="t('jobs.records.colDate')" width="160">
+              <template #default="{ row }">
+                {{ row.repairedAt ? d(new Date(row.repairedAt), 'short') : '—' }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              :label="t('jobs.records.colSrNo')"
+              prop="srNo"
+              width="120"
+            />
+            <el-table-column
+              :label="t('jobs.records.colJobNo')"
+              prop="jobNo"
+              width="120"
+            />
+            <el-table-column :label="t('jobs.records.colDevices')" width="90">
+              <template #default="{ row }">{{ row.deviceCount }}</template>
+            </el-table-column>
+            <el-table-column
+              :label="t('jobs.records.colProblem')"
+              prop="problem"
+              min-width="200"
+              show-overflow-tooltip
+            />
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
     </PageState>
 
     <ConfirmDialog
@@ -656,6 +823,70 @@ onMounted(load)
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.sections {
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 16px;
+}
+
+.section-loading {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.hw-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hw-card {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.hw-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.hw-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hw-card__type {
+  font-weight: 600;
+}
+
+.hw-card__model {
+  margin: 6px 0 0;
+  color: #374151;
+  font-size: 13px;
+}
+
+.hw-card__sn {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.records__filter {
+  margin-bottom: 12px;
 }
 
 .fields {

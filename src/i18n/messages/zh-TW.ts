@@ -255,6 +255,9 @@ export const zhTW: MessageSchema = {
       jobType: '工單類型',
       createdAt: '建立時間',
       createdBy: '建單人',
+      tabHardware: '店舖硬件',
+      tabRecords: '維修紀錄',
+      noShop: '此工單掛在客戶層級，沒有店舖硬件',
       status: '狀態',
       edit: '編輯',
       save: '儲存',
@@ -267,7 +270,21 @@ export const zhTW: MessageSchema = {
       reassignConfirm: '確認改派',
       notSet: '未填寫',
     },
+    hardware: {
+      empty: '此店舖沒有登記設備',
+    },
+    records: {
+      typeSR: '現場',
+      typeRM: '遙控',
+      empty: '暫無維修紀錄',
+      colDate: '日期',
+      colSrNo: '維修單號',
+      colJobNo: '工單號',
+      colDevices: '設備數',
+      colProblem: '問題',
+    },
   },
+
   parts: {
     list: {
       title: '零件管理',
@@ -385,6 +402,32 @@ export const zhTW: MessageSchema = {
       noCategory: '未分類',
     },
   },
+  records: {
+    title: '維修單詳情',
+    back: '返回工單',
+    readOnly: '只讀',
+    fields: {
+      shop: '店舖',
+      client: '客戶',
+      staff: '處理人',
+      repairedAt: '維修時間',
+      arrivedAt: '到場時間',
+      departedAt: '離場時間',
+      remark: '備註',
+    },
+    devices: '已維修設備（{count}）',
+    emptyDevices: '此維修單沒有設備明細',
+    columns: {
+      sn: '序號',
+      model: '型號',
+      problem: '問題',
+      problemSet: '問題分類',
+      problemCause: '問題原因',
+      solution: '處理方法',
+      remark: '備註',
+    },
+  },
+
   errors: {
     unknown: '操作失敗，請稍後重試',
     network: '網路異常，請檢查連線後重試',

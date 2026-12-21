@@ -25,6 +25,7 @@ vi.mock('@/api/shops', () => ({
     list: vi.fn<() => Promise<unknown[]>>(),
     get: vi.fn<() => Promise<unknown>>(),
     hardware: vi.fn<() => Promise<unknown>>(),
+    records: vi.fn<() => Promise<unknown[]>>(),
   },
 }))
 
@@ -100,6 +101,16 @@ async function mountDetail(job: JobDetail) {
         name: 'job-detail',
         component: { template: '<div />' },
       },
+      {
+        path: '/hardware/:sn',
+        name: 'hardware-detail',
+        component: { template: '<div />' },
+      },
+      {
+        path: '/records/:srNo',
+        name: 'record-detail',
+        component: { template: '<div />' },
+      },
     ],
   })
   await router.push(`/jobs/${job.jobId}`)
@@ -122,6 +133,15 @@ describe('JobDetailView', () => {
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
     vi.mocked(staffApi.list).mockResolvedValue(staffList)
+    vi.mocked(shopsApi.hardware).mockResolvedValue({
+      shop: {
+        shopCode: 'SH001',
+        name: '稻香-尖沙咀店',
+        client: { clientCode: 'C001', name: '稻香集團' },
+      },
+      hardware: [],
+    })
+    vi.mocked(shopsApi.records).mockResolvedValue([])
     vi.mocked(shopsApi.list).mockResolvedValue([
       {
         shopCode: 'SH001',
@@ -268,6 +288,116 @@ describe('JobDetailView', () => {
 
     expect(labels.some((label) => label.includes('0001018'))).toBe(false)
     expect(labels.some((label) => label.includes('0001234'))).toBe(true)
+  })
+
+  it('工单详情带店舖硬件分页，点击卡片进入硬件详情', async () => {
+    vi.mocked(shopsApi.hardware).mockResolvedValue({
+      shop: {
+        shopCode: 'SH001',
+        name: '稻香-尖沙咀店',
+        client: { clientCode: 'C001', name: '稻香集團' },
+      },
+      hardware: [
+        {
+          id: 'ITEM01',
+          sn: 'PP975500W003260043',
+          model: {
+            code: 'PP-9755W',
+            nameZh: '15.6 吋輕觸電腦',
+            nameEn: 'FEC PP-9755W 15.6-inch Terminal',
+            brand: 'FEC',
+          },
+          equipmentType: { code: 'TOUCH_PC', nameZh: '輕觸電腦', nameEn: null },
+          equipmentStatus: 'CUSTOMER',
+          status: 'IN_USE',
+          warrantyScope: 'PARTS_AND_LABOUR',
+          warrantyStart: null,
+          warrantyEnd: null,
+          currentWarrantyScope: null,
+          currentWarrantyStart: null,
+          currentWarrantyEnd: null,
+          deliveredAt: null,
+          startUseDate: null,
+          location: null,
+          locationAdditional: null,
+          remark: null,
+        },
+      ],
+    })
+
+    const { wrapper, router } = await mountDetail(openJob)
+
+    const card = wrapper.get('[data-testid="hw-PP975500W003260043"]')
+    expect(card.text()).toContain('輕觸電腦')
+    expect(card.text()).toContain('人工及零件')
+    expect(card.text()).toContain('SN: PP975500W003260043')
+
+    await card.trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('hardware-detail')
+    expect(router.currentRoute.value.params.sn).toBe('PP975500W003260043')
+  })
+
+  it('维修记录分页默认现场，切到遥控按 RM 重新拉取', async () => {
+    vi.mocked(shopsApi.records).mockResolvedValue([
+      {
+        srNo: 'SR240622',
+        type: 'SR',
+        repairedAt: '2025-05-13T09:36:56.572Z',
+        arrivedAt: null,
+        departedAt: null,
+        jobNo: '2505-00691',
+        staffId: '0022745',
+        deviceCount: 2,
+        problem: 'Printing fuzzy',
+        problemSet: 'Printer Problem',
+        problemCause: 'Others Support',
+        remark: null,
+      },
+    ])
+
+    const { wrapper } = await mountDetail(openJob)
+    await flushPromises()
+
+    expect(shopsApi.records).toHaveBeenCalledWith('SH001', 'SR', 10)
+    expect(wrapper.get('[data-testid="records-table"]').text()).toContain(
+      'SR240622',
+    )
+
+    const items = wrapper.findAll('[data-testid="records-type"] .el-segmented__item')
+    await items[1]!.find('input').setValue(true)
+    await flushPromises()
+
+    expect(shopsApi.records).toHaveBeenLastCalledWith('SH001', 'RM', 10)
+  })
+
+  it('点击维修记录进入只读详情', async () => {
+    vi.mocked(shopsApi.records).mockResolvedValue([
+      {
+        srNo: 'SR240622',
+        type: 'SR',
+        repairedAt: '2025-05-13T09:36:56.572Z',
+        arrivedAt: null,
+        departedAt: null,
+        jobNo: '2505-00691',
+        staffId: '0022745',
+        deviceCount: 1,
+        problem: 'Printing fuzzy',
+        problemSet: 'Printer Problem',
+        problemCause: 'Others Support',
+        remark: null,
+      },
+    ])
+
+    const { wrapper, router } = await mountDetail(openJob)
+    await flushPromises()
+
+    await wrapper.get('[data-testid="records-table"] tbody tr').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('record-detail')
+    expect(router.currentRoute.value.params.srNo).toBe('SR240622')
   })
 
   it('点「编辑」进入表单，取消后回到展示态', async () => {
