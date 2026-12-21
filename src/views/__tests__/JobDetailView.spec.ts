@@ -68,6 +68,10 @@ const openJob: JobDetail = {
   maintenanceAt: null,
   createdById: '0001018',
   createdByName: 'Mike',
+  departedAt: null,
+  arrivedAt: null,
+  arrivedLat: null,
+  arrivedLng: null,
 }
 
 const staffList: StaffSummary[] = [

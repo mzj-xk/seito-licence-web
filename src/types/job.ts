@@ -14,8 +14,15 @@ export type JobCategory = 'urgent' | 'booked_today' | 'normal'
 
 export type JobPriority = 'NORMAL' | 'URGENT'
 
-/** 负责人进度：旧库只有 open / 已结束两种 */
-export type MyStatus = 'pending' | 'completed'
+/** 负责人进度（App P05） */
+export type MyStatus =
+  | 'pending'
+  | 'enRoute'
+  | 'onSite'
+  | 'repairing'
+  | 'awaitingSign'
+  | 'completed'
+
 
 /** 旧库 job_type：SC 现场支援、DY 日常、PM 保养 */
 export const JOB_TYPES = ['SC', 'DY', 'PM'] as const
@@ -64,6 +71,10 @@ export interface JobDetail {
   maintenanceAt: string | null
   createdById: string | null
   createdByName: string | null
+  departedAt: string | null
+  arrivedAt: string | null
+  arrivedLat: number | null
+  arrivedLng: number | null
 }
 
 /** 新建工单：只允许 Web 调试端使用，App 不得调用 */

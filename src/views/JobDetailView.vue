@@ -432,6 +432,13 @@ onMounted(load)
           </el-tag>
         </div>
 
+        <div class="status-row">
+          <span class="status-label">{{ t('jobs.detail.myStatus') }}</span>
+          <el-tag type="info" effect="light" round data-testid="job-my-status">
+            {{ t(`jobs.staffStatus.${job.myStatus}`) }}
+          </el-tag>
+        </div>
+
         <el-descriptions v-if="!editing" :column="2" border class="fields">
           <el-descriptions-item :label="t('jobs.detail.shop')">
             <span data-testid="job-shop">{{ job.shop.name }}</span>
@@ -457,6 +464,12 @@ onMounted(load)
           </el-descriptions-item>
           <el-descriptions-item :label="t('jobs.detail.expectedArriveAt')">
             {{ formatDateTime(job.expectedArriveAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('jobs.detail.departedAt')">
+            {{ formatDateTime(job.departedAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('jobs.detail.arrivedAt')">
+            {{ formatDateTime(job.arrivedAt) }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('jobs.detail.createdAt')">
             {{ formatDateTime(job.createdAt) }}

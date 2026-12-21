@@ -255,6 +255,9 @@ export const en: MessageSchema = {
       jobType: 'Job type',
       createdAt: 'Created at',
       createdBy: 'Created by',
+      myStatus: 'Engineer status',
+      departedAt: 'Departed at',
+      arrivedAt: 'Arrived at',
       tabHardware: 'Shop hardware',
       tabRecords: 'Repair records',
       noShop: 'This job is client-level and has no shop hardware',
@@ -282,6 +285,15 @@ export const en: MessageSchema = {
       colJobNo: 'Job no.',
       colDevices: 'Devices',
       colProblem: 'Problem',
+    },
+
+    staffStatus: {
+      pending: 'Not started',
+      enRoute: 'En route',
+      onSite: 'On site',
+      repairing: 'Repairing',
+      awaitingSign: 'Awaiting signature',
+      completed: 'Completed',
     },
   },
 

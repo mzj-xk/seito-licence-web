@@ -255,6 +255,9 @@ export const zhTW: MessageSchema = {
       jobType: '工單類型',
       createdAt: '建立時間',
       createdBy: '建單人',
+      myStatus: '負責人進度',
+      departedAt: '出發時間',
+      arrivedAt: '到場時間',
       tabHardware: '店舖硬件',
       tabRecords: '維修紀錄',
       noShop: '此工單掛在客戶層級，沒有店舖硬件',
@@ -282,6 +285,15 @@ export const zhTW: MessageSchema = {
       colJobNo: '工單號',
       colDevices: '設備數',
       colProblem: '問題',
+    },
+
+    staffStatus: {
+      pending: '待出發',
+      enRoute: '前往途中',
+      onSite: '已到場',
+      repairing: '維修中',
+      awaitingSign: '待簽署',
+      completed: '已完成',
     },
   },
 

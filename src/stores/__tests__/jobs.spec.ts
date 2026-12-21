@@ -51,6 +51,10 @@ const job: JobDetail = {
   maintenanceAt: null,
   createdById: '0001018',
   createdByName: 'Mike',
+  departedAt: null,
+  arrivedAt: null,
+  arrivedLat: null,
+  arrivedLng: null,
 }
 
 function mockList(jobs: JobDetail[]): void {

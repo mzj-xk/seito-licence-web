@@ -253,6 +253,9 @@ export const zhCN = {
       jobType: '工单类型',
       createdAt: '创建时间',
       createdBy: '建单人',
+      myStatus: '负责人进度',
+      departedAt: '出发时间',
+      arrivedAt: '到场时间',
       tabHardware: '店铺硬件',
       tabRecords: '维修记录',
       noShop: '此工单挂在客户层级，没有店铺硬件',
@@ -280,6 +283,15 @@ export const zhCN = {
       colJobNo: '工单号',
       colDevices: '设备数',
       colProblem: '问题',
+    },
+
+    staffStatus: {
+      pending: '待出发',
+      enRoute: '前往途中',
+      onSite: '已到场',
+      repairing: '维修中',
+      awaitingSign: '待签署',
+      completed: '已完成',
     },
   },
 
