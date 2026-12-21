@@ -68,6 +68,12 @@ const router = createRouter({
       }),
     },
     {
+      path: '/hardware/:sn',
+      name: 'hardware-detail',
+      component: () => import('@/views/HardwareDetailView.vue'),
+      meta: { titleKey: 'hardware.detail.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/parts',
       name: 'part-list',
       component: () => import('@/views/PartListView.vue'),

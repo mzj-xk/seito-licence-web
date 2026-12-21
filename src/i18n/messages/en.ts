@@ -344,6 +344,37 @@ export const en: MessageSchema = {
       back: 'Back to clients',
       total: '{count} devices',
     },
+
+    detail: {
+      title: 'Hardware detail',
+      back: 'Back to shop',
+      records: 'Service records ({count})',
+      emptyRecords: 'No service records for this device',
+      parts: 'Compatible parts ({count})',
+      emptyParts: 'No compatible parts for this model',
+      fields: {
+        model: 'Model',
+        type: 'Category',
+        status: 'Status',
+        ownership: 'Ownership',
+        warranty: 'Warranty',
+        location: 'Location',
+        shop: 'Shop',
+        client: 'Client',
+        start: 'Warranty start',
+        end: 'Warranty end',
+      },
+      columns: {
+        srNo: 'SR no.',
+        date: 'Date',
+        type: 'Type',
+        jobNo: 'Job no.',
+        problem: 'Problem',
+        problemSet: 'Problem set',
+        problemCause: 'Cause',
+        remark: 'Remark',
+      },
+    },
     warranty: {
       PARTS_AND_LABOUR: 'Parts & labour',
       LABOUR_ONLY: 'Labour only',
@@ -351,6 +382,7 @@ export const en: MessageSchema = {
     },
     status: {
       SEITO_EQUIPMENT: 'Loaned unit',
+      CUSTOMER: 'Customer device',
     },
     card: {
       sn: 'SN',

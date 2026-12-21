@@ -1,3 +1,5 @@
+import type { PartSummary } from './part'
+
 /** 保養範圍（PRD P07 卡片右上角標籤） */
 export const WARRANTY_SCOPES = ['PARTS_AND_LABOUR', 'LABOUR_ONLY', 'NONE'] as const
 
@@ -63,4 +65,26 @@ export interface ShopHardware {
     }
   }
   hardware: HardwareItem[]
+}
+
+export interface ServiceRecordItem {
+  srNo: string
+  sn: string
+  type: 'SR' | 'RM'
+  repairedAt: string | null
+  jobId: string | null
+  jobNo: string | null
+  staffId: string | null
+  problem: string | null
+  problemSet: string | null
+  problemCause: string | null
+  solution: string | null
+  remark: string | null
+}
+
+export interface HardwareDetail extends HardwareItem {
+  shop: { shopCode: string; name: string }
+  client: { clientCode: string; name: string }
+  records: ServiceRecordItem[]
+  parts?: PartSummary[]
 }

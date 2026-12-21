@@ -6,7 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import PageState from '@/components/PageState.vue'
-import type { ShopHardware } from '@/types/hardware'
+import type { HardwareItem, ShopHardware } from '@/types/hardware'
 import type { ShopDetail } from '@/types/shop'
 
 const TABS = ['basic', 'hardware', 'remote'] as const
@@ -50,6 +50,12 @@ function numberText(value: number | null): string {
 
 function text(value: string | null): string {
   return value ?? t('common.notSet')
+}
+
+/** 点硬件行进入详情，展示该 SN 的全部维修记录 */
+function openHardware(row: HardwareItem): void {
+  if (!row.sn) return
+  void router.push({ name: 'hardware-detail', params: { sn: row.sn } })
 }
 
 function syncTab(name: string | number): void {
@@ -201,6 +207,7 @@ onMounted(() => {
           stripe
           class="hw-table"
           data-testid="hardware-table"
+          @row-click="openHardware"
         >
           <el-table-column
             :label="t('shops.detail.hardware.category')"
@@ -369,6 +376,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.hw-table :deep(.el-table__row) {
+  cursor: pointer;
+}
+
 .shop-detail {
   width: 100%;
   padding: 24px var(--layout-pad) 48px;

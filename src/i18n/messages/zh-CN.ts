@@ -342,6 +342,37 @@ export const zhCN = {
       back: '返回客户列表',
       total: '共 {count} 台设备',
     },
+
+    detail: {
+      title: '硬件详情',
+      back: '返回门店',
+      records: '维修记录（{count}）',
+      emptyRecords: '此设备暂无维修记录',
+      parts: '合用零件（{count}）',
+      emptyParts: '此型号暂无合用零件',
+      fields: {
+        model: '型号',
+        type: '分类',
+        status: '状态',
+        ownership: '归属',
+        warranty: '保养范围',
+        location: '位置',
+        shop: '门店',
+        client: '客户',
+        start: '保养开始',
+        end: '保养结束',
+      },
+      columns: {
+        srNo: '维修单号',
+        date: '日期',
+        type: '类型',
+        jobNo: '工单号',
+        problem: '问题',
+        problemSet: '问题分类',
+        problemCause: '问题原因',
+        remark: '备注',
+      },
+    },
     warranty: {
       PARTS_AND_LABOUR: '人工及零件',
       LABOUR_ONLY: '只包人工',
@@ -349,6 +380,7 @@ export const zhCN = {
     },
     status: {
       SEITO_EQUIPMENT: '借机',
+      CUSTOMER: '客户设备',
     },
     card: {
       sn: 'SN',

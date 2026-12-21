@@ -344,6 +344,37 @@ export const zhTW: MessageSchema = {
       back: '返回客戶列表',
       total: '共 {count} 台設備',
     },
+
+    detail: {
+      title: '硬體詳情',
+      back: '返回門店',
+      records: '維修記錄（{count}）',
+      emptyRecords: '此設備暫無維修記錄',
+      parts: '合用零件（{count}）',
+      emptyParts: '此型號暫無合用零件',
+      fields: {
+        model: '型號',
+        type: '分類',
+        status: '狀態',
+        ownership: '歸屬',
+        warranty: '保養範圍',
+        location: '位置',
+        shop: '門店',
+        client: '客戶',
+        start: '保養開始',
+        end: '保養結束',
+      },
+      columns: {
+        srNo: '維修單號',
+        date: '日期',
+        type: '類型',
+        jobNo: '工單號',
+        problem: '問題',
+        problemSet: '問題分類',
+        problemCause: '問題原因',
+        remark: '備註',
+      },
+    },
     warranty: {
       PARTS_AND_LABOUR: '人工及零件',
       LABOUR_ONLY: '只包人工',
@@ -351,6 +382,7 @@ export const zhTW: MessageSchema = {
     },
     status: {
       SEITO_EQUIPMENT: '借機',
+      CUSTOMER: '客戶設備',
     },
     card: {
       sn: 'SN',
