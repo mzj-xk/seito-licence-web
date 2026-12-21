@@ -346,6 +346,7 @@ export const en: MessageSchema = {
     warranty: {
       PARTS_AND_LABOUR: 'Parts & labour',
       LABOUR_ONLY: 'Labour only',
+      NONE: 'No warranty',
     },
     status: {
       SEITO_EQUIPMENT: 'Loaned unit',

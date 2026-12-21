@@ -1,5 +1,5 @@
 /** 保養範圍（PRD P07 卡片右上角標籤） */
-export const WARRANTY_SCOPES = ['PARTS_AND_LABOUR', 'LABOUR_ONLY'] as const
+export const WARRANTY_SCOPES = ['PARTS_AND_LABOUR', 'LABOUR_ONLY', 'NONE'] as const
 
 export type WarrantyScope = (typeof WARRANTY_SCOPES)[number]
 

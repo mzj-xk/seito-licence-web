@@ -346,6 +346,7 @@ export const zhTW: MessageSchema = {
     warranty: {
       PARTS_AND_LABOUR: '人工及零件',
       LABOUR_ONLY: '只包人工',
+      NONE: '無保養',
     },
     status: {
       SEITO_EQUIPMENT: '借機',
