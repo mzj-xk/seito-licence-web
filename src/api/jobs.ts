@@ -4,18 +4,11 @@ import type {
   HistoryJobStatus,
   JobDetail,
   JobStatus,
-  JobType,
-  UpdateJobPayload,
 } from '@/types/job'
 
 export interface JobListParams {
   status?: JobStatus
-  type?: JobType
-  /** 只看 HKT 当天创建的工单 */
-  today?: boolean
-  kw?: string
   limit?: number
-  offset?: number
 }
 
 export interface JobListResult {
@@ -23,37 +16,44 @@ export interface JobListResult {
   total: number
 }
 
+/**
+ * 工单接口。
+ *
+ * ⚠️ `create` / `reassign` / `updateStatus` 只给 Web 调试端使用，App 端不得调用；
+ * 后端也不会为这些操作推送 WebSocket 事件。
+ */
 export const jobsApi = {
-  /** 管理端通用列表：默认 OPEN（含重新打开的单），可筛选「仅今日」 */
   list(params: JobListParams = {}): Promise<JobListResult> {
     return http.get<JobListResult>('/jobs', { ...params })
   },
 
-  /** 历史工单：默认已取消，`status: 'COMPLETED'` 可看已完成 */
-  async listHistory(params?: {
-    status?: HistoryJobStatus
-    kw?: string
-    limit?: number
-  }): Promise<JobDetail[]> {
-    const data = await http.get<{ jobs: JobDetail[] }>('/jobs/history', params)
-    return data.jobs
+  get(jobNo: string): Promise<JobDetail> {
+    return http.get<JobDetail>(`/jobs/${encodeURIComponent(jobNo)}`)
   },
 
-  get(jobId: string): Promise<JobDetail> {
-    return http.get<JobDetail>(`/jobs/${encodeURIComponent(jobId)}`)
-  },
-
+  /** 新建工单（Web 调试端专用） */
   create(payload: CreateJobPayload): Promise<JobDetail> {
     return http.post<JobDetail>('/jobs', payload)
   },
 
-  update(jobId: string, payload: UpdateJobPayload): Promise<JobDetail> {
-    return http.patch<JobDetail>(`/jobs/${encodeURIComponent(jobId)}`, payload)
+  /** 改派负责人（Web 调试端专用） */
+  reassign(jobNo: string, assigneeId: string): Promise<JobDetail> {
+    return http.patch<JobDetail>(
+      `/jobs/${encodeURIComponent(jobNo)}/assignee`,
+      { assigneeId },
+    )
   },
 
-  updateStatus(jobId: string, status: JobStatus): Promise<JobDetail> {
-    return http.patch<JobDetail>(`/jobs/${encodeURIComponent(jobId)}/status`, {
-      status,
-    })
+  /** 修改工单状态（Web 调试端专用） */
+  updateStatus(jobNo: string, status: JobStatus): Promise<JobDetail> {
+    return http.patch<JobDetail>(
+      `/jobs/${encodeURIComponent(jobNo)}/status`,
+      { status },
+    )
+  },
+
+  async listHistory(status: HistoryJobStatus): Promise<JobDetail[]> {
+    const data = await this.list({ status, limit: 200 })
+    return data.jobs
   },
 }

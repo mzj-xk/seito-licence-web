@@ -28,38 +28,32 @@ vi.mock('@/api/jobs', () => ({
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
   },
 }))
-vi.mock('@/api/realtime', () => ({
-  connectRealtime: vi.fn<() => { disconnect: () => void }>(() => ({
-    disconnect: vi.fn<() => void>(),
-  })),
-}))
 
 const createdJob: JobDetail = {
-  jobId: 'J2026-1024',
+  jobId: '2612-01024',
   jobNo: '2612-01024',
+  jobType: 'SC',
   category: 'normal',
   shop: {
     shopCode: 'SH001',
-    clientCode: 'C001',
     name: '稻香-尖沙咀店',
     address: null,
     contact: null,
     tel: null,
-    region: 'HK',
-    lat: 22.3,
-    lng: 114.1,
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: '1000001',
+    staffId: '0001018',
     name: '陳大文',
     nameEn: 'Frankie Chan',
-    position: '現場支援工程師',
+    shortName: null,
     initials: 'FC',
+    status: 'R',
   },
   problem: '收銀機黑屏',
   status: 'OPEN',
   myStatus: 'pending',
+  priority: 'NORMAL',
   updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: null,
@@ -68,6 +62,8 @@ const createdJob: JobDetail = {
   maintenanceType: null,
   maintenanceNote: null,
   maintenanceAt: null,
+  createdById: '0001018',
+  createdByName: 'Mike',
 }
 
 function createTestRouter() {
@@ -172,13 +168,22 @@ describe('JobCreateView', () => {
     ])
     vi.mocked(staffApi.list).mockResolvedValue([
       {
-        staffId: '1000001',
+        staffId: '0001018',
         name: '陳大文',
         nameEn: 'Frankie Chan',
-        position: '現場支援工程師',
+        shortName: null,
         initials: 'FC',
+        status: 'R',
       },
     ])
+  })
+
+  it('提示这是 Web 专用写接口，App 不得调用', async () => {
+    const { wrapper } = await mountForm()
+
+    expect(wrapper.get('[data-testid="web-only-notice"]').text()).toContain(
+      'App 端不得呼叫',
+    )
   })
 
   it('必填项未填时提交按钮禁用', async () => {
@@ -216,20 +221,21 @@ describe('JobCreateView', () => {
     await flushPromises()
 
     expect(jobsApi.create).toHaveBeenCalledWith({
-      shopCode: 'SH001',
-      assigneeId: '1000001',
+      clientCode: 'SH001',
+      jobType: 'SC',
+      assigneeId: '0001018',
+      urgent: false,
       problem: '收銀機黑屏',
+      contact: undefined,
+      tel: undefined,
       expectedArriveAt: undefined,
-      maintenanceType: undefined,
-      maintenanceNote: undefined,
-      priority: 'NORMAL',
     })
     expect(router.currentRoute.value.name).toBe('job-detail')
-    expect(router.currentRoute.value.params.jobId).toBe('J2026-1024')
+    expect(router.currentRoute.value.params.jobId).toBe('2612-01024')
   })
 
   it('创建失败时显示错误提示', async () => {
-    vi.mocked(jobsApi.create).mockRejectedValue(new ApiError(404103, 'shop'))
+    vi.mocked(jobsApi.create).mockRejectedValue(new ApiError(404103, 'client'))
     const { wrapper } = await mountForm()
 
     await fillRequiredFields(wrapper)

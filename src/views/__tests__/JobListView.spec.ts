@@ -15,38 +15,31 @@ vi.mock('@/api/jobs', () => ({
   },
 }))
 
-vi.mock('@/api/realtime', () => ({
-  connectRealtime: vi.fn<() => { disconnect: () => void }>(() => ({
-    disconnect: vi.fn<() => void>(),
-  })),
-}))
-
 const job: JobDetail = {
-  jobId: 'J2026-1024',
+  jobId: '2612-01024',
   jobNo: '2612-01024',
+  jobType: 'SC',
   category: 'urgent',
   shop: {
-    shopCode: 'SH001',
-    clientCode: 'C001',
+    shopCode: 'S20479',
     name: '稻香-尖沙咀店',
     address: '香港尖沙咀彌敦道63號',
     contact: '陳生',
     tel: '+852 2123 4567',
-    region: 'HK',
-    lat: 22.3,
-    lng: 114.1,
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: '1000001',
+    staffId: '0001018',
     name: '陳大文',
     nameEn: 'Frankie Chan',
-    position: '現場支援工程師',
+    shortName: null,
     initials: 'FC',
+    status: 'R',
   },
   problem: '收銀機無法開機',
   status: 'OPEN',
   myStatus: 'pending',
+  priority: 'NORMAL',
   updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: '2026-12-15T09:00:00.000Z',
@@ -55,6 +48,8 @@ const job: JobDetail = {
   maintenanceType: null,
   maintenanceNote: null,
   maintenanceAt: null,
+  createdById: '0001018',
+  createdByName: 'Mike',
 }
 
 function mockList(jobs: JobDetail[]): void {
@@ -88,14 +83,14 @@ describe('JobListView', () => {
     expect(card.text()).toContain('稻香-尖沙咀店')
     expect(card.text()).toContain('緊急')
     expect(card.get('[data-testid="job-assignee"]').text()).toBe(
-      '負責人: 1000001 - 陳大文',
+      '負責人: 0001018 - 陳大文',
     )
   })
 
-  it('只有绿卡/黄卡显示预约时间，其他卡保留标签但留空（PRD §3.1）', async () => {
+  it('只有今日预约的卡片显示预约时间', async () => {
     mockList([
       { ...job, jobId: 'J-1', jobNo: 'BOOKED', category: 'booked_today' },
-      { ...job, jobId: 'J-2', jobNo: 'NOMA', category: 'no_ma' },
+      { ...job, jobId: 'J-2', jobNo: 'NORMAL', category: 'normal' },
       { ...job, jobId: 'J-3', jobNo: 'URGENT', category: 'urgent' },
     ])
 
@@ -110,7 +105,7 @@ describe('JobListView', () => {
       bookedCard.find('[data-testid="expected-arrive-value"]').exists(),
     ).toBe(true)
 
-    for (const jobNo of ['NOMA', 'URGENT']) {
+    for (const jobNo of ['NORMAL', 'URGENT']) {
       const card = wrapper.get(`[data-testid="job-${jobNo}"]`)
       expect(card.get('[data-testid="expected-arrive"]').text()).toContain(
         '預計到達',
@@ -154,7 +149,7 @@ describe('JobListView', () => {
     const wrapper = mountList()
     await flushPromises()
 
-    await wrapper.get('[data-testid="category-chip-no_ma"]').trigger('click')
+    await wrapper.get('[data-testid="category-chip-normal"]').trigger('click')
 
     expect(wrapper.find('[data-testid="empty-category"]').exists()).toBe(true)
   })
@@ -171,7 +166,7 @@ describe('JobListView', () => {
 
     expect(link.props('to')).toEqual({
       name: 'job-detail',
-      params: { jobId: 'J2026-1024' },
+      params: { jobId: '2612-01024' },
     })
   })
 

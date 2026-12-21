@@ -1,31 +1,25 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useJobStore } from '@/stores/jobs'
 import PageState from '@/components/PageState.vue'
 import { staffLabel } from '@/utils/staff'
-import { JobCategory } from '@/types/job'
-import type { JobDetail } from '@/types/job'
+import { JobStatus } from '@/types/job'
+import type { JobCategory, JobDetail, JobStatus as JobStatusValue } from '@/types/job'
 
 const { t, d } = useI18n()
 const store = useJobStore()
 
-/** 只有「今天有预约」与「未来预约」两类卡片显示预约时间（PRD §3.1） */
-const ARRIVAL_CATEGORIES: JobCategory[] = [
-  JobCategory.BookedToday,
-  JobCategory.BookedFuture,
-]
+const CATEGORY_ORDER: JobCategory[] = ['urgent', 'booked_today', 'normal']
 
-/** 分类栏顺序：与 PRD §3.1 的 5 色定义一致 */
-const CATEGORY_ORDER: JobCategory[] = [
-  JobCategory.Urgent,
-  JobCategory.BookedToday,
-  JobCategory.NoMa,
-  JobCategory.BookedFuture,
-  JobCategory.Normal,
-]
+const STATUS_OPTIONS = computed(() => [
+  { label: t('jobs.status.OPEN'), value: JobStatus.Open },
+  { label: t('jobs.status.CLOSED'), value: JobStatus.Closed },
+  { label: t('jobs.status.FINISHED'), value: JobStatus.Finished },
+])
 
+const status = ref<JobStatusValue>(JobStatus.Open)
 const selectedCategory = ref<JobCategory | 'all'>('all')
 
 const counts = computed(() => {
@@ -44,21 +38,22 @@ const visibleJobs = computed(() =>
     : store.jobs.filter((job) => job.category === selectedCategory.value),
 )
 
-onMounted(async () => {
-  store.connect()
-  await store.load()
-})
-
-onUnmounted(() => {
-  store.disconnect()
+onMounted(() => {
+  void store.load(status.value)
 })
 
 function selectCategory(category: JobCategory | 'all'): void {
   selectedCategory.value = category
 }
 
+function changeStatus(value: JobStatusValue): void {
+  status.value = value
+  selectedCategory.value = 'all'
+  void store.load(value)
+}
+
 function arrivalText(job: JobDetail): string {
-  if (!job.expectedArriveAt || !ARRIVAL_CATEGORIES.includes(job.category)) {
+  if (!job.expectedArriveAt || job.category !== 'booked_today') {
     return ''
   }
 
@@ -73,7 +68,7 @@ function arrivalText(job: JobDetail): string {
         <h1>{{ t('jobs.list.title') }}</h1>
         <p class="subtitle">
           {{ t('common.subtitle') }} ·
-          {{ t('jobs.list.pending', { count: store.pendingCount }) }}
+          {{ t('jobs.list.total', { count: store.total }) }}
         </p>
       </div>
 
@@ -95,6 +90,15 @@ function arrivalText(job: JobDetail): string {
         </el-button>
       </div>
     </header>
+
+    <div class="status-bar">
+      <el-segmented
+        :model-value="status"
+        :options="STATUS_OPTIONS"
+        data-testid="job-status-filter"
+        @update:model-value="changeStatus"
+      />
+    </div>
 
     <nav class="category-bar" data-testid="category-bar">
       <button
@@ -132,7 +136,7 @@ function arrivalText(job: JobDetail): string {
       :error-code="store.errorCode"
       :empty="store.jobs.length === 0"
       :empty-text="t('jobs.list.empty')"
-      @retry="store.load()"
+      @retry="store.load(status)"
     >
       <el-empty
         v-if="visibleJobs.length === 0"
@@ -142,43 +146,43 @@ function arrivalText(job: JobDetail): string {
       />
 
       <ul v-else class="cards">
-      <li
-        v-for="job in visibleJobs"
-        :key="job.jobId"
-        :class="['card', `card--${job.category}`]"
-        :data-testid="`job-${job.jobNo}`"
-      >
-        <div class="card__head">
-          <RouterLink
-            class="card__no"
-            :to="{ name: 'job-detail', params: { jobId: job.jobId } }"
-          >
-            {{ job.jobNo }}
-          </RouterLink>
-          <el-tag type="info" effect="light" size="small" round>
-            {{ t(`jobs.category.${job.category}`) }}
-          </el-tag>
-        </div>
-
-        <p class="card__shop">{{ job.shop.name }}</p>
-        <p class="card__problem">{{ job.problem }}</p>
-
-        <p class="card__meta">
-          <span data-testid="job-assignee">
-            {{ t('jobs.list.assignee') }}: {{ staffLabel(job.assignee) }}
-          </span>
-          <span class="card__arrival" data-testid="expected-arrive">
-            {{ t('jobs.list.expectedArrive') }}:
-            <span
-              v-if="arrivalText(job) !== ''"
-              class="card__arrival-value"
-              data-testid="expected-arrive-value"
+        <li
+          v-for="job in visibleJobs"
+          :key="job.jobId"
+          :class="['card', `card--${job.category}`]"
+          :data-testid="`job-${job.jobNo}`"
+        >
+          <div class="card__head">
+            <RouterLink
+              class="card__no"
+              :to="{ name: 'job-detail', params: { jobId: job.jobId } }"
             >
-              {{ arrivalText(job) }}
+              {{ job.jobNo }}
+            </RouterLink>
+            <el-tag type="info" effect="light" size="small" round>
+              {{ t(`jobs.category.${job.category}`) }}
+            </el-tag>
+          </div>
+
+          <p class="card__shop">{{ job.shop.name }}</p>
+          <p class="card__problem">{{ job.problem }}</p>
+
+          <p class="card__meta">
+            <span data-testid="job-assignee">
+              {{ t('jobs.list.assignee') }}: {{ staffLabel(job.assignee) }}
             </span>
-          </span>
-        </p>
-      </li>
+            <span class="card__arrival" data-testid="expected-arrive">
+              {{ t('jobs.list.expectedArrive') }}:
+              <span
+                v-if="arrivalText(job) !== ''"
+                class="card__arrival-value"
+                data-testid="expected-arrive-value"
+              >
+                {{ arrivalText(job) }}
+              </span>
+            </span>
+          </p>
+        </li>
       </ul>
     </PageState>
   </main>
@@ -200,7 +204,9 @@ function arrivalText(job: JobDetail): string {
 
 .toolbar h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
@@ -215,6 +221,9 @@ function arrivalText(job: JobDetail): string {
   gap: 8px;
 }
 
+.status-bar {
+  margin-bottom: 12px;
+}
 
 .category-bar {
   display: flex;
@@ -233,6 +242,10 @@ function arrivalText(job: JobDetail): string {
   background: var(--color-surface);
   font-size: 13px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .chip:hover {
@@ -244,6 +257,7 @@ function arrivalText(job: JobDetail): string {
   background: #eaf2fb;
   color: var(--color-primary-strong);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgb(15 53 87 / 8%);
 }
 
 .chip__count {
@@ -269,14 +283,6 @@ function arrivalText(job: JobDetail): string {
   background: var(--job-booked-today-border);
 }
 
-.chip--no_ma .chip__dot {
-  background: var(--job-no-ma-border);
-}
-
-.chip--booked_future .chip__dot {
-  background: var(--job-booked-future-border);
-}
-
 .chip--normal .chip__dot {
   background: var(--job-normal-border);
 }
@@ -300,12 +306,13 @@ function arrivalText(job: JobDetail): string {
   box-shadow: var(--shadow-card);
   cursor: pointer;
   transition:
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .card:hover {
-  box-shadow: 0 4px 14px rgb(15 53 87 / 12%);
+  box-shadow: var(--shadow-card-hover);
   transform: translateY(-1px);
 }
 
@@ -323,7 +330,9 @@ function arrivalText(job: JobDetail): string {
 
 .card__no {
   color: var(--color-primary-strong);
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
 }
 
@@ -335,10 +344,10 @@ function arrivalText(job: JobDetail): string {
   border-radius: inherit;
 }
 
-
 .card__shop {
   margin: 8px 0 0;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .card__problem {
@@ -366,74 +375,10 @@ function arrivalText(job: JobDetail): string {
   background: var(--job-booked-today-bg);
 }
 
-.card--no_ma {
-  border-color: var(--job-no-ma-border);
-  background: var(--job-no-ma-bg);
-}
-
-.card--booked_future {
-  border-color: var(--job-booked-future-border);
-  background: var(--job-booked-future-bg);
-}
-
 .card--normal {
   border-color: var(--job-normal-border);
   background: var(--job-normal-bg);
 }
-</style>
-
-<style scoped>
-/* ── 设计层覆盖（Apple HIG：内容优先、层级克制、点击反馈明确） ── */
-.job-list {
-  padding: 24px var(--layout-pad) 48px;
-}
-
-.toolbar h1 {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.category-bar {
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.chip {
-  border-radius: 999px;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.chip--active {
-  box-shadow: 0 1px 2px rgb(15 53 87 / 8%);
-}
-
-.card {
-  border-radius: var(--radius-card);
-  transition:
-    box-shadow 0.18s ease,
-    transform 0.18s ease,
-    border-color 0.18s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
-}
-
-.card__no {
-  font-size: 15px;
-  letter-spacing: 0.01em;
-}
-
-.card__shop {
-  font-size: 14px;
-  font-weight: 500;
-}
-
 
 @media (prefers-reduced-motion: reduce) {
   .card,

@@ -15,8 +15,8 @@ const status = computed<HistoryJobStatus>({
 })
 
 const statusOptions = computed(() => [
-  { label: t('jobs.status.CANCELLED'), value: 'CANCELLED' },
-  { label: t('jobs.status.COMPLETED'), value: 'COMPLETED' },
+  { label: t('jobs.status.CLOSED'), value: 'CLOSED' },
+  { label: t('jobs.status.FINISHED'), value: 'FINISHED' },
 ])
 
 onMounted(() => {
@@ -89,7 +89,7 @@ onMounted(() => {
         <el-table-column :label="t('jobs.history.colStatus')" width="110">
           <template #default="{ row }">
             <el-tag
-              :type="row.status === 'CANCELLED' ? 'danger' : 'success'"
+              :type="row.status === 'CLOSED' ? 'info' : 'success'"
               effect="light"
               round
             >
@@ -98,9 +98,11 @@ onMounted(() => {
           </template>
         </el-table-column>
 
-        <el-table-column :label="t('jobs.history.colUpdatedAt')" width="140">
+        <el-table-column :label="t('jobs.history.colCreatedAt')" width="140">
           <template #default="{ row }">
-            <span class="updated">{{ d(new Date(row.updatedAt), 'short') }}</span>
+            <span class="created">
+              {{ row.createdAt ? d(new Date(row.createdAt), 'short') : '—' }}
+            </span>
           </template>
         </el-table-column>
       </el-table>
@@ -148,7 +150,7 @@ onMounted(() => {
   text-decoration: underline;
 }
 
-.updated {
+.created {
   color: var(--color-text-muted);
 }
 </style>

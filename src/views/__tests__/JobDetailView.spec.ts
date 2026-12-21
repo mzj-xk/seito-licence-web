@@ -4,65 +4,49 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { jobsApi } from '@/api/jobs'
-import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { ApiError } from '@/api/http'
-import type { JobDetail } from '@/types/job'
+import type { JobDetail, StaffSummary } from '@/types/job'
 import JobDetailView from '../JobDetailView.vue'
 
 vi.mock('@/api/jobs', () => ({
   jobsApi: {
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
-    update: vi.fn<() => Promise<JobDetail>>(),
+    reassign: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
   },
 }))
 
-vi.mock('@/api/shops', () => ({
-  shopsApi: {
-    list: vi.fn<() => Promise<unknown[]>>(),
-    get: vi.fn<() => Promise<unknown>>(),
-    hardware: vi.fn<() => Promise<unknown>>(),
-  },
-}))
-
 vi.mock('@/api/staff', () => ({
-  staffApi: { list: vi.fn<() => Promise<unknown[]>>() },
-}))
-
-vi.mock('@/api/realtime', () => ({
-  connectRealtime: vi.fn<() => { disconnect: () => void }>(() => ({
-    disconnect: vi.fn<() => void>(),
-  })),
+  staffApi: { list: vi.fn<() => Promise<StaffSummary[]>>() },
 }))
 
 const openJob: JobDetail = {
-  jobId: 'J2026-1001',
+  jobId: '2612-01001',
   jobNo: '2612-01001',
+  jobType: 'SC',
   category: 'booked_today',
   shop: {
     shopCode: 'SH001',
-    clientCode: 'C001',
     name: '稻香-尖沙咀店',
     address: '香港尖沙咀彌敦道63號',
     contact: '陳生',
     tel: '+852 2123 4567',
-    region: 'HK',
-    lat: 22.3,
-    lng: 114.1,
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: '1000001',
+    staffId: '0001018',
     name: '陳大文',
     nameEn: 'Frankie Chan',
-    position: '現場支援工程師',
+    shortName: null,
     initials: 'FC',
+    status: 'R',
   },
   problem: '收銀機無法開機',
   status: 'OPEN',
   myStatus: 'pending',
+  priority: 'NORMAL',
   updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: '2026-12-15T09:00:00.000Z',
@@ -71,7 +55,28 @@ const openJob: JobDetail = {
   maintenanceType: null,
   maintenanceNote: null,
   maintenanceAt: null,
+  createdById: '0001018',
+  createdByName: 'Mike',
 }
+
+const staffList: StaffSummary[] = [
+  {
+    staffId: '0001018',
+    name: '陳大文',
+    nameEn: 'Frankie Chan',
+    shortName: null,
+    initials: 'FC',
+    status: 'R',
+  },
+  {
+    staffId: '0001234',
+    name: '李小明',
+    nameEn: 'Ming Lee',
+    shortName: null,
+    initials: 'ML',
+    status: 'R',
+  },
+]
 
 async function mountDetail(job: JobDetail) {
   vi.mocked(jobsApi.get).mockResolvedValue(job)
@@ -106,29 +111,7 @@ describe('JobDetailView', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
-    vi.mocked(shopsApi.list).mockResolvedValue([
-      {
-        shopCode: 'SH001',
-        clientCode: 'C001',
-        clientName: '稻香集團',
-        name: '稻香-尖沙咀店',
-        nameEn: null,
-        address: null,
-        contact: null,
-        tel: null,
-        region: 'HK',
-        maActive: true,
-      },
-    ])
-    vi.mocked(staffApi.list).mockResolvedValue([
-      {
-        staffId: '1000001',
-        name: '陳大文',
-        nameEn: 'Frankie Chan',
-        position: '現場支援工程師',
-        initials: 'FC',
-      },
-    ])
+    vi.mocked(staffApi.list).mockResolvedValue(staffList)
   })
 
   it('展示状态，操作收在「更多操作」菜单里', async () => {
@@ -138,8 +121,8 @@ describe('JobDetailView', () => {
     expect(wrapper.find('[data-testid="job-actions-trigger"]').exists()).toBe(
       true,
     )
-    expect(wrapper.find('[data-testid="complete-job"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="cancel-job"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="finish-job"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="close-job"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(false)
   })
@@ -148,14 +131,14 @@ describe('JobDetailView', () => {
     const { wrapper } = await mountDetail(openJob)
 
     expect(wrapper.get('[data-testid="job-assignee"]').text()).toBe(
-      '1000001 - 陳大文',
+      '0001018 - 陳大文',
     )
   })
 
   it('点「标记完成」先弹确认框，未确认前不调用接口', async () => {
     const { wrapper } = await mountDetail(openJob)
 
-    await wrapper.get('[data-testid="complete-job"]').trigger('click')
+    await wrapper.get('[data-testid="finish-job"]').trigger('click')
 
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="confirm-text"]').text()).toContain('已完成')
@@ -165,27 +148,27 @@ describe('JobDetailView', () => {
   it('确认后调用接口并更新状态与菜单项', async () => {
     vi.mocked(jobsApi.updateStatus).mockResolvedValue({
       ...openJob,
-      status: 'COMPLETED',
+      status: 'FINISHED',
       myStatus: 'completed',
     })
 
     const { wrapper } = await mountDetail(openJob)
 
-    await wrapper.get('[data-testid="complete-job"]').trigger('click')
+    await wrapper.get('[data-testid="finish-job"]').trigger('click')
     await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
     await flushPromises()
 
-    expect(jobsApi.updateStatus).toHaveBeenCalledWith('J2026-1001', 'COMPLETED')
+    expect(jobsApi.updateStatus).toHaveBeenCalledWith('2612-01001', 'FINISHED')
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="job-status"]').text()).toBe('已完成')
-    expect(wrapper.find('[data-testid="complete-job"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="finish-job"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(true)
   })
 
   it('确认框点「取消」不调用接口、状态不变', async () => {
     const { wrapper } = await mountDetail(openJob)
 
-    await wrapper.get('[data-testid="cancel-job"]').trigger('click')
+    await wrapper.get('[data-testid="close-job"]').trigger('click')
     await wrapper.get('[data-testid="confirm-cancel"]').trigger('click')
 
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(false)
@@ -194,26 +177,25 @@ describe('JobDetailView', () => {
   })
 
   it('已完成工单只提供重新开启', async () => {
-    const { wrapper } = await mountDetail({ ...openJob, status: 'COMPLETED' })
+    const { wrapper } = await mountDetail({ ...openJob, status: 'FINISHED' })
 
     expect(wrapper.get('[data-testid="job-status"]').text()).toBe('已完成')
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="complete-job"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="finish-job"]').exists()).toBe(false)
   })
 
   it('状态变更失败时展示错误提示', async () => {
     vi.mocked(jobsApi.updateStatus).mockRejectedValue(
-      new ApiError(403102, 'invalid transition'),
+      new ApiError(404100, 'job not found'),
     )
 
     const { wrapper } = await mountDetail(openJob)
 
-    await wrapper.get('[data-testid="cancel-job"]').trigger('click')
+    await wrapper.get('[data-testid="close-job"]').trigger('click')
     await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('[data-testid="action-error"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('目前工單狀態不允許此操作')
   })
 
   it('详情页有「改派」按钮，点击弹出对话框', async () => {
@@ -226,7 +208,7 @@ describe('JobDetailView', () => {
 
     const dialog = wrapper.get('[data-testid="reassign-dialog"]')
     expect(dialog.isVisible()).toBe(true)
-    expect(dialog.text()).toContain('目前負責人：1000001 - 陳大文')
+    expect(dialog.text()).toContain('目前負責人：0001018 - 陳大文')
     expect(
       wrapper.get('[data-testid="reassign-confirm"]').attributes('disabled'),
     ).toBeDefined()
@@ -242,23 +224,6 @@ describe('JobDetailView', () => {
   })
 
   it('改派下拉排除当前负责人', async () => {
-    vi.mocked(staffApi.list).mockResolvedValue([
-      {
-        staffId: '1000001',
-        name: '陳大文',
-        nameEn: 'Frankie Chan',
-        position: '現場支援工程師',
-        initials: 'FC',
-      },
-      {
-        staffId: '1000002',
-        name: '李小明',
-        nameEn: 'Ming Lee',
-        position: '現場支援工程師',
-        initials: 'ML',
-      },
-    ])
-
     const { wrapper } = await mountDetail(openJob)
 
     await wrapper.get('[data-testid="reassign-job"]').trigger('click')
@@ -277,32 +242,16 @@ describe('JobDetailView', () => {
       ...(list?.querySelectorAll('.el-select-dropdown__item') ?? []),
     ].map((item) => item.textContent ?? '')
 
-    expect(labels.some((label) => label.includes('1000001'))).toBe(false)
-    expect(labels.some((label) => label.includes('1000002'))).toBe(true)
+    expect(labels.some((label) => label.includes('0001018'))).toBe(false)
+    expect(labels.some((label) => label.includes('0001234'))).toBe(true)
   })
 
-  it('确认改派调用更新接口并刷新负责人', async () => {
-    vi.mocked(staffApi.list).mockResolvedValue([
-      {
-        staffId: '1000001',
-        name: '陳大文',
-        nameEn: 'Frankie Chan',
-        position: '現場支援工程師',
-        initials: 'FC',
-      },
-      {
-        staffId: '1000002',
-        name: '李小明',
-        nameEn: 'Ming Lee',
-        position: '現場支援工程師',
-        initials: 'ML',
-      },
-    ])
-    vi.mocked(jobsApi.update).mockResolvedValue({
+  it('确认改派调用接口并刷新负责人', async () => {
+    vi.mocked(jobsApi.reassign).mockResolvedValue({
       ...openJob,
       assignee: {
         ...openJob.assignee,
-        staffId: '1000002',
+        staffId: '0001234',
         name: '李小明',
         nameEn: 'Ming Lee',
         initials: 'ML',
@@ -321,7 +270,7 @@ describe('JobDetailView', () => {
 
     const list = listId ? document.getElementById(listId) : null
     const option = [...(list?.querySelectorAll('.el-select-dropdown__item') ?? [])].find(
-      (item) => item.textContent?.includes('1000002'),
+      (item) => item.textContent?.includes('0001234'),
     )
     expect(option).toBeTruthy()
     option?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -330,83 +279,9 @@ describe('JobDetailView', () => {
     await wrapper.get('[data-testid="reassign-confirm"]').trigger('click')
     await flushPromises()
 
-    expect(jobsApi.update).toHaveBeenCalledWith('J2026-1001', {
-      assigneeId: '1000002',
-    })
+    expect(jobsApi.reassign).toHaveBeenCalledWith('2612-01001', '0001234')
     expect(wrapper.get('[data-testid="job-assignee"]').text()).toContain(
-      '1000002 - 李小明',
+      '0001234 - 李小明',
     )
-  })
-
-  it('编辑模式下隐藏「改派」按钮', async () => {
-    const { wrapper } = await mountDetail(openJob)
-
-    await wrapper.get('[data-testid="edit-job"]').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.find('[data-testid="reassign-job"]').exists()).toBe(false)
-  })
-
-  it('点「编辑」进入编辑模式，可取消', async () => {
-    const { wrapper } = await mountDetail(openJob)
-
-    await wrapper.get('[data-testid="edit-job"]').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="edit-shop"]').exists()).toBe(true)
-
-    await wrapper.get('[data-testid="cancel-edit"]').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
-  })
-
-  it('保存后调用更新接口并退出编辑模式', async () => {
-    const { wrapper } = await mountDetail(openJob)
-    vi.mocked(jobsApi.update).mockResolvedValue({
-      ...openJob,
-      problem: '新的報修問題',
-    })
-
-    await wrapper.get('[data-testid="edit-job"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-testid="edit-problem"]').setValue('新的報修問題')
-    await wrapper.get('[data-testid="save-job"]').trigger('submit')
-    await flushPromises()
-
-    expect(jobsApi.update).toHaveBeenCalledWith(
-      'J2026-1001',
-      expect.objectContaining({ problem: '新的報修問題' }),
-    )
-    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
-  })
-
-  it('报修问题清空后保存会先校验，不调用接口', async () => {
-    const { wrapper } = await mountDetail(openJob)
-
-    await wrapper.get('[data-testid="edit-job"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-testid="edit-problem"]').setValue('')
-    await wrapper.get('[data-testid="save-job"]').trigger('submit')
-    await flushPromises()
-    // el-form-item 的错误提示有 100ms 防抖，等它落到 DOM 上
-    await new Promise((resolve) => setTimeout(resolve, 150))
-
-    expect(jobsApi.update).not.toHaveBeenCalled()
-    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('此欄為必填')
-  })
-
-  it('有未保存修改时取消会先确认', async () => {
-    const { wrapper } = await mountDetail(openJob)
-
-    await wrapper.get('[data-testid="edit-job"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-testid="edit-problem"]').setValue('改了')
-    await wrapper.get('[data-testid="cancel-edit"]').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(true)
   })
 })

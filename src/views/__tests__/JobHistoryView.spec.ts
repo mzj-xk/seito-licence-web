@@ -13,31 +13,30 @@ vi.mock('@/api/jobs', () => ({
 }))
 
 const baseJob: JobDetail = {
-  jobId: 'J2026-90002',
+  jobId: '2612-90002',
   jobNo: '2612-90002',
+  jobType: 'SC',
   category: 'normal',
   shop: {
     shopCode: 'SH002',
-    clientCode: 'C001',
     name: '稻香-旺角店',
     address: null,
     contact: null,
     tel: null,
-    region: 'HK',
-    lat: 22.3,
-    lng: 114.1,
   },
   client: { clientCode: 'C001', name: '稻香集團' },
   assignee: {
-    staffId: '1000001',
+    staffId: '0001018',
     name: '陳大文',
     nameEn: 'Frankie Chan',
-    position: '現場支援工程師',
+    shortName: null,
     initials: 'FC',
+    status: 'R',
   },
   problem: '廚房印機漏紙',
-  status: 'CANCELLED',
+  status: 'CLOSED',
   myStatus: 'completed',
+  priority: 'NORMAL',
   updatedAt: '2026-12-16T09:00:00.000Z',
   createdAt: '2026-12-16T08:00:00.000Z',
   expectedArriveAt: null,
@@ -46,6 +45,8 @@ const baseJob: JobDetail = {
   maintenanceType: null,
   maintenanceNote: null,
   maintenanceAt: null,
+  createdById: '0001018',
+  createdByName: 'Mike',
 }
 
 function mountHistory() {
@@ -64,22 +65,22 @@ describe('JobHistoryView', () => {
     i18n.global.locale.value = 'zh-TW'
   })
 
-  it('默认加载已取消工单', async () => {
+  it('默认加载已关闭工单', async () => {
     vi.mocked(jobsApi.listHistory).mockResolvedValue([baseJob])
 
     const wrapper = mountHistory()
     await flushPromises()
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith({ status: 'CANCELLED' })
+    expect(jobsApi.listHistory).toHaveBeenCalledWith('CLOSED')
     expect(wrapper.get('[data-testid="history-table"]').text()).toContain(
       '2612-90002',
     )
   })
 
-  it('切到「已完成」会按 COMPLETED 重新拉取', async () => {
+  it('切到「已完成」会按 FINISHED 重新拉取', async () => {
     vi.mocked(jobsApi.listHistory)
       .mockResolvedValueOnce([baseJob])
-      .mockResolvedValueOnce([{ ...baseJob, status: 'COMPLETED' }])
+      .mockResolvedValueOnce([{ ...baseJob, status: 'FINISHED' }])
 
     const wrapper = mountHistory()
     await flushPromises()
@@ -90,7 +91,7 @@ describe('JobHistoryView', () => {
     await items[1]!.find('input').setValue(true)
     await flushPromises()
 
-    expect(jobsApi.listHistory).toHaveBeenLastCalledWith({ status: 'COMPLETED' })
+    expect(jobsApi.listHistory).toHaveBeenLastCalledWith('FINISHED')
     expect(wrapper.get('[data-testid="history-table"]').text()).toContain(
       '已完成',
     )

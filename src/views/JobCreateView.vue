@@ -10,7 +10,7 @@ import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { staffLabel } from '@/utils/staff'
-import { JobPriority } from '@/types/job'
+import { JOB_TYPES } from '@/types/job'
 import type { StaffSummary } from '@/types/job'
 import type { ShopSummary } from '@/types/shop'
 
@@ -25,20 +25,18 @@ const submitting = ref(false)
 const errorCode = ref<number | null>(null)
 
 const form = reactive({
-  shopCode: '',
+  clientCode: '',
+  jobType: 'SC',
   assigneeId: '',
+  urgent: false,
   problem: '',
+  contact: '',
+  tel: '',
   expectedArriveAt: null as string | null,
-  maintenanceType: '',
-  maintenanceNote: '',
-  priority: JobPriority.Normal as JobPriority,
 })
 
 const rules = computed<FormRules<typeof form>>(() => ({
-  shopCode: [
-    { required: true, message: t('validation.required'), trigger: 'change' },
-  ],
-  assigneeId: [
+  clientCode: [
     { required: true, message: t('validation.required'), trigger: 'change' },
   ],
   problem: [
@@ -49,18 +47,19 @@ const rules = computed<FormRules<typeof form>>(() => ({
 const staffOptions = computed(() =>
   staff.value.map((member) => ({
     value: member.staffId,
-    label: staffLabel(member),
+    label: `${member.staffId} · ${staffLabel(member)}`,
   })),
 )
 
-const priorityOptions = computed(() => [
-  { value: JobPriority.Normal, label: t('jobs.form.priorityNormal') },
-  { value: JobPriority.Urgent, label: t('jobs.form.priorityUrgent') },
-])
+const jobTypeOptions = computed(() =>
+  JOB_TYPES.map((value) => ({
+    value,
+    label: t(`jobs.jobType.${value}`),
+  })),
+)
 
 const canSubmit = computed(
-  () =>
-    form.shopCode !== '' && form.assigneeId !== '' && form.problem.trim() !== '',
+  () => form.clientCode !== '' && form.problem.trim() !== '',
 )
 
 onMounted(async () => {
@@ -92,15 +91,16 @@ async function submit(): Promise<void> {
 
   try {
     const job = await store.create({
-      shopCode: form.shopCode,
-      assigneeId: form.assigneeId,
+      clientCode: form.clientCode,
+      jobType: form.jobType,
+      assigneeId: form.assigneeId || undefined,
+      urgent: form.urgent,
       problem: form.problem.trim(),
+      contact: form.contact.trim() || undefined,
+      tel: form.tel.trim() || undefined,
       expectedArriveAt: form.expectedArriveAt
         ? new Date(form.expectedArriveAt).toISOString()
         : undefined,
-      maintenanceType: form.maintenanceType.trim() || undefined,
-      maintenanceNote: form.maintenanceNote.trim() || undefined,
-      priority: form.priority,
     })
 
     ElMessage.success(t('common.saved'))
@@ -122,6 +122,10 @@ async function submit(): Promise<void> {
       </el-button>
     </header>
 
+    <p class="notice" data-testid="web-only-notice">
+      {{ t('jobs.form.webOnlyNotice') }}
+    </p>
+
     <ErrorAlert :code="errorCode" test-id="form-error" />
 
     <el-form
@@ -133,10 +137,11 @@ async function submit(): Promise<void> {
       novalidate
       @submit.prevent="submit"
     >
-      <el-form-item :label="t('jobs.form.shop')" prop="shopCode">
+      <el-form-item :label="t('jobs.form.shop')" prop="clientCode">
         <el-select
-          v-model="form.shopCode"
+          v-model="form.clientCode"
           class="control"
+          filterable
           :placeholder="t('jobs.form.shopPlaceholder')"
           data-testid="shop-select"
         >
@@ -149,11 +154,28 @@ async function submit(): Promise<void> {
         </el-select>
       </el-form-item>
 
+      <el-form-item :label="t('jobs.form.jobType')" prop="jobType">
+        <el-select
+          v-model="form.jobType"
+          class="control"
+          data-testid="job-type-select"
+        >
+          <el-option
+            v-for="option in jobTypeOptions"
+            :key="option.value"
+            :value="option.value"
+            :label="option.label"
+          />
+        </el-select>
+      </el-form-item>
+
       <el-form-item :label="t('jobs.form.assignee')" prop="assigneeId">
         <el-select
           v-model="form.assigneeId"
           class="control"
-          :placeholder="t('jobs.form.assigneePlaceholder')"
+          filterable
+          clearable
+          :placeholder="t('jobs.form.assigneeSelf')"
           data-testid="staff-select"
         >
           <el-option
@@ -165,19 +187,8 @@ async function submit(): Promise<void> {
         </el-select>
       </el-form-item>
 
-      <el-form-item :label="t('jobs.form.priority')" prop="priority">
-        <el-select
-          v-model="form.priority"
-          class="control"
-          data-testid="priority-select"
-        >
-          <el-option
-            v-for="option in priorityOptions"
-            :key="option.value"
-            :value="option.value"
-            :label="option.label"
-          />
-        </el-select>
+      <el-form-item :label="t('jobs.form.urgent')" prop="urgent">
+        <el-switch v-model="form.urgent" data-testid="urgent-switch" />
       </el-form-item>
 
       <el-form-item
@@ -195,6 +206,24 @@ async function submit(): Promise<void> {
         />
       </el-form-item>
 
+      <el-form-item :label="t('jobs.form.contact')" prop="contact">
+        <el-input
+          v-model="form.contact"
+          :maxlength="200"
+          :placeholder="t('jobs.form.contactPlaceholder')"
+          data-testid="contact-input"
+        />
+      </el-form-item>
+
+      <el-form-item :label="t('jobs.form.tel')" prop="tel">
+        <el-input
+          v-model="form.tel"
+          :maxlength="20"
+          :placeholder="t('jobs.form.telPlaceholder')"
+          data-testid="tel-input"
+        />
+      </el-form-item>
+
       <el-form-item
         class="field--wide"
         :label="t('jobs.form.problem')"
@@ -204,34 +233,10 @@ async function submit(): Promise<void> {
           v-model="form.problem"
           type="textarea"
           :rows="3"
-          :maxlength="1000"
+          :maxlength="2000"
           show-word-limit
           :placeholder="t('jobs.form.problemPlaceholder')"
           data-testid="problem-input"
-        />
-      </el-form-item>
-
-      <el-form-item :label="t('jobs.form.maintenanceType')" prop="maintenanceType">
-        <el-input
-          v-model="form.maintenanceType"
-          :maxlength="64"
-          :placeholder="t('jobs.form.maintenanceTypePlaceholder')"
-          data-testid="maintenance-type-input"
-        />
-      </el-form-item>
-
-      <el-form-item
-        class="field--wide"
-        :label="t('jobs.form.maintenanceNote')"
-        prop="maintenanceNote"
-      >
-        <el-input
-          v-model="form.maintenanceNote"
-          type="textarea"
-          :rows="2"
-          :maxlength="2000"
-          :placeholder="t('jobs.form.maintenanceNotePlaceholder')"
-          data-testid="maintenance-note-input"
         />
       </el-form-item>
 
@@ -261,7 +266,7 @@ async function submit(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .toolbar h1 {
@@ -269,6 +274,17 @@ async function submit(): Promise<void> {
   font-size: 22px;
 }
 
+.notice {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #f0d9a8;
+  border-radius: var(--radius-card);
+  background: #fdf6e3;
+  color: #7a5a12;
+  font-size: 13px;
+}
 
 .form {
   display: grid;

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { JobCloudEvent } from '@/types/job'
 
 const { ioMock, socketMock } = vi.hoisted(() => {
   const socketMock = {
@@ -20,7 +19,7 @@ vi.mock('socket.io-client', () => ({ io: ioMock }))
 
 const { connectRealtime } = await import('../realtime')
 
-const handlers = { onEvent: vi.fn<(event: JobCloudEvent) => void>() }
+const handlers = { onStatusChange: vi.fn<(connected: boolean) => void>() }
 
 describe('connectRealtime', () => {
   beforeEach(() => {
@@ -58,6 +57,16 @@ describe('connectRealtime', () => {
     call?.[1]()
 
     expect(onSessionRevoked).toHaveBeenCalledTimes(1)
+  })
+
+  it('工单事件不再订阅（写接口不发事件）', () => {
+    connectRealtime('http://localhost:3000/ws', handlers, 'token-1')
+
+    const names = socketMock.on.mock.calls.map(([name]) => name)
+
+    expect(names).not.toContain('job.created')
+    expect(names).not.toContain('job.updated')
+    expect(names).toContain('session.revoked')
   })
 
   it('disconnect 会移除监听并关闭连接', () => {

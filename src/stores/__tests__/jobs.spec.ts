@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { jobsApi } from '@/api/jobs'
 import { ApiError } from '@/api/http'
-import type { JobCloudEvent, JobDetail } from '@/types/job'
+import type { JobDetail } from '@/types/job'
 import { useJobStore } from '../jobs'
 
 vi.mock('@/api/jobs', () => ({
@@ -10,43 +10,37 @@ vi.mock('@/api/jobs', () => ({
     list: vi.fn<() => Promise<{ jobs: JobDetail[]; total: number }>>(),
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
+    reassign: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
     listHistory: vi.fn<() => Promise<JobDetail[]>>(),
   },
 }))
 
-vi.mock('@/api/realtime', () => ({
-  connectRealtime: vi.fn<() => { disconnect: () => void }>(() => ({
-    disconnect: vi.fn<() => void>(),
-  })),
-}))
-
 const job: JobDetail = {
-  jobId: 'J2026-1024',
+  jobId: '2612-01024',
   jobNo: '2612-01024',
+  jobType: 'SC',
   category: 'booked_today',
   shop: {
-    shopCode: 'SH001',
-    clientCode: 'C001',
+    shopCode: 'S20479',
     name: '稻香-尖沙咀店',
     address: null,
     contact: null,
     tel: null,
-    region: 'HK',
-    lat: 22.3,
-    lng: 114.1,
   },
-  client: { clientCode: 'C001', name: '稻香集團' },
+  client: { clientCode: 'C92002', name: '稻香集團' },
   assignee: {
-    staffId: '1000001',
-    name: '陳大文',
+    staffId: '0001018',
+    name: 'Mike',
     nameEn: 'Frankie Chan',
-    position: '現場支援工程師',
+    shortName: null,
     initials: 'FC',
+    status: 'R',
   },
   problem: '收銀機黑屏',
   status: 'OPEN',
   myStatus: 'pending',
+  priority: 'NORMAL',
   updatedAt: '2026-12-15T02:00:00.000Z',
   createdAt: '2026-12-15T01:00:00.000Z',
   expectedArriveAt: '2026-12-15T09:00:00.000Z',
@@ -55,27 +49,8 @@ const job: JobDetail = {
   maintenanceType: null,
   maintenanceNote: null,
   maintenanceAt: null,
-}
-
-function cloudEvent(
-  type: JobCloudEvent['type'],
-  jobId = job.jobId,
-): JobCloudEvent {
-  return {
-    specversion: '1.0',
-    id: 'event-1',
-    source: 'seito-licence-server',
-    type,
-    subject: jobId,
-    time: '2026-12-15T02:00:00.000Z',
-    traceid: 'trace-1',
-    data: {
-      jobId,
-      jobNo: job.jobNo,
-      assigneeId: '1000001',
-      category: 'booked_today',
-    },
-  }
+  createdById: '0001018',
+  createdByName: 'Mike',
 }
 
 function mockList(jobs: JobDetail[]): void {
@@ -88,14 +63,15 @@ describe('useJobStore', () => {
     vi.clearAllMocks()
   })
 
-  it('load 成功后写入列表并统计待处理数量', async () => {
+  it('load 成功后写入列表、总数与待处理数量', async () => {
     mockList([job])
     const store = useJobStore()
 
     await store.load()
 
-    expect(jobsApi.list).toHaveBeenCalledWith({ status: 'OPEN' })
+    expect(jobsApi.list).toHaveBeenCalledWith({ status: 'OPEN', limit: 200 })
     expect(store.jobs).toHaveLength(1)
+    expect(store.total).toBe(1)
     expect(store.pendingCount).toBe(1)
     expect(store.errorCode).toBeNull()
     expect(store.loading).toBe(false)
@@ -116,76 +92,86 @@ describe('useJobStore', () => {
     const store = useJobStore()
 
     const created = await store.create({
-      shopCode: 'C001',
-      assigneeId: '1000001',
+      clientCode: 'S20479',
       problem: '收銀機黑屏',
     })
 
-    expect(created.jobId).toBe('J2026-1024')
-    expect(store.jobs[0]?.jobId).toBe('J2026-1024')
+    expect(created.jobId).toBe('2612-01024')
+    expect(store.jobs[0]?.jobId).toBe('2612-01024')
   })
 
-  it('changeStatus 成功后：已完成工单从今日列表移除', async () => {
+  it('reassign 用 jobNo 调接口并更新本地负责人', async () => {
+    mockList([job])
+    const store = useJobStore()
+    await store.load()
+
+    vi.mocked(jobsApi.reassign).mockResolvedValue({
+      ...job,
+      assignee: { ...job.assignee, staffId: '0001234', name: 'Zoey' },
+    })
+
+    const updated = await store.reassign(job.jobNo, '0001234')
+
+    expect(jobsApi.reassign).toHaveBeenCalledWith('2612-01024', '0001234')
+    expect(updated.assignee.staffId).toBe('0001234')
+    expect(store.jobs[0]?.assignee.staffId).toBe('0001234')
+  })
+
+  it('changeStatus 关闭后从开放列表移除', async () => {
     mockList([job])
     const store = useJobStore()
     await store.load()
 
     vi.mocked(jobsApi.updateStatus).mockResolvedValue({
       ...job,
-      status: 'COMPLETED',
+      status: 'CLOSED',
+      myStatus: 'completed',
     })
 
-    const updated = await store.changeStatus(job.jobId, 'COMPLETED')
+    const updated = await store.changeStatus(job.jobNo, 'CLOSED')
 
-    expect(updated.status).toBe('COMPLETED')
+    expect(updated.status).toBe('CLOSED')
     expect(store.jobs).toHaveLength(0)
   })
 
-  it('job.deleted 事件从列表移除对应工单', async () => {    mockList([job])
+  it('重开后把工单放回列表', async () => {
+    mockList([job])
     const store = useJobStore()
     await store.load()
 
-    store.applyEvent(cloudEvent('job.deleted'))
+    vi.mocked(jobsApi.updateStatus).mockResolvedValue({ ...job })
 
-    expect(store.jobs).toHaveLength(0)
+    await store.changeStatus(job.jobNo, 'OPEN')
+
+    expect(store.jobs).toHaveLength(1)
   })
 
-  it('job.created 事件触发重新拉取列表', async () => {
-    mockList([job])
-    const store = useJobStore()
-
-    store.applyEvent(cloudEvent('job.created'))
-    await Promise.resolve()
-
-    expect(jobsApi.list).toHaveBeenCalledTimes(1)
-  })
-
-  it('loadHistory 填充历史列表（默认已取消）', async () => {
+  it('loadHistory 默认已关闭', async () => {
     vi.mocked(jobsApi.listHistory).mockResolvedValue([
-      { ...job, status: 'CANCELLED' },
+      { ...job, status: 'CLOSED' },
     ])
     const store = useJobStore()
 
     await store.loadHistory()
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith({ status: 'CANCELLED' })
-    expect(store.historyStatus).toBe('CANCELLED')
+    expect(jobsApi.listHistory).toHaveBeenCalledWith('CLOSED')
+    expect(store.historyStatus).toBe('CLOSED')
     expect(store.history).toHaveLength(1)
-    expect(store.history[0]?.status).toBe('CANCELLED')
+    expect(store.history[0]?.status).toBe('CLOSED')
     expect(store.historyErrorCode).toBeNull()
   })
 
   it('loadHistory 可切换到已完成', async () => {
     vi.mocked(jobsApi.listHistory).mockResolvedValue([
-      { ...job, status: 'COMPLETED' },
+      { ...job, status: 'FINISHED' },
     ])
     const store = useJobStore()
 
-    await store.loadHistory('COMPLETED')
+    await store.loadHistory('FINISHED')
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith({ status: 'COMPLETED' })
-    expect(store.historyStatus).toBe('COMPLETED')
-    expect(store.history[0]?.status).toBe('COMPLETED')
+    expect(jobsApi.listHistory).toHaveBeenCalledWith('FINISHED')
+    expect(store.historyStatus).toBe('FINISHED')
+    expect(store.history[0]?.status).toBe('FINISHED')
   })
 
   it('loadHistory 失败时记录 errorCode', async () => {
@@ -198,17 +184,5 @@ describe('useJobStore', () => {
 
     expect(store.history).toEqual([])
     expect(store.historyErrorCode).toBe(500100)
-  })
-
-  it('job.cancelled 事件把该工单从列表移除，且不重拉', async () => {
-    mockList([job])
-    const store = useJobStore()
-    await store.load()
-    vi.mocked(jobsApi.list).mockClear()
-
-    store.applyEvent(cloudEvent('job.cancelled'))
-
-    expect(store.jobs).toHaveLength(0)
-    expect(jobsApi.list).not.toHaveBeenCalled()
   })
 })

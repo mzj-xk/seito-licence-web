@@ -2,42 +2,40 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { jobsApi } from '@/api/jobs'
 import { errorCodeOf } from '@/api/http'
-import { connectRealtime, type RealtimeConnection } from '@/api/realtime'
-import { useAuthStore } from '@/stores/auth'
 import type {
   CreateJobPayload,
-  UpdateJobPayload,
   HistoryJobStatus,
-  JobCloudEvent,
   JobDetail,
   JobStatus,
 } from '@/types/job'
 
+/**
+ * 工单状态：写操作只在 Web 调试端使用，后端不推送工单事件，
+ * 所以列表刷新完全依赖显式 `load()`（页面挂载 / 操作成功后）。
+ */
 export const useJobStore = defineStore('jobs', () => {
   const jobs = ref<JobDetail[]>([])
+  const total = ref(0)
   const loading = ref(false)
   const errorCode = ref<number | null>(null)
-  const connected = ref(false)
 
   const history = ref<JobDetail[]>([])
   const historyLoading = ref(false)
   const historyErrorCode = ref<number | null>(null)
-  const historyStatus = ref<HistoryJobStatus>('CANCELLED')
-
-  let connection: RealtimeConnection | null = null
-  let wasConnected = false
+  const historyStatus = ref<HistoryJobStatus>('CLOSED')
 
   const pendingCount = computed(
-    () => jobs.value.filter((job) => job.myStatus !== 'completed').length,
+    () => jobs.value.filter((job) => job.status === 'OPEN').length,
   )
 
-  async function load(): Promise<void> {
+  async function load(status: JobStatus = 'OPEN'): Promise<void> {
     loading.value = true
     errorCode.value = null
 
     try {
-      const data = await jobsApi.list({ status: 'OPEN' })
+      const data = await jobsApi.list({ status, limit: 200 })
       jobs.value = data.jobs
+      total.value = data.total
     } catch (error) {
       // 0 表示非业务错误（网络/未知），视图统一按错误态处理
       errorCode.value = errorCodeOf(error) ?? 0
@@ -54,7 +52,7 @@ export const useJobStore = defineStore('jobs', () => {
     historyErrorCode.value = null
 
     try {
-      history.value = await jobsApi.listHistory({ status })
+      history.value = await jobsApi.listHistory(status)
     } catch (error) {
       historyErrorCode.value = errorCodeOf(error) ?? 0
     } finally {
@@ -68,26 +66,19 @@ export const useJobStore = defineStore('jobs', () => {
     return job
   }
 
-  async function update(
-    jobId: string,
-    payload: UpdateJobPayload,
-  ): Promise<JobDetail> {
-    const job = await jobsApi.update(jobId, payload)
-    if (job.status === 'OPEN') {
-      upsert(job)
-    } else {
-      remove(job.jobId)
-    }
+  async function reassign(jobNo: string, assigneeId: string): Promise<JobDetail> {
+    const job = await jobsApi.reassign(jobNo, assigneeId)
+    upsert(job)
     return job
   }
 
   async function changeStatus(
-    jobId: string,
+    jobNo: string,
     status: JobStatus,
   ): Promise<JobDetail> {
-    const job = await jobsApi.updateStatus(jobId, status)
+    const job = await jobsApi.updateStatus(jobNo, status)
 
-    // 列表只展示 OPEN，其它状态直接移除，避免留在「今日工单」里
+    // 列表只展示 OPEN，其它状态直接移除
     if (job.status === 'OPEN') {
       upsert(job)
     } else {
@@ -111,56 +102,11 @@ export const useJobStore = defineStore('jobs', () => {
     jobs.value = jobs.value.filter((job) => job.jobId !== jobId)
   }
 
-  function applyEvent(event: JobCloudEvent): void {
-    // 取消 / 完成 / 删除：该单不再属于「今日工单」，本地直接移除
-    if (
-      event.type === 'job.cancelled' ||
-      event.type === 'job.completed' ||
-      event.type === 'job.deleted'
-    ) {
-      remove(event.data.jobId)
-      return
-    }
-
-    // created / updated / reopened / reassigned：事件只带结构化字段，重拉保证分类与排序正确
-    void load()
-  }
-
-  function connect(): void {
-    if (connection) {
-      return
-    }
-
-    connection = connectRealtime(
-      import.meta.env.VITE_WS_URL,
-      {
-        onEvent: applyEvent,
-        onStatusChange: (isConnected) => {
-          connected.value = isConnected
-
-          if (isConnected && wasConnected) {
-            void load()
-          }
-
-          wasConnected = isConnected
-        },
-      },
-      useAuthStore().token,
-    )
-  }
-
-  function disconnect(): void {
-    connection?.disconnect()
-    connection = null
-    connected.value = false
-    wasConnected = false
-  }
-
   return {
     jobs,
+    total,
     loading,
     errorCode,
-    connected,
     pendingCount,
     history,
     historyLoading,
@@ -169,12 +115,9 @@ export const useJobStore = defineStore('jobs', () => {
     load,
     loadHistory,
     create,
-    update,
+    reassign,
     changeStatus,
     upsert,
     remove,
-    applyEvent,
-    connect,
-    disconnect,
   }
 })
