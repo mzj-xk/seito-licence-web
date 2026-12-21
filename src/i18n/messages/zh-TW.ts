@@ -274,10 +274,12 @@ export const zhTW: MessageSchema = {
   parts: {
     list: {
       title: '零件管理',
-      subtitle: '按型號篩選、中英文名稱搜尋，預設按最少存量由大至小',
+      subtitle: '零件可通用於多個設備型號；選擇型號可篩選合用零件，預設按最少存量由大至小',
       create: '新增零件',
       searchPlaceholder: '搜尋零件編號、中文或英文名稱',
-      allModels: '全部型號',
+      models: '合用型號',
+      noModels: '未綁定型號',
+      allModels: '全部設備型號',
       icon: '圖示',
       name: '名稱',
       code: '編號',

@@ -81,9 +81,10 @@ describe('PartListView', () => {
     expect(cells[1]).toContain('打印頭')
     expect(cells[1]).toContain('Print Head')
     expect(cells[2]).toBe('PART-001')
-    expect(cells[3]).toBe('8')
-    expect(cells[4]).toBe('12')
-    expect(cells[5]).toContain('680')
+    expect(cells[3]).toContain('TM-T88')
+    expect(cells[4]).toBe('8')
+    expect(cells[5]).toBe('12')
+    expect(cells[6]).toContain('680')
   })
 
   it('默认按最少存量排序，点表头「编号」切换排序并重新加载', async () => {

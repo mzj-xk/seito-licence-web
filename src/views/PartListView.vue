@@ -58,6 +58,11 @@ function onSortChange({
   }
 }
 
+/** 点型号标签 = 按该型号筛选，直观展示零件与型号的多对多关系 */
+function filterByModel(code: string): void {
+  store.modelCode = code
+}
+
 function askDelete(part: PartSummary): void {
   pendingDelete.value = part
 }
@@ -127,6 +132,8 @@ onUnmounted(() => {
         v-model="store.modelCode"
         class="model-filter"
         clearable
+        fit-input-width
+        :teleported="false"
         :placeholder="t('parts.list.allModels')"
         data-testid="model-filter"
       >
@@ -187,6 +194,34 @@ onUnmounted(() => {
         >
           <template #default="{ row }">
             <span class="mono">{{ row.code }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column :label="t('parts.list.models')" min-width="200">
+          <template #default="{ row }">
+            <div v-if="row.modelCodes.length" class="model-tags">
+              <el-tag
+                v-for="code in row.modelCodes.slice(0, 2)"
+                :key="code"
+                size="small"
+                effect="plain"
+                class="model-tag"
+                :data-testid="`model-tag-${row.code}-${code}`"
+                @click="filterByModel(code)"
+              >
+                {{ code }}
+              </el-tag>
+              <el-tooltip
+                v-if="row.modelCodes.length > 2"
+                :content="row.modelCodes.join(', ')"
+                placement="top"
+              >
+                <span class="model-more">
+                  +{{ row.modelCodes.length - 2 }}
+                </span>
+              </el-tooltip>
+            </div>
+            <span v-else class="model-none">{{ t('parts.list.noModels') }}</span>
           </template>
         </el-table-column>
 
@@ -317,6 +352,34 @@ onUnmounted(() => {
 .table :deep(.sort-asc-only .sort-caret.descending),
 .table :deep(.sort-desc-only .sort-caret.ascending) {
   display: none;
+}
+
+.model-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.model-tag {
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.model-tag:hover {
+  border-color: var(--el-color-primary);
+  color: var(--el-color-primary);
+}
+
+.model-more {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  cursor: default;
+}
+
+.model-none {
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
 .icon {

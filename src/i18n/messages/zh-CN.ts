@@ -272,10 +272,12 @@ export const zhCN = {
   parts: {
     list: {
       title: '零件管理',
-      subtitle: '按型号筛选、中英文名称搜索，默认按最少存量由大至小',
+      subtitle: '零件可通用于多个设备型号；选择型号可筛选合用零件，默认按最少存量由大至小',
       create: '新建零件',
       searchPlaceholder: '搜索零件编号、中文或英文名称',
-      allModels: '全部型号',
+      models: '合用型号',
+      noModels: '未绑定型号',
+      allModels: '全部设备型号',
       icon: '图标',
       name: '名称',
       code: '编号',

@@ -274,10 +274,12 @@ export const en: MessageSchema = {
   parts: {
     list: {
       title: 'Parts',
-      subtitle: 'Filter by model, search by Chinese or English name, sorted by minimum stock',
+      subtitle: 'A part can fit multiple device models; pick a model to filter compatible parts. Sorted by minimum stock.',
       create: 'New part',
       searchPlaceholder: 'Search by code, Chinese or English name',
-      allModels: 'All models',
+      models: 'Compatible models',
+      noModels: 'No models',
+      allModels: 'All device models',
       icon: 'Icon',
       name: 'Name',
       code: 'Code',
