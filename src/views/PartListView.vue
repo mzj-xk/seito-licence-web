@@ -199,9 +199,9 @@ onUnmounted(() => {
 
         <el-table-column :label="t('parts.list.models')" min-width="200">
           <template #default="{ row }">
-            <div v-if="row.modelCodes.length" class="model-tags">
+            <div v-if="row.modelCodes?.length" class="model-tags">
               <el-tag
-                v-for="code in row.modelCodes.slice(0, 2)"
+                v-for="code in row.modelCodes?.slice(0, 2)"
                 :key="code"
                 size="small"
                 effect="plain"
@@ -212,12 +212,12 @@ onUnmounted(() => {
                 {{ code }}
               </el-tag>
               <el-tooltip
-                v-if="row.modelCodes.length > 2"
-                :content="row.modelCodes.join(', ')"
+                v-if="(row.modelCodes?.length ?? 0) > 2"
+                :content="row.modelCodes?.join(', ')"
                 placement="top"
               >
                 <span class="model-more">
-                  +{{ row.modelCodes.length - 2 }}
+                  +{{ (row.modelCodes?.length ?? 0) - 2 }}
                 </span>
               </el-tooltip>
             </div>

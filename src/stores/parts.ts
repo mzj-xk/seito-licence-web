@@ -38,6 +38,7 @@ export const usePartStore = defineStore('parts', () => {
         kw: keyword.value.trim() || undefined,
         modelCode: modelCode.value || undefined,
         sort: sort.value,
+        includeModelCodes: true,
       })
     } catch (error) {
       errorCode.value = errorCodeOf(error) ?? 0

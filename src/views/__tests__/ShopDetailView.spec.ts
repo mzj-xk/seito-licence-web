@@ -80,6 +80,7 @@ const hardware: ShopHardware = {
       remark: null,
     },
   ],
+  total: 1,
 }
 
 async function mountDetail(tab?: string) {

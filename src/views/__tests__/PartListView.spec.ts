@@ -39,6 +39,7 @@ const part: PartSummary = {
   currency: 'HKD',
   iconUrl: null,
   status: 'ACTIVE',
+  modelCount: 1,
   modelCodes: ['TM-T88'],
 }
 

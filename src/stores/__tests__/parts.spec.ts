@@ -36,6 +36,7 @@ const part: PartSummary = {
   currency: 'HKD',
   iconUrl: null,
   status: 'ACTIVE',
+  modelCount: 1,
   modelCodes: ['TM-T88'],
 }
 
@@ -57,6 +58,7 @@ describe('usePartStore', () => {
       kw: '打印',
       modelCode: 'TM-T88',
       sort: 'min_stock_desc',
+      includeModelCodes: true,
     })
     expect(store.parts).toHaveLength(1)
     expect(store.loading).toBe(false)
@@ -73,6 +75,7 @@ describe('usePartStore', () => {
       kw: undefined,
       modelCode: undefined,
       sort: 'min_stock_desc',
+      includeModelCodes: true,
     })
   })
 

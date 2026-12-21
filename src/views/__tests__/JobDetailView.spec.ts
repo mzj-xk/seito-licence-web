@@ -144,6 +144,7 @@ describe('JobDetailView', () => {
         client: { clientCode: 'C001', name: '稻香集團' },
       },
       hardware: [],
+      total: 0,
     })
     vi.mocked(shopsApi.records).mockResolvedValue([])
     vi.mocked(shopsApi.list).mockResolvedValue([
@@ -327,6 +328,7 @@ describe('JobDetailView', () => {
           remark: null,
         },
       ],
+      total: 1,
     })
 
     const { wrapper, router } = await mountDetail(openJob)

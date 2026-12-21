@@ -65,6 +65,8 @@ export interface ShopHardware {
     }
   }
   hardware: HardwareItem[]
+  /** 门店设备总数（分页时用来判断是否还有更多） */
+  total: number
 }
 
 export interface ServiceRecordItem {

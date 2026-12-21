@@ -29,7 +29,10 @@ export interface PartSummary {
   currency: string
   iconUrl: string | null
   status: PartStatus
-  modelCodes: string[]
+  /** 合用型号数量（列表总是返回） */
+  modelCount: number
+  /** 合用型号 code 列表（列表需 includeModelCodes=true，详情总是返回） */
+  modelCodes?: string[]
 }
 
 export interface PartListParams {
@@ -37,6 +40,8 @@ export interface PartListParams {
   modelCode?: string
   sort?: PartSort
   status?: PartStatus
+  /** true 时列表额外返回 modelCodes（体积较大） */
+  includeModelCodes?: boolean
 }
 
 export interface CreatePartPayload {

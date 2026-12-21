@@ -125,7 +125,7 @@ async function loadPart(): Promise<void> {
     form.currency = part.currency
     form.iconUrl = part.iconUrl
     form.status = part.status
-    form.modelCodes = [...part.modelCodes]
+    form.modelCodes = [...(part.modelCodes ?? [])]
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
   } finally {

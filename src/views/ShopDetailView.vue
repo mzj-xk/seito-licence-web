@@ -131,7 +131,7 @@ onMounted(() => {
       </div>
 
       <el-tag v-if="hardware" type="info" effect="plain" size="small" round>
-        {{ t('hardware.list.total', { count: hardware.hardware.length }) }}
+        {{ t('hardware.list.total', { count: hardware.total }) }}
       </el-tag>
     </header>
 
@@ -196,7 +196,7 @@ onMounted(() => {
 
         <section class="panel" data-testid="panel-hardware">
         <el-empty
-          v-if="hardware && hardware.hardware.length === 0"
+          v-if="hardware && hardware.total === 0"
           :description="t('hardware.list.empty')"
           :image-size="96"
         />
