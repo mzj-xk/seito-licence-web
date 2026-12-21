@@ -59,14 +59,25 @@ describe('connectRealtime', () => {
     expect(onSessionRevoked).toHaveBeenCalledTimes(1)
   })
 
-  it('工单事件不再订阅（写接口不发事件）', () => {
-    connectRealtime('http://localhost:3000/ws', handlers, 'token-1')
+  it('订阅数据库变更驱动的工单事件', () => {
+    const onJobEvent = vi.fn<(event: unknown) => void>()
+
+    connectRealtime(
+      'http://localhost:3000/ws',
+      { onJobEvent },
+      'token-1',
+    )
 
     const names = socketMock.on.mock.calls.map(([name]) => name)
-
-    expect(names).not.toContain('job.created')
-    expect(names).not.toContain('job.updated')
+    expect(names).toContain('job.created')
+    expect(names).toContain('job.updated')
+    expect(names).toContain('job.reassigned')
+    expect(names).toContain('job.deleted')
     expect(names).toContain('session.revoked')
+
+    const call = socketMock.on.mock.calls.find(([name]) => name === 'job.updated')
+    call?.[1]({ type: 'job.updated', data: { jobNo: '2612-00001' } })
+    expect(onJobEvent).toHaveBeenCalledTimes(1)
   })
 
   it('disconnect 会移除监听并关闭连接', () => {

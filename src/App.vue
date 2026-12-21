@@ -5,11 +5,17 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
 import en from 'element-plus/es/locale/lang/en'
+import { ElMessage } from 'element-plus'
 import { authApi } from '@/api/auth'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
-import { connectRealtime, type RealtimeConnection } from '@/api/realtime'
+import {
+  connectRealtime,
+  type JobRealtimeEvent,
+  type RealtimeConnection,
+} from '@/api/realtime'
 import { useAuthStore } from '@/stores/auth'
+import { useJobStore } from '@/stores/jobs'
 import { readChrome } from '@/types/route-meta'
 
 const { t, locale } = useI18n()
@@ -38,6 +44,7 @@ watch(
           onSessionRevoked: () => {
             sessionRevoked.value = true
           },
+          onJobEvent: handleJobEvent,
         },
         auth.token,
       )
@@ -55,6 +62,17 @@ onUnmounted(() => {
   sessionConnection?.disconnect()
   sessionConnection = null
 })
+
+const jobStore = useJobStore()
+
+/** 数据库变更驱动的工单事件：提示 + 列表页自动刷新 */
+function handleJobEvent(event: JobRealtimeEvent): void {
+  ElMessage.info(`${event.type} · ${event.data.jobNo}`)
+
+  if (route.name === 'job-list') {
+    void jobStore.load()
+  }
+}
 
 function confirmSessionRevoked(): void {
   sessionRevoked.value = false
