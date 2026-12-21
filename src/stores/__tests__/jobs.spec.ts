@@ -7,7 +7,14 @@ import { useJobStore } from '../jobs'
 
 vi.mock('@/api/jobs', () => ({
   jobsApi: {
-    list: vi.fn<() => Promise<{ jobs: JobDetail[]; total: number }>>(),
+    listAll: vi.fn<
+      () => Promise<{
+        jobs: JobDetail[]
+        total: number
+        limit: number
+        offset: number
+      }>
+    >(),
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
     reassign: vi.fn<() => Promise<JobDetail>>(),
@@ -58,7 +65,12 @@ const job: JobDetail = {
 }
 
 function mockList(jobs: JobDetail[]): void {
-  vi.mocked(jobsApi.list).mockResolvedValue({ jobs, total: jobs.length })
+  vi.mocked(jobsApi.listAll).mockResolvedValue({
+    jobs,
+    total: jobs.length,
+    limit: 50,
+    offset: 0,
+  })
 }
 
 describe('useJobStore', () => {
@@ -67,25 +79,45 @@ describe('useJobStore', () => {
     vi.clearAllMocks()
   })
 
-  it('load 成功后写入列表、总数与待处理数量', async () => {
+  it('loadAll 默认取全部状态第一页', async () => {
     mockList([job])
     const store = useJobStore()
 
-    await store.load()
+    await store.loadAll()
 
-    expect(jobsApi.list).toHaveBeenCalledWith({ status: 'OPEN', limit: 200 })
+    expect(jobsApi.listAll).toHaveBeenCalledWith({
+      status: undefined,
+      limit: 50,
+      offset: 0,
+    })
     expect(store.jobs).toHaveLength(1)
-    expect(store.total).toBe(1)
-    expect(store.pendingCount).toBe(1)
+    expect(store.allTotal).toBe(1)
+    expect(store.allStatus).toBe('ALL')
     expect(store.errorCode).toBeNull()
     expect(store.loading).toBe(false)
   })
 
-  it('load 失败时记录业务码且不清空旧数据', async () => {
+  it('loadAll 支持状态与分页参数', async () => {
+    mockList([job])
     const store = useJobStore()
-    vi.mocked(jobsApi.list).mockRejectedValue(new ApiError(500100, 'boom'))
 
-    await store.load()
+    await store.loadAll('CLOSED', 3, 20)
+
+    expect(jobsApi.listAll).toHaveBeenCalledWith({
+      status: 'CLOSED',
+      limit: 20,
+      offset: 40,
+    })
+    expect(store.allStatus).toBe('CLOSED')
+    expect(store.allPage).toBe(3)
+    expect(store.allPageSize).toBe(20)
+  })
+
+  it('loadAll 失败时记录业务码', async () => {
+    const store = useJobStore()
+    vi.mocked(jobsApi.listAll).mockRejectedValue(new ApiError(500100, 'boom'))
+
+    await store.loadAll()
 
     expect(store.errorCode).toBe(500100)
     expect(store.jobs).toHaveLength(0)
@@ -107,7 +139,7 @@ describe('useJobStore', () => {
   it('reassign 用 jobNo 调接口并更新本地负责人', async () => {
     mockList([job])
     const store = useJobStore()
-    await store.load()
+    await store.loadAll()
 
     vi.mocked(jobsApi.reassign).mockResolvedValue({
       ...job,
@@ -124,7 +156,7 @@ describe('useJobStore', () => {
   it('changeStatus 关闭后从开放列表移除', async () => {
     mockList([job])
     const store = useJobStore()
-    await store.load()
+    await store.loadAll()
 
     vi.mocked(jobsApi.updateStatus).mockResolvedValue({
       ...job,
@@ -141,7 +173,7 @@ describe('useJobStore', () => {
   it('重开后把工单放回列表', async () => {
     mockList([job])
     const store = useJobStore()
-    await store.load()
+    await store.loadAll()
 
     vi.mocked(jobsApi.updateStatus).mockResolvedValue({ ...job })
 

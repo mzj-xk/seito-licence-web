@@ -8,7 +8,14 @@ import JobListView from '../JobListView.vue'
 
 vi.mock('@/api/jobs', () => ({
   jobsApi: {
-    list: vi.fn<() => Promise<{ jobs: JobDetail[]; total: number }>>(),
+    listAll: vi.fn<
+      () => Promise<{
+        jobs: JobDetail[]
+        total: number
+        limit: number
+        offset: number
+      }>
+    >(),
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
@@ -56,8 +63,13 @@ const job: JobDetail = {
   arrivedLng: null,
 }
 
-function mockList(jobs: JobDetail[]): void {
-  vi.mocked(jobsApi.list).mockResolvedValue({ jobs, total: jobs.length })
+function mockListAll(jobs: JobDetail[], total = jobs.length): void {
+  vi.mocked(jobsApi.listAll).mockResolvedValue({
+    jobs,
+    total,
+    limit: 50,
+    offset: 0,
+  })
 }
 
 function mountList() {
@@ -76,90 +88,79 @@ describe('JobListView', () => {
     i18n.global.locale.value = 'zh-TW'
   })
 
-  it('渲染工单卡片：编号、店名、分类标签与负责人', async () => {
-    mockList([job])
+  it('默认加载全部状态的工单并显示总数', async () => {
+    mockListAll([job], 42)
 
     const wrapper = mountList()
     await flushPromises()
 
-    const card = wrapper.get('[data-testid="job-2612-01024"]')
-    expect(card.text()).toContain('2612-01024')
-    expect(card.text()).toContain('稻香-尖沙咀店')
-    expect(card.text()).toContain('緊急')
-    expect(card.get('[data-testid="job-assignee"]').text()).toBe(
-      '負責人: 0001018 - 陳大文',
+    expect(jobsApi.listAll).toHaveBeenCalledWith({
+      status: undefined,
+      limit: 50,
+      offset: 0,
+    })
+    expect(wrapper.text()).toContain('共 42 張')
+    expect(wrapper.get('[data-testid="job-2612-01024"]').text()).toContain(
+      '稻香-尖沙咀店',
     )
   })
 
-  it('只有今日预约的卡片显示预约时间', async () => {
-    mockList([
-      { ...job, jobId: 'J-1', jobNo: 'BOOKED', category: 'booked_today' },
-      { ...job, jobId: 'J-2', jobNo: 'NORMAL', category: 'normal' },
-      { ...job, jobId: 'J-3', jobNo: 'URGENT', category: 'urgent' },
-    ])
+  it('没有预计到达时间时不显示该字段', async () => {
+    mockListAll([{ ...job, expectedArriveAt: null }])
 
     const wrapper = mountList()
     await flushPromises()
 
-    const bookedCard = wrapper.get('[data-testid="job-BOOKED"]')
-    expect(bookedCard.get('[data-testid="expected-arrive"]').text()).toContain(
-      '預計到達',
-    )
-    expect(
-      bookedCard.find('[data-testid="expected-arrive-value"]').exists(),
-    ).toBe(true)
-
-    for (const jobNo of ['NORMAL', 'URGENT']) {
-      const card = wrapper.get(`[data-testid="job-${jobNo}"]`)
-      expect(card.get('[data-testid="expected-arrive"]').text()).toContain(
-        '預計到達',
-      )
-      expect(card.find('[data-testid="expected-arrive-value"]').exists()).toBe(
-        false,
-      )
-    }
+    expect(wrapper.find('[data-testid="expected-arrive"]').exists()).toBe(false)
   })
 
-  it('分类栏显示各分类数量，点击后只保留该分类', async () => {
-    mockList([
-      { ...job, jobId: 'J-1', jobNo: 'URGENT-1', category: 'urgent' },
-      { ...job, jobId: 'J-2', jobNo: 'URGENT-2', category: 'urgent' },
-      { ...job, jobId: 'J-3', jobNo: 'NORMAL-1', category: 'normal' },
-    ])
+  it('有预计到达时间时显示具体时间（不限分类）', async () => {
+    mockListAll([{ ...job, category: 'normal' }])
 
     const wrapper = mountList()
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="category-chip-all"]').text()).toContain('3')
-    expect(wrapper.get('[data-testid="category-chip-urgent"]').text()).toContain(
-      '2',
-    )
-
-    await wrapper.get('[data-testid="category-chip-urgent"]').trigger('click')
-
-    expect(wrapper.find('[data-testid="job-URGENT-1"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="job-URGENT-2"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="job-NORMAL-1"]').exists()).toBe(false)
-
-    await wrapper.get('[data-testid="category-chip-all"]').trigger('click')
-    expect(wrapper.find('[data-testid="job-NORMAL-1"]').exists()).toBe(true)
+    const arrival = wrapper.get('[data-testid="expected-arrive"]')
+    expect(arrival.text()).toContain('預計到達')
+    expect(wrapper.get('[data-testid="expected-arrive-value"]').text()).not.toBe('')
   })
 
-  it('选中分类无数据时显示该分类空态', async () => {
-    mockList([
-      { ...job, jobId: 'J-1', jobNo: 'URGENT-1', category: 'urgent' },
-    ])
+  it('状态开关切换后按状态重新拉取第一页', async () => {
+    mockListAll([job])
 
     const wrapper = mountList()
     await flushPromises()
 
-    await wrapper.get('[data-testid="category-chip-normal"]').trigger('click')
+    const items = wrapper.findAll('.el-segmented__item')
+    // 全部 / 开放中 / 已关闭 / 已完成
+    await items[2]!.find('input').setValue(true)
+    await flushPromises()
 
-    expect(wrapper.find('[data-testid="empty-category"]').exists()).toBe(true)
+    expect(jobsApi.listAll).toHaveBeenLastCalledWith({
+      status: 'CLOSED',
+      limit: 50,
+      offset: 0,
+    })
   })
 
-  it('卡片内链接指向工单详情路由（整卡可点）', async () => {
-    mockList([job])
+  it('分页切换按 offset 拉取下一页', async () => {
+    mockListAll([job], 120)
+
+    const wrapper = mountList()
+    await flushPromises()
+
+    await wrapper.get('.el-pagination .btn-next').trigger('click')
+    await flushPromises()
+
+    expect(jobsApi.listAll).toHaveBeenLastCalledWith({
+      status: undefined,
+      limit: 50,
+      offset: 50,
+    })
+  })
+
+  it('卡片内链接指向工单详情路由', async () => {
+    mockListAll([job])
 
     const wrapper = mountList()
     await flushPromises()
@@ -175,7 +176,7 @@ describe('JobListView', () => {
   })
 
   it('无工单时显示空态', async () => {
-    mockList([])
+    mockListAll([])
 
     const wrapper = mountList()
     await flushPromises()
@@ -185,7 +186,7 @@ describe('JobListView', () => {
   })
 
   it('加载失败时显示错误态与重试按钮', async () => {
-    vi.mocked(jobsApi.list).mockRejectedValue(new Error('network'))
+    vi.mocked(jobsApi.listAll).mockRejectedValue(new Error('network'))
 
     const wrapper = mountList()
     await flushPromises()

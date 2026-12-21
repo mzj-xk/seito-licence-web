@@ -194,6 +194,7 @@ export const en: MessageSchema = {
       total: '{count} jobs',
       empty: 'No jobs',
       emptyCategory: 'No jobs in this category',
+      allStatuses: 'All statuses',
       allCategories: 'All',
       create: 'New job',
       assignee: 'Engineer',

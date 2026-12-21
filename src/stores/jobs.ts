@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { jobsApi } from '@/api/jobs'
 import { errorCodeOf } from '@/api/http'
@@ -16,7 +16,10 @@ import type {
  */
 export const useJobStore = defineStore('jobs', () => {
   const jobs = ref<JobDetail[]>([])
-  const total = ref(0)
+  const allTotal = ref(0)
+  const allStatus = ref<JobStatus | 'ALL'>('ALL')
+  const allPage = ref(1)
+  const allPageSize = ref(50)
   const loading = ref(false)
   const errorCode = ref<number | null>(null)
 
@@ -25,18 +28,26 @@ export const useJobStore = defineStore('jobs', () => {
   const historyErrorCode = ref<number | null>(null)
   const historyStatus = ref<HistoryJobStatus>('CLOSED')
 
-  const pendingCount = computed(
-    () => jobs.value.filter((job) => job.status === 'OPEN').length,
-  )
-
-  async function load(status: JobStatus = 'OPEN'): Promise<void> {
+  /** 全部工单（Web 调试端）：状态筛选 + 分页 */
+  async function loadAll(
+    status: JobStatus | 'ALL' = allStatus.value,
+    page: number = allPage.value,
+    pageSize: number = allPageSize.value,
+  ): Promise<void> {
     loading.value = true
     errorCode.value = null
 
     try {
-      const data = await jobsApi.list({ status, limit: 200 })
+      const data = await jobsApi.listAll({
+        status: status === 'ALL' ? undefined : status,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
+      })
       jobs.value = data.jobs
-      total.value = data.total
+      allTotal.value = data.total
+      allStatus.value = status
+      allPage.value = page
+      allPageSize.value = pageSize
     } catch (error) {
       // 0 表示非业务错误（网络/未知），视图统一按错误态处理
       errorCode.value = errorCodeOf(error) ?? 0
@@ -114,15 +125,17 @@ export const useJobStore = defineStore('jobs', () => {
 
   return {
     jobs,
-    total,
+    allTotal,
+    allStatus,
+    allPage,
+    allPageSize,
     loading,
     errorCode,
-    pendingCount,
     history,
     historyLoading,
     historyErrorCode,
     historyStatus,
-    load,
+    loadAll,
     loadHistory,
     create,
     update,

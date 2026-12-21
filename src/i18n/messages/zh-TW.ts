@@ -194,6 +194,7 @@ export const zhTW: MessageSchema = {
       total: '共 {count} 張',
       empty: '暫無工單',
       emptyCategory: '此分類下暫無工單',
+      allStatuses: '全部狀態',
       allCategories: '全部',
       create: '新增工單',
       assignee: '負責人',

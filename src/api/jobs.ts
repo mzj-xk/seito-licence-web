@@ -17,6 +17,17 @@ export interface JobListResult {
   total: number
 }
 
+export interface JobPageParams {
+  status?: JobStatus
+  limit?: number
+  offset?: number
+}
+
+export interface JobPageResult extends JobListResult {
+  limit: number
+  offset: number
+}
+
 /**
  * 工单接口。
  *
@@ -26,6 +37,11 @@ export interface JobListResult {
 export const jobsApi = {
   list(params: JobListParams = {}): Promise<JobListResult> {
     return http.get<JobListResult>('/jobs', { ...params })
+  },
+
+  /** 全部工单（Web 调试端专用）：不按工号过滤，支持状态与分页 */
+  listAll(params: JobPageParams = {}): Promise<JobPageResult> {
+    return http.get<JobPageResult>('/jobs/all', { ...params })
   },
 
   get(jobNo: string): Promise<JobDetail> {

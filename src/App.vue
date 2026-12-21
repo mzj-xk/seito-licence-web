@@ -70,7 +70,7 @@ function handleJobEvent(event: JobRealtimeEvent): void {
   ElMessage.info(`${event.type} · ${event.data.jobNo}`)
 
   if (route.name === 'job-list') {
-    void jobStore.load()
+    void jobStore.loadAll()
   }
 }
 

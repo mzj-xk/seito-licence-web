@@ -192,6 +192,7 @@ export const zhCN = {
       total: '共 {count} 张',
       empty: '暂无工单',
       emptyCategory: '该分类下暂无工单',
+      allStatuses: '全部状态',
       allCategories: '全部',
       create: '新建工单',
       assignee: '负责人',
