@@ -18,7 +18,7 @@ export interface JobRealtimeEvent {
   }
 }
 
-export const JOB_EVENT_NAMES = [
+const JOB_EVENT_NAMES = [
   'job.created',
   'job.updated',
   'job.reassigned',
