@@ -79,3 +79,15 @@ export interface CreateJobPayload {
   contact?: string
   tel?: string
 }
+
+/** 修改工单内容：只传要改的字段，`null` 表示清空（Web 调试端专用） */
+export interface UpdateJobPayload {
+  clientCode?: string
+  jobType?: string
+  actionType?: string
+  contact?: string | null
+  tel?: string | null
+  problem?: string
+  urgent?: boolean
+  expectedArriveAt?: string | null
+}

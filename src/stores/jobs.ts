@@ -7,6 +7,7 @@ import type {
   HistoryJobStatus,
   JobDetail,
   JobStatus,
+  UpdateJobPayload,
 } from '@/types/job'
 
 /**
@@ -66,6 +67,15 @@ export const useJobStore = defineStore('jobs', () => {
     return job
   }
 
+  async function update(
+    jobNo: string,
+    payload: UpdateJobPayload,
+  ): Promise<JobDetail> {
+    const job = await jobsApi.update(jobNo, payload)
+    upsert(job)
+    return job
+  }
+
   async function reassign(jobNo: string, assigneeId: string): Promise<JobDetail> {
     const job = await jobsApi.reassign(jobNo, assigneeId)
     upsert(job)
@@ -115,6 +125,7 @@ export const useJobStore = defineStore('jobs', () => {
     load,
     loadHistory,
     create,
+    update,
     reassign,
     changeStatus,
     upsert,

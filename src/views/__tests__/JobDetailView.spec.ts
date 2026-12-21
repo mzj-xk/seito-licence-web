@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { jobsApi } from '@/api/jobs'
+import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { ApiError } from '@/api/http'
 import type { JobDetail, StaffSummary } from '@/types/job'
@@ -13,8 +14,17 @@ vi.mock('@/api/jobs', () => ({
   jobsApi: {
     get: vi.fn<() => Promise<JobDetail>>(),
     create: vi.fn<() => Promise<JobDetail>>(),
+    update: vi.fn<() => Promise<JobDetail>>(),
     reassign: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
+  },
+}))
+
+vi.mock('@/api/shops', () => ({
+  shopsApi: {
+    list: vi.fn<() => Promise<unknown[]>>(),
+    get: vi.fn<() => Promise<unknown>>(),
+    hardware: vi.fn<() => Promise<unknown>>(),
   },
 }))
 
@@ -112,6 +122,20 @@ describe('JobDetailView', () => {
     vi.clearAllMocks()
     i18n.global.locale.value = 'zh-TW'
     vi.mocked(staffApi.list).mockResolvedValue(staffList)
+    vi.mocked(shopsApi.list).mockResolvedValue([
+      {
+        shopCode: 'SH001',
+        clientCode: 'C001',
+        clientName: '稻香集團',
+        name: '稻香-尖沙咀店',
+        nameEn: null,
+        address: null,
+        contact: null,
+        tel: null,
+        region: 'HK',
+        maActive: true,
+      },
+    ])
   })
 
   it('展示状态，操作收在「更多操作」菜单里', async () => {
@@ -244,6 +268,73 @@ describe('JobDetailView', () => {
 
     expect(labels.some((label) => label.includes('0001018'))).toBe(false)
     expect(labels.some((label) => label.includes('0001234'))).toBe(true)
+  })
+
+  it('点「编辑」进入表单，取消后回到展示态', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="edit-shop"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="cancel-edit"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
+  })
+
+  it('保存修改调用接口并刷新展示内容', async () => {
+    vi.mocked(jobsApi.update).mockResolvedValue({
+      ...openJob,
+      problem: '新的報修問題',
+      shop: { ...openJob.shop, contact: '陳太', tel: '+852 9000 0000' },
+    })
+
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+
+    await wrapper.get('[data-testid="edit-problem"]').setValue('新的報修問題')
+    await wrapper.get('[data-testid="edit-contact"]').setValue('陳太')
+    await wrapper.get('[data-testid="edit-tel"]').setValue('+852 9000 0000')
+    await wrapper.get('[data-testid="job-edit-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(jobsApi.update).toHaveBeenCalledWith(
+      '2612-01001',
+      expect.objectContaining({
+        clientCode: 'SH001',
+        jobType: 'SC',
+        problem: '新的報修問題',
+        contact: '陳太',
+        tel: '+852 9000 0000',
+        urgent: false,
+        expectedArriveAt: expect.any(String),
+      }),
+    )
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="job-problem"]').text()).toBe(
+      '新的報修問題',
+    )
+  })
+
+  it('报修问题清空后保存先校验，不调用接口', async () => {
+    const { wrapper } = await mountDetail(openJob)
+
+    await wrapper.get('[data-testid="edit-job"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="edit-problem"]').setValue('')
+    await wrapper.get('[data-testid="job-edit-form"]').trigger('submit')
+    await flushPromises()
+    // el-form-item 的错误提示有 100ms 防抖，等它落到 DOM 上
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    expect(jobsApi.update).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="job-edit-form"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('此欄為必填')
   })
 
   it('确认改派调用接口并刷新负责人', async () => {

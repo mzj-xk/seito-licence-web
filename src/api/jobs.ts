@@ -4,6 +4,7 @@ import type {
   HistoryJobStatus,
   JobDetail,
   JobStatus,
+  UpdateJobPayload,
 } from '@/types/job'
 
 export interface JobListParams {
@@ -34,6 +35,11 @@ export const jobsApi = {
   /** 新建工单（Web 调试端专用） */
   create(payload: CreateJobPayload): Promise<JobDetail> {
     return http.post<JobDetail>('/jobs', payload)
+  },
+
+  /** 修改工单内容（Web 调试端专用） */
+  update(jobNo: string, payload: UpdateJobPayload): Promise<JobDetail> {
+    return http.patch<JobDetail>(`/jobs/${encodeURIComponent(jobNo)}`, payload)
   },
 
   /** 改派负责人（Web 调试端专用） */

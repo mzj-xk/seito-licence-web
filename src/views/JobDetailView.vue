@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { MoreFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -9,11 +10,13 @@ import ErrorAlert from '@/components/ErrorAlert.vue'
 import PageState from '@/components/PageState.vue'
 import { errorCodeOf } from '@/api/http'
 import { jobsApi } from '@/api/jobs'
+import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import { staffLabel } from '@/utils/staff'
-import { JobStatus } from '@/types/job'
+import { JobStatus, JOB_TYPES } from '@/types/job'
 import type { JobDetail, StaffSummary } from '@/types/job'
+import type { ShopSummary } from '@/types/shop'
 
 const { t, d } = useI18n()
 const route = useRoute()
@@ -25,6 +28,19 @@ const changing = ref(false)
 const errorCode = ref<number | null>(null)
 
 const pendingStatus = ref<JobStatus | null>(null)
+const editing = ref(false)
+const saving = ref(false)
+const formRef = ref<FormInstance>()
+const shops = ref<ShopSummary[]>([])
+const form = reactive({
+  clientCode: '',
+  jobType: 'SC',
+  contact: '',
+  tel: '',
+  urgent: false,
+  problem: '',
+  expectedArriveAt: null as string | null,
+})
 const reassignOpen = ref(false)
 const reassignTarget = ref('')
 const reassigning = ref(false)
@@ -40,6 +56,92 @@ const staffOptions = computed(() =>
 const assigneeLabel = computed(() =>
   job.value ? staffLabel(job.value.assignee) : '',
 )
+
+const jobTypeOptions = computed(() =>
+  JOB_TYPES.map((value) => ({
+    value,
+    label: t(`jobs.jobType.${value}`),
+  })),
+)
+
+const rules = computed<FormRules<typeof form>>(() => ({
+  problem: [
+    { required: true, message: t('validation.required'), trigger: 'blur' },
+  ],
+}))
+
+function toInput(iso: string | null): string | null {
+  if (!iso) return null
+  const date = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function fromInput(value: string | null): string | null {
+  return value ? new Date(value).toISOString() : null
+}
+
+async function loadShops(): Promise<void> {
+  if (shops.value.length > 0) {
+    return
+  }
+
+  try {
+    shops.value = await shopsApi.list()
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  }
+}
+
+async function startEdit(): Promise<void> {
+  const current = job.value
+  if (!current) return
+
+  form.clientCode = current.shop.shopCode || current.client.clientCode
+  form.jobType = current.jobType ?? 'SC'
+  form.contact = current.shop.contact ?? ''
+  form.tel = current.shop.tel ?? ''
+  form.urgent = current.priority === 'URGENT'
+  form.problem = current.problem ?? ''
+  form.expectedArriveAt = toInput(current.expectedArriveAt)
+  errorCode.value = null
+  editing.value = true
+
+  await loadShops()
+}
+
+function cancelEdit(): void {
+  editing.value = false
+}
+
+async function save(): Promise<void> {
+  const current = job.value
+  if (!current || saving.value) return
+
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+
+  saving.value = true
+  errorCode.value = null
+
+  try {
+    job.value = await store.update(current.jobNo, {
+      clientCode: form.clientCode || undefined,
+      jobType: form.jobType,
+      contact: form.contact.trim() || null,
+      tel: form.tel.trim() || null,
+      urgent: form.urgent,
+      problem: form.problem.trim(),
+      expectedArriveAt: fromInput(form.expectedArriveAt),
+    })
+    editing.value = false
+    ElMessage.success(t('common.updated'))
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+  } finally {
+    saving.value = false
+  }
+}
 
 /** 改派时排除当前负责人 */
 const reassignOptions = computed(() =>
@@ -175,7 +277,15 @@ onMounted(load)
         </el-button>
 
         <el-button
-          v-if="job"
+          v-if="job && !editing"
+          data-testid="edit-job"
+          @click="startEdit"
+        >
+          {{ t('jobs.detail.edit') }}
+        </el-button>
+
+        <el-button
+          v-if="job && !editing"
           data-testid="reassign-job"
           @click="openReassign"
         >
@@ -183,7 +293,7 @@ onMounted(load)
         </el-button>
 
         <el-dropdown
-          v-if="job"
+          v-if="job && !editing"
           trigger="click"
           :teleported="false"
           @command="onCommand"
@@ -258,7 +368,7 @@ onMounted(load)
           </el-tag>
         </div>
 
-        <el-descriptions :column="2" border class="fields">
+        <el-descriptions v-if="!editing" :column="2" border class="fields">
           <el-descriptions-item :label="t('jobs.detail.shop')">
             <span data-testid="job-shop">{{ job.shop.name }}</span>
           </el-descriptions-item>
@@ -291,6 +401,109 @@ onMounted(load)
             {{ job.createdByName ?? job.createdById ?? t('jobs.detail.notSet') }}
           </el-descriptions-item>
         </el-descriptions>
+
+        <el-form
+          v-else
+          ref="formRef"
+          class="form"
+          :model="form"
+          :rules="rules"
+          label-position="top"
+          novalidate
+          data-testid="job-edit-form"
+          @submit.prevent="save"
+        >
+          <el-form-item :label="t('jobs.form.shop')" prop="clientCode">
+            <el-select
+              v-model="form.clientCode"
+              class="control"
+              filterable
+              data-testid="edit-shop"
+            >
+              <el-option
+                v-for="shop in shops"
+                :key="shop.shopCode"
+                :value="shop.shopCode"
+                :label="`${shop.shopCode} · ${shop.name}`"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item :label="t('jobs.form.jobType')" prop="jobType">
+            <el-select
+              v-model="form.jobType"
+              class="control"
+              data-testid="edit-job-type"
+            >
+              <el-option
+                v-for="option in jobTypeOptions"
+                :key="option.value"
+                :value="option.value"
+                :label="option.label"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item :label="t('jobs.form.contact')" prop="contact">
+            <el-input
+              v-model="form.contact"
+              :maxlength="200"
+              data-testid="edit-contact"
+            />
+          </el-form-item>
+
+          <el-form-item :label="t('jobs.form.tel')" prop="tel">
+            <el-input v-model="form.tel" :maxlength="20" data-testid="edit-tel" />
+          </el-form-item>
+
+          <el-form-item :label="t('jobs.form.urgent')" prop="urgent">
+            <el-switch v-model="form.urgent" data-testid="edit-urgent" />
+          </el-form-item>
+
+          <el-form-item
+            :label="t('jobs.form.expectedArriveAt')"
+            prop="expectedArriveAt"
+          >
+            <el-date-picker
+              v-model="form.expectedArriveAt"
+              class="control"
+              type="datetime"
+              value-format="YYYY-MM-DDTHH:mm"
+              format="YYYY-MM-DD HH:mm"
+              :placeholder="t('jobs.form.expectedArriveAtPlaceholder')"
+              data-testid="edit-arrival"
+            />
+          </el-form-item>
+
+          <el-form-item
+            class="field--wide"
+            :label="t('jobs.form.problem')"
+            prop="problem"
+          >
+            <el-input
+              v-model="form.problem"
+              type="textarea"
+              :rows="3"
+              :maxlength="2000"
+              show-word-limit
+              data-testid="edit-problem"
+            />
+          </el-form-item>
+
+          <div class="actions">
+            <el-button data-testid="cancel-edit" @click="cancelEdit">
+              {{ t('jobs.detail.cancelEdit') }}
+            </el-button>
+            <el-button
+              native-type="submit"
+              type="primary"
+              data-testid="save-job"
+              :loading="saving"
+            >
+              {{ saving ? t('jobs.detail.saving') : t('jobs.detail.save') }}
+            </el-button>
+          </div>
+        </el-form>
 
         <ErrorAlert :code="errorCode" test-id="action-error" />
       </article>
@@ -418,6 +631,31 @@ onMounted(load)
 .status-label {
   color: var(--color-text-muted);
   font-size: 12px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 26px 16px;
+}
+
+.form .el-form-item {
+  margin-bottom: 0;
+}
+
+.form .control {
+  width: 100%;
+}
+
+.field--wide,
+.form .actions {
+  grid-column: 1 / -1;
+}
+
+.form .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .fields {
