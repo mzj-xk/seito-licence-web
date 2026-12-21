@@ -112,6 +112,7 @@ export const zhTW: MessageSchema = {
       HK: '香港',
       MO: '澳門',
       CN: '內地',
+      OTHER: '其他',
     },
   },
   shops: {

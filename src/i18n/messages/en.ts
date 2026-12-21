@@ -112,6 +112,7 @@ export const en: MessageSchema = {
       HK: 'Hong Kong',
       MO: 'Macau',
       CN: 'Mainland China',
+      OTHER: 'Other',
     },
   },
   shops: {

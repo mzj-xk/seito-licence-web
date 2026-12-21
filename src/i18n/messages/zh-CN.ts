@@ -110,6 +110,7 @@ export const zhCN = {
       HK: '香港',
       MO: '澳门',
       CN: '内地',
+      OTHER: '其他',
     },
   },
   shops: {
