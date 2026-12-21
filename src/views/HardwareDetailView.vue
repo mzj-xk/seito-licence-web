@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { hardwareApi } from '@/api/hardware'
 import { errorCodeOf } from '@/api/http'
 import PageState from '@/components/PageState.vue'
@@ -9,6 +9,7 @@ import type { HardwareDetail } from '@/types/hardware'
 
 const { t, d, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const sn = String(route.params.sn ?? '')
 const detail = ref<HardwareDetail | null>(null)
@@ -24,6 +25,10 @@ const backTo = computed(() =>
       }
     : { name: 'job-list' },
 )
+
+function openRecord(srNo: string): void {
+  void router.push({ name: 'record-detail', params: { srNo } })
+}
 
 function dateTimeText(value: string | null): string {
   return value === null ? t('common.notSet') : d(new Date(value), 'long')
@@ -137,6 +142,7 @@ onMounted(() => {
             row-key="srNo"
             stripe
             data-testid="record-table"
+            @row-click="(row: { srNo: string }) => openRecord(row.srNo)"
           >
             <el-table-column
               prop="srNo"
