@@ -10,7 +10,7 @@ import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { staffLabel } from '@/utils/staff'
-import { JOB_TYPES } from '@/types/job'
+import { ACTION_TYPES, JOB_TYPES } from '@/types/job'
 import type { StaffSummary } from '@/types/job'
 import type { ShopSummary } from '@/types/shop'
 
@@ -27,6 +27,7 @@ const errorCode = ref<number | null>(null)
 const form = reactive({
   clientCode: '',
   jobType: 'SC',
+  actionType: 'ON',
   assigneeId: '',
   urgent: false,
   problem: '',
@@ -55,6 +56,13 @@ const jobTypeOptions = computed(() =>
   JOB_TYPES.map((value) => ({
     value,
     label: t(`jobs.jobType.${value}`),
+  })),
+)
+
+const actionTypeOptions = computed(() =>
+  ACTION_TYPES.map((value) => ({
+    value,
+    label: t(`jobs.actionType.${value}`),
   })),
 )
 
@@ -93,6 +101,7 @@ async function submit(): Promise<void> {
     const job = await store.create({
       clientCode: form.clientCode,
       jobType: form.jobType,
+      actionType: form.actionType,
       assigneeId: form.assigneeId || undefined,
       urgent: form.urgent,
       problem: form.problem.trim(),
@@ -162,6 +171,21 @@ async function submit(): Promise<void> {
         >
           <el-option
             v-for="option in jobTypeOptions"
+            :key="option.value"
+            :value="option.value"
+            :label="option.label"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item :label="t('jobs.form.actionType')" prop="actionType">
+        <el-select
+          v-model="form.actionType"
+          class="control"
+          data-testid="action-type-select"
+        >
+          <el-option
+            v-for="option in actionTypeOptions"
             :key="option.value"
             :value="option.value"
             :label="option.label"

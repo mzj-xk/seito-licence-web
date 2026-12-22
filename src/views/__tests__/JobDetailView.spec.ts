@@ -37,6 +37,7 @@ const openJob: JobDetail = {
   jobId: '2612-01001',
   jobNo: '2612-01001',
   jobType: 'SC',
+  actionType: 'ON',
   category: 'booked_today',
   shop: {
     shopCode: 'SH001',
@@ -447,6 +448,7 @@ describe('JobDetailView', () => {
       expect.objectContaining({
         clientCode: 'SH001',
         jobType: 'SC',
+        actionType: 'ON',
         problem: '新的報修問題',
         contact: '陳太',
         tel: '+852 9000 0000',

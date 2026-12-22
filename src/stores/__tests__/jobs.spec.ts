@@ -26,6 +26,7 @@ const job: JobDetail = {
   jobId: '2612-01024',
   jobNo: '2612-01024',
   jobType: 'SC',
+  actionType: 'ON',
   category: 'booked_today',
   shop: {
     shopCode: 'S20479',

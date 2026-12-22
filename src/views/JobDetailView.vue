@@ -15,7 +15,7 @@ import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import { staffLabel } from '@/utils/staff'
 import { formatAddress } from '@/utils/address'
-import { JobStatus, JOB_TYPES } from '@/types/job'
+import { ACTION_TYPES, JobStatus, JOB_TYPES } from '@/types/job'
 import type { HardwareItem } from '@/types/hardware'
 import type { JobDetail, StaffSummary } from '@/types/job'
 import type { ServiceRecordType, ShopRecordSummary } from '@/types/record'
@@ -39,6 +39,7 @@ const shops = ref<ShopSummary[]>([])
 const form = reactive({
   clientCode: '',
   jobType: 'SC',
+  actionType: 'ON',
   contact: '',
   tel: '',
   urgent: false,
@@ -80,6 +81,13 @@ const jobTypeOptions = computed(() =>
   })),
 )
 
+const actionTypeOptions = computed(() =>
+  ACTION_TYPES.map((value) => ({
+    value,
+    label: t(`jobs.actionType.${value}`),
+  })),
+)
+
 const rules = computed<FormRules<typeof form>>(() => ({
   problem: [
     { required: true, message: t('validation.required'), trigger: 'blur' },
@@ -115,6 +123,7 @@ async function startEdit(): Promise<void> {
 
   form.clientCode = current.shop.shopCode || current.client.clientCode
   form.jobType = current.jobType ?? 'SC'
+  form.actionType = current.actionType ?? 'ON'
   form.contact = current.shop.contact ?? ''
   form.tel = current.shop.tel ?? ''
   form.urgent = current.priority === 'URGENT'
@@ -144,6 +153,7 @@ async function save(): Promise<void> {
     job.value = await store.update(current.jobNo, {
       clientCode: form.clientCode || undefined,
       jobType: form.jobType,
+      actionType: form.actionType,
       contact: form.contact.trim() || null,
       tel: form.tel.trim() || null,
       urgent: form.urgent,
@@ -460,6 +470,9 @@ onMounted(load)
           <el-descriptions-item :label="t('jobs.detail.jobType')">
             {{ job.jobType ?? t('jobs.detail.notSet') }}
           </el-descriptions-item>
+          <el-descriptions-item :label="t('jobs.detail.actionType')">
+            {{ job.actionType ?? t('jobs.detail.notSet') }}
+          </el-descriptions-item>
           <el-descriptions-item :label="t('jobs.detail.problem')" :span="2">
             <span data-testid="job-problem">{{ job.problem }}</span>
           </el-descriptions-item>
@@ -515,6 +528,21 @@ onMounted(load)
             >
               <el-option
                 v-for="option in jobTypeOptions"
+                :key="option.value"
+                :value="option.value"
+                :label="option.label"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item :label="t('jobs.form.actionType')" prop="actionType">
+            <el-select
+              v-model="form.actionType"
+              class="control"
+              data-testid="edit-action-type"
+            >
+              <el-option
+                v-for="option in actionTypeOptions"
                 :key="option.value"
                 :value="option.value"
                 :label="option.label"

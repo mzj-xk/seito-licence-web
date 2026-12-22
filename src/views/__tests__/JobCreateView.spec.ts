@@ -33,6 +33,7 @@ const createdJob: JobDetail = {
   jobId: '2612-01024',
   jobNo: '2612-01024',
   jobType: 'SC',
+  actionType: 'ON',
   category: 'normal',
   shop: {
     shopCode: 'SH001',
@@ -231,6 +232,7 @@ describe('JobCreateView', () => {
     expect(jobsApi.create).toHaveBeenCalledWith({
       clientCode: 'SH001',
       jobType: 'SC',
+      actionType: 'ON',
       assigneeId: '0001018',
       urgent: false,
       problem: '收銀機黑屏',

@@ -23,6 +23,7 @@ const baseJob: JobDetail = {
   jobId: '2612-90002',
   jobNo: '2612-90002',
   jobType: 'SC',
+  actionType: 'ON',
   category: 'normal',
   shop: {
     shopCode: 'SH002',
