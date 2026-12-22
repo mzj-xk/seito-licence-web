@@ -55,6 +55,7 @@ async function mountApp() {
       { path: '/jobs', name: 'job-list', component: { template: '<div />' } },
       { path: '/clients', name: 'client-list', component: { template: '<div />' } },
       { path: '/parts', name: 'part-list', component: { template: '<div />' } },
+      { path: '/location-test', name: 'location-test', component: { template: '<div />' } },
       { path: '/push-test', name: 'push-test', component: { template: '<div />' } },
       {
         path: '/database',

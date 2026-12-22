@@ -74,6 +74,12 @@ const router = createRouter({
       meta: { titleKey: 'hardware.detail.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/location-test',
+      name: 'location-test',
+      component: () => import('@/views/LocationTestView.vue'),
+      meta: { titleKey: 'locationTest.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/push-test',
       name: 'push-test',
       component: () => import('@/views/PushTestView.vue'),
