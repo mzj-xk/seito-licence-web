@@ -210,8 +210,9 @@ export const zhTW: MessageSchema = {
     },
     status: {
       OPEN: '開放中',
+      SCHEDULE: '已排期',
+      FOLLOWING: '跟進中',
       CLOSED: '已關閉',
-      FINISHED: '已完成',
       UNKNOWN: '未知',
     },
     jobType: {
@@ -220,11 +221,11 @@ export const zhTW: MessageSchema = {
       PM: '保養',
     },
     actions: {
-      finish: '標記完成',
+      followUp: '標記跟進',
       close: '關閉工單',
       reopen: '重新開啟',
       more: '更多操作',
-      confirmFinish: '確認把這張工單標記為已完成？',
+      confirmFollowUp: '確認把這張工單標記為跟進中？',
       confirmClose: '確認關閉這張工單？關閉後仍可重新開啟。',
       confirmReopen: '確認重新開啟這張工單？',
     },

@@ -81,10 +81,10 @@ describe('JobHistoryView', () => {
     )
   })
 
-  it('切到「已完成」会按 FINISHED 重新拉取', async () => {
+  it('切到「跟進中」会按 FINISHED 重新拉取', async () => {
     vi.mocked(jobsApi.listHistory)
       .mockResolvedValueOnce([baseJob])
-      .mockResolvedValueOnce([{ ...baseJob, status: 'FINISHED' }])
+      .mockResolvedValueOnce([{ ...baseJob, status: 'FOLLOWING' }])
 
     const wrapper = mountHistory()
     await flushPromises()
@@ -95,9 +95,9 @@ describe('JobHistoryView', () => {
     await items[1]!.find('input').setValue(true)
     await flushPromises()
 
-    expect(jobsApi.listHistory).toHaveBeenLastCalledWith('FINISHED')
+    expect(jobsApi.listHistory).toHaveBeenLastCalledWith('FOLLOWING')
     expect(wrapper.get('[data-testid="history-table"]').text()).toContain(
-      '已完成',
+      '跟進中',
     )
   })
 })

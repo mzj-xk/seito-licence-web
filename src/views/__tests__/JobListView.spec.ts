@@ -132,8 +132,8 @@ describe('JobListView', () => {
     await flushPromises()
 
     const items = wrapper.findAll('.el-segmented__item')
-    // 全部 / 开放中 / 已关闭 / 已完成
-    await items[2]!.find('input').setValue(true)
+    // 全部 / 开放中 / 已排期 / 跟进中 / 已关闭
+    await items[4]!.find('input').setValue(true)
     await flushPromises()
 
     expect(jobsApi.listAll).toHaveBeenLastCalledWith({

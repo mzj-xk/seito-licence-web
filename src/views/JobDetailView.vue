@@ -211,8 +211,8 @@ async function confirmReassign(): Promise<void> {
 
 const confirmText = computed(() => {
   switch (pendingStatus.value) {
-    case JobStatus.Finished:
-      return t('jobs.actions.confirmFinish')
+    case JobStatus.Following:
+      return t('jobs.actions.confirmFollowUp')
     case JobStatus.Closed:
       return t('jobs.actions.confirmClose')
     case JobStatus.Open:
@@ -296,7 +296,7 @@ function onCommand(command: string | number | object): void {
   if (
     command === JobStatus.Open ||
     command === JobStatus.Closed ||
-    command === JobStatus.Finished
+    command === JobStatus.Following
   ) {
     askStatus(command)
   }
@@ -372,11 +372,11 @@ onMounted(load)
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item
-                v-if="job.status !== 'FINISHED'"
-                command="FINISHED"
-                data-testid="finish-job"
+                v-if="job.status !== 'FOLLOWING'"
+                command="FOLLOWING"
+                data-testid="follow-up-job"
               >
-                {{ t('jobs.actions.finish') }}
+                {{ t('jobs.actions.followUp') }}
               </el-dropdown-item>
               <el-dropdown-item
                 v-if="job.status !== 'CLOSED'"
@@ -418,10 +418,10 @@ onMounted(load)
           <span class="status-label">{{ t('jobs.detail.status') }}</span>
           <el-tag
             :type="
-              job.status === 'FINISHED'
-                ? 'success'
-                : job.status === 'CLOSED'
-                  ? 'info'
+              job.status === 'CLOSED'
+                ? 'info'
+                : job.status === 'FOLLOWING'
+                  ? 'warning'
                   : 'primary'
             "
             effect="light"

@@ -211,8 +211,9 @@ export const en: MessageSchema = {
     },
     status: {
       OPEN: 'Open',
+      SCHEDULE: 'Scheduled',
+      FOLLOWING: 'Following up',
       CLOSED: 'Closed',
-      FINISHED: 'Finished',
       UNKNOWN: 'Unknown',
     },
     jobType: {
@@ -221,11 +222,11 @@ export const en: MessageSchema = {
       PM: 'Preventive maintenance',
     },
     actions: {
-      finish: 'Mark finished',
+      followUp: 'Mark following up',
       close: 'Close job',
       reopen: 'Reopen',
       more: 'More actions',
-      confirmFinish: 'Mark this job as finished?',
+      confirmFollowUp: 'Mark this job as following up?',
       confirmClose: 'Close this job? You can reopen it later.',
       confirmReopen: 'Reopen this job?',
     },

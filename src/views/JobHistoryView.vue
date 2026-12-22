@@ -16,7 +16,7 @@ const status = computed<HistoryJobStatus>({
 
 const statusOptions = computed(() => [
   { label: t('jobs.status.CLOSED'), value: 'CLOSED' },
-  { label: t('jobs.status.FINISHED'), value: 'FINISHED' },
+  { label: t('jobs.status.FOLLOWING'), value: 'FOLLOWING' },
 ])
 
 onMounted(() => {
@@ -89,7 +89,7 @@ onMounted(() => {
         <el-table-column :label="t('jobs.history.colStatus')" width="110">
           <template #default="{ row }">
             <el-tag
-              :type="row.status === 'CLOSED' ? 'info' : 'success'"
+              :type="row.status === 'CLOSED' ? 'info' : 'warning'"
               effect="light"
               round
             >

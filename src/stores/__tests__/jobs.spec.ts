@@ -199,15 +199,15 @@ describe('useJobStore', () => {
 
   it('loadHistory 可切换到已完成', async () => {
     vi.mocked(jobsApi.listHistory).mockResolvedValue([
-      { ...job, status: 'FINISHED' },
+      { ...job, status: 'FOLLOWING' },
     ])
     const store = useJobStore()
 
-    await store.loadHistory('FINISHED')
+    await store.loadHistory('FOLLOWING')
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith('FINISHED')
-    expect(store.historyStatus).toBe('FINISHED')
-    expect(store.history[0]?.status).toBe('FINISHED')
+    expect(jobsApi.listHistory).toHaveBeenCalledWith('FOLLOWING')
+    expect(store.historyStatus).toBe('FOLLOWING')
+    expect(store.history[0]?.status).toBe('FOLLOWING')
   })
 
   it('loadHistory 失败时记录 errorCode', async () => {

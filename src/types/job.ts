@@ -1,14 +1,15 @@
 export const JobStatus = {
   Open: 'OPEN',
+  Schedule: 'SCHEDULE',
+  Following: 'FOLLOWING',
   Closed: 'CLOSED',
-  Finished: 'FINISHED',
   Unknown: 'UNKNOWN',
 } as const
 
 export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
 
-/** 旧库只有已结束状态可查历史 */
-export type HistoryJobStatus = Extract<JobStatus, 'CLOSED' | 'FINISHED'>
+/** 历史工单：已关闭 + 跟进中 */
+export type HistoryJobStatus = Extract<JobStatus, 'CLOSED' | 'FOLLOWING'>
 
 export type JobCategory = 'urgent' | 'booked_today' | 'normal'
 

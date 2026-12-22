@@ -170,7 +170,7 @@ describe('JobDetailView', () => {
     expect(wrapper.find('[data-testid="job-actions-trigger"]').exists()).toBe(
       true,
     )
-    expect(wrapper.find('[data-testid="finish-job"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="follow-up-job"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="close-job"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(false)
@@ -184,33 +184,32 @@ describe('JobDetailView', () => {
     )
   })
 
-  it('点「标记完成」先弹确认框，未确认前不调用接口', async () => {
+  it('点「标记跟进」先弹确认框，未确认前不调用接口', async () => {
     const { wrapper } = await mountDetail(openJob)
 
-    await wrapper.get('[data-testid="finish-job"]').trigger('click')
+    await wrapper.get('[data-testid="follow-up-job"]').trigger('click')
 
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="confirm-text"]').text()).toContain('已完成')
+    expect(wrapper.get('[data-testid="confirm-text"]').text()).toContain('跟進中')
     expect(jobsApi.updateStatus).not.toHaveBeenCalled()
   })
 
   it('确认后调用接口并更新状态与菜单项', async () => {
     vi.mocked(jobsApi.updateStatus).mockResolvedValue({
       ...openJob,
-      status: 'FINISHED',
-      myStatus: 'completed',
+      status: 'FOLLOWING',
     })
 
     const { wrapper } = await mountDetail(openJob)
 
-    await wrapper.get('[data-testid="finish-job"]').trigger('click')
+    await wrapper.get('[data-testid="follow-up-job"]').trigger('click')
     await wrapper.get('[data-testid="confirm-ok"]').trigger('click')
     await flushPromises()
 
-    expect(jobsApi.updateStatus).toHaveBeenCalledWith('2612-01001', 'FINISHED')
+    expect(jobsApi.updateStatus).toHaveBeenCalledWith('2612-01001', 'FOLLOWING')
     expect(wrapper.find('[data-testid="confirm-dialog"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="job-status"]').text()).toBe('已完成')
-    expect(wrapper.find('[data-testid="finish-job"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="job-status"]').text()).toBe('跟進中')
+    expect(wrapper.find('[data-testid="follow-up-job"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(true)
   })
 
@@ -225,12 +224,12 @@ describe('JobDetailView', () => {
     expect(wrapper.get('[data-testid="job-status"]').text()).toBe('開放中')
   })
 
-  it('已完成工单只提供重新开启', async () => {
-    const { wrapper } = await mountDetail({ ...openJob, status: 'FINISHED' })
+  it('已关闭工单只提供重新开启', async () => {
+    const { wrapper } = await mountDetail({ ...openJob, status: 'CLOSED' })
 
-    expect(wrapper.get('[data-testid="job-status"]').text()).toBe('已完成')
+    expect(wrapper.get('[data-testid="job-status"]').text()).toBe('已關閉')
     expect(wrapper.find('[data-testid="reopen-job"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="finish-job"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="close-job"]').exists()).toBe(false)
   })
 
   it('状态变更失败时展示错误提示', async () => {

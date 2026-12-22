@@ -208,8 +208,9 @@ export const zhCN = {
     },
     status: {
       OPEN: '开放中',
+      SCHEDULE: '已排期',
+      FOLLOWING: '跟进中',
       CLOSED: '已关闭',
-      FINISHED: '已完成',
       UNKNOWN: '未知',
     },
     jobType: {
@@ -218,11 +219,11 @@ export const zhCN = {
       PM: '保养',
     },
     actions: {
-      finish: '标记完成',
+      followUp: '标记跟进',
       close: '关闭工单',
       reopen: '重新开启',
       more: '更多操作',
-      confirmFinish: '确认把这张工单标记为已完成？',
+      confirmFollowUp: '确认把这张工单标记为跟进中？',
       confirmClose: '确认关闭这张工单？关闭后仍可重新开启。',
       confirmReopen: '确认重新开启这张工单？',
     },

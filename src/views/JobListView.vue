@@ -16,8 +16,9 @@ type StatusFilter = JobStatusValue | 'ALL'
 const statusOptions = computed(() => [
   { label: t('jobs.list.allStatuses'), value: 'ALL' },
   { label: t('jobs.status.OPEN'), value: JobStatus.Open },
+  { label: t('jobs.status.SCHEDULE'), value: JobStatus.Schedule },
+  { label: t('jobs.status.FOLLOWING'), value: JobStatus.Following },
   { label: t('jobs.status.CLOSED'), value: JobStatus.Closed },
-  { label: t('jobs.status.FINISHED'), value: JobStatus.Finished },
 ])
 
 const page = ref(1)
@@ -114,7 +115,13 @@ function arrivalText(job: JobDetail): string {
             </RouterLink>
             <div class="card__tags">
               <el-tag
-                :type="job.status === 'OPEN' ? 'primary' : 'info'"
+                :type="
+                  job.status === 'OPEN'
+                    ? 'primary'
+                    : job.status === 'FOLLOWING'
+                      ? 'warning'
+                      : 'info'
+                "
                 effect="light"
                 size="small"
                 round
