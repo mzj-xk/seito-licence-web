@@ -1,16 +1,10 @@
 import { http } from './http'
 import type {
   CreateJobPayload,
-  HistoryJobStatus,
   JobDetail,
   JobStatus,
   UpdateJobPayload,
 } from '@/types/job'
-
-export interface JobListParams {
-  status?: JobStatus
-  limit?: number
-}
 
 export interface JobListResult {
   jobs: JobDetail[]
@@ -35,10 +29,6 @@ export interface JobPageResult extends JobListResult {
  * 后端也不会为这些操作推送 WebSocket 事件。
  */
 export const jobsApi = {
-  list(params: JobListParams = {}): Promise<JobListResult> {
-    return http.get<JobListResult>('/jobs', { ...params })
-  },
-
   /** 全部工单（Web 调试端专用）：不按工号过滤，支持状态与分页 */
   listAll(params: JobPageParams = {}): Promise<JobPageResult> {
     return http.get<JobPageResult>('/jobs/all', { ...params })
@@ -72,10 +62,5 @@ export const jobsApi = {
       `/jobs/${encodeURIComponent(jobNo)}/status`,
       { status },
     )
-  },
-
-  async listHistory(status: HistoryJobStatus): Promise<JobDetail[]> {
-    const data = await this.list({ status, limit: 200 })
-    return data.jobs
   },
 }

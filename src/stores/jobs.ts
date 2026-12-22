@@ -64,7 +64,8 @@ export const useJobStore = defineStore('jobs', () => {
     historyErrorCode.value = null
 
     try {
-      history.value = await jobsApi.listHistory(status)
+      const data = await jobsApi.listAll({ status, limit: 200 })
+      history.value = data.jobs
     } catch (error) {
       historyErrorCode.value = errorCodeOf(error) ?? 0
     } finally {

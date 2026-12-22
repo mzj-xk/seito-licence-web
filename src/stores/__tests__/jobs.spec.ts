@@ -19,7 +19,6 @@ vi.mock('@/api/jobs', () => ({
     create: vi.fn<() => Promise<JobDetail>>(),
     reassign: vi.fn<() => Promise<JobDetail>>(),
     updateStatus: vi.fn<() => Promise<JobDetail>>(),
-    listHistory: vi.fn<() => Promise<JobDetail[]>>(),
   },
 }))
 
@@ -183,14 +182,20 @@ describe('useJobStore', () => {
   })
 
   it('loadHistory 默认已关闭', async () => {
-    vi.mocked(jobsApi.listHistory).mockResolvedValue([
-      { ...job, status: 'CLOSED' },
-    ])
+    vi.mocked(jobsApi.listAll).mockResolvedValue({
+      jobs: [{ ...job, status: 'CLOSED' }],
+      total: 1,
+      limit: 200,
+      offset: 0,
+    })
     const store = useJobStore()
 
     await store.loadHistory()
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith('CLOSED')
+    expect(jobsApi.listAll).toHaveBeenCalledWith({
+      status: 'CLOSED',
+      limit: 200,
+    })
     expect(store.historyStatus).toBe('CLOSED')
     expect(store.history).toHaveLength(1)
     expect(store.history[0]?.status).toBe('CLOSED')
@@ -198,22 +203,26 @@ describe('useJobStore', () => {
   })
 
   it('loadHistory 可切换到已完成', async () => {
-    vi.mocked(jobsApi.listHistory).mockResolvedValue([
-      { ...job, status: 'FOLLOWING' },
-    ])
+    vi.mocked(jobsApi.listAll).mockResolvedValue({
+      jobs: [{ ...job, status: 'FOLLOWING' }],
+      total: 1,
+      limit: 200,
+      offset: 0,
+    })
     const store = useJobStore()
 
     await store.loadHistory('FOLLOWING')
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith('FOLLOWING')
+    expect(jobsApi.listAll).toHaveBeenCalledWith({
+      status: 'FOLLOWING',
+      limit: 200,
+    })
     expect(store.historyStatus).toBe('FOLLOWING')
     expect(store.history[0]?.status).toBe('FOLLOWING')
   })
 
   it('loadHistory 失败时记录 errorCode', async () => {
-    vi.mocked(jobsApi.listHistory).mockRejectedValue(
-      new ApiError(500100, 'boom'),
-    )
+    vi.mocked(jobsApi.listAll).mockRejectedValue(new ApiError(500100, 'boom'))
     const store = useJobStore()
 
     await store.loadHistory()

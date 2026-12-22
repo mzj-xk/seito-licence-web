@@ -8,7 +8,14 @@ import JobHistoryView from '../JobHistoryView.vue'
 
 vi.mock('@/api/jobs', () => ({
   jobsApi: {
-    listHistory: vi.fn<() => Promise<JobDetail[]>>(),
+    listAll: vi.fn<
+      () => Promise<{
+        jobs: JobDetail[]
+        total: number
+        limit: number
+        offset: number
+      }>
+    >(),
   },
 }))
 
@@ -70,21 +77,39 @@ describe('JobHistoryView', () => {
   })
 
   it('默认加载已关闭工单', async () => {
-    vi.mocked(jobsApi.listHistory).mockResolvedValue([baseJob])
+    vi.mocked(jobsApi.listAll).mockResolvedValue({
+      jobs: [baseJob],
+      total: 1,
+      limit: 200,
+      offset: 0,
+    })
 
     const wrapper = mountHistory()
     await flushPromises()
 
-    expect(jobsApi.listHistory).toHaveBeenCalledWith('CLOSED')
+    expect(jobsApi.listAll).toHaveBeenCalledWith({
+      status: 'CLOSED',
+      limit: 200,
+    })
     expect(wrapper.get('[data-testid="history-table"]').text()).toContain(
       '2612-90002',
     )
   })
 
   it('切到「跟進中」会按 FINISHED 重新拉取', async () => {
-    vi.mocked(jobsApi.listHistory)
-      .mockResolvedValueOnce([baseJob])
-      .mockResolvedValueOnce([{ ...baseJob, status: 'FOLLOWING' }])
+    vi.mocked(jobsApi.listAll)
+      .mockResolvedValueOnce({
+        jobs: [baseJob],
+        total: 1,
+        limit: 200,
+        offset: 0,
+      })
+      .mockResolvedValueOnce({
+        jobs: [{ ...baseJob, status: 'FOLLOWING' }],
+        total: 1,
+        limit: 200,
+        offset: 0,
+      })
 
     const wrapper = mountHistory()
     await flushPromises()
@@ -95,7 +120,10 @@ describe('JobHistoryView', () => {
     await items[1]!.find('input').setValue(true)
     await flushPromises()
 
-    expect(jobsApi.listHistory).toHaveBeenLastCalledWith('FOLLOWING')
+    expect(jobsApi.listAll).toHaveBeenLastCalledWith({
+      status: 'FOLLOWING',
+      limit: 200,
+    })
     expect(wrapper.get('[data-testid="history-table"]').text()).toContain(
       '跟進中',
     )
