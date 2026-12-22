@@ -216,8 +216,15 @@ export const zhCN = {
     },
     jobType: {
       SC: '服务单',
+      TS: '故障排查',
+      IN: '内部工作',
+      RE: '改造/重新工程',
+      PM: '保养检查',
       DY: '送收机',
-      PM: '保养',
+      RQ: '请求',
+      FM: '论坛/客户留言',
+      TR: '培训',
+      PJ: '项目工单',
     },
     actionType: {
       ON: '上门 On Site',

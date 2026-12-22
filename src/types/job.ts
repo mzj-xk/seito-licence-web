@@ -25,8 +25,19 @@ export type MyStatus =
   | 'completed'
 
 
-/** 旧库 job_type：SC 服务单、DY 送收机、PM 保养 */
-export const JOB_TYPES = ['SC', 'DY', 'PM'] as const
+/** 旧库 job_type，对应桌面端 Job Type 下拉 */
+export const JOB_TYPES = [
+  'SC',
+  'TS',
+  'IN',
+  'RE',
+  'PM',
+  'DY',
+  'RQ',
+  'FM',
+  'TR',
+  'PJ',
+] as const
 
 /** 旧库 action_type：上门 / 电话 / 远程 / 内修 / 培训 / 取消 / 作废 */
 export const ACTION_TYPES = ['ON', 'PH', 'RM', 'IH', 'TR', 'CL', 'VD'] as const

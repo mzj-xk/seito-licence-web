@@ -218,8 +218,15 @@ export const zhTW: MessageSchema = {
     },
     jobType: {
       SC: '服務單',
+      TS: '故障排查',
+      IN: '內部工作',
+      RE: '改造/重新工程',
+      PM: '保養檢查',
       DY: '送收機',
-      PM: '保養',
+      RQ: '請求',
+      FM: '論壇/客戶留言',
+      TR: '培訓',
+      PJ: '專案工單',
     },
     actionType: {
       ON: '上門 On Site',

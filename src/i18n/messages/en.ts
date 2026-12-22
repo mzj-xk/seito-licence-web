@@ -219,8 +219,15 @@ export const en: MessageSchema = {
     },
     jobType: {
       SC: 'Service call',
-      DY: 'Delivery & collection',
-      PM: 'Maintenance',
+      TS: 'Troubleshoot',
+      IN: 'Internal',
+      RE: 'Re-engineering',
+      PM: 'SC Check & PM',
+      DY: 'Delivery',
+      RQ: 'Request',
+      FM: 'Forum',
+      TR: 'Training',
+      PJ: 'Project job',
     },
     actionType: {
       ON: 'On Site',
