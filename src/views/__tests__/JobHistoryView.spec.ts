@@ -27,7 +27,9 @@ const baseJob: JobDetail = {
   shop: {
     shopCode: 'SH002',
     name: '稻香-旺角店',
-    address: null,
+    address1: null,
+    address2: null,
+    address3: null,
     contact: null,
     tel: null,
   },

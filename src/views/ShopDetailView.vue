@@ -6,6 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import PageState from '@/components/PageState.vue'
+import { formatAddress } from '@/utils/address'
 import type { HardwareItem, ShopHardware } from '@/types/hardware'
 import type { ShopDetail } from '@/types/shop'
 
@@ -168,7 +169,7 @@ onMounted(() => {
             {{ t(`clients.region.${detail.region}`) }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('shops.detail.basic.address')">
-            {{ text(detail.address) }}
+            {{ text(formatAddress(detail)) }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('shops.detail.basic.contact')">
             {{ text(detail.contact) }}

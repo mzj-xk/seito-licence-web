@@ -7,6 +7,7 @@ import { clientsApi } from '@/api/clients'
 import { errorCodeOf } from '@/api/http'
 import { shopsApi } from '@/api/shops'
 import PageState from '@/components/PageState.vue'
+import { formatAddress } from '@/utils/address'
 import type { ClientSummary } from '@/types/client'
 import type { ShopSummary } from '@/types/shop'
 
@@ -192,7 +193,7 @@ onUnmounted(() => {
 
           <p class="card__meta">
             <span class="mono">{{ shop.shopCode }}</span>
-            <span v-if="shop.address">{{ shop.address }}</span>
+            <span v-if="formatAddress(shop)">{{ formatAddress(shop) }}</span>
           </p>
 
           <div class="card__foot">

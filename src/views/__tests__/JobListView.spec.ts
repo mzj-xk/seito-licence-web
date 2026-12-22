@@ -30,7 +30,9 @@ const job: JobDetail = {
   shop: {
     shopCode: 'S20479',
     name: '稻香-尖沙咀店',
-    address: '香港尖沙咀彌敦道63號',
+    address1: '香港尖沙咀彌敦道63號',
+    address2: null,
+    address3: null,
     contact: '陳生',
     tel: '+852 2123 4567',
   },

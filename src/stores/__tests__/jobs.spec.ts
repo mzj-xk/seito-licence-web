@@ -30,7 +30,9 @@ const job: JobDetail = {
   shop: {
     shopCode: 'S20479',
     name: '稻香-尖沙咀店',
-    address: null,
+    address1: null,
+    address2: null,
+    address3: null,
     contact: null,
     tel: null,
   },

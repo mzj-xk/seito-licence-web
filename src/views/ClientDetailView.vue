@@ -6,6 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { clientsApi } from '@/api/clients'
 import { errorCodeOf } from '@/api/http'
 import PageState from '@/components/PageState.vue'
+import { formatAddress } from '@/utils/address'
 import type { ClientDetail } from '@/types/client'
 import type { ShopSummary } from '@/types/shop'
 
@@ -152,7 +153,7 @@ onMounted(() => {
             {{ t(`clients.region.${detail.region}`) }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('clients.detail.basic.address')">
-            {{ text(detail.address) }}
+            {{ text(formatAddress(detail)) }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('clients.detail.basic.tel')">
             <span class="mono">{{ text(detail.tel) }}</span>
@@ -248,7 +249,7 @@ onMounted(() => {
 
             <p class="shop-card__meta">
               <span class="mono">{{ shop.shopCode }}</span>
-              <span v-if="shop.address">{{ shop.address }}</span>
+              <span v-if="formatAddress(shop)">{{ formatAddress(shop) }}</span>
             </p>
 
             <p v-if="shop.contact || shop.tel" class="shop-card__meta">

@@ -40,7 +40,9 @@ export interface StaffSummary {
 export interface JobShopRef {
   shopCode: string
   name: string
-  address: string | null
+  address1: string | null
+  address2: string | null
+  address3: string | null
   contact: string | null
   tel: string | null
 }

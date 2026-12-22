@@ -14,6 +14,7 @@ import { shopsApi } from '@/api/shops'
 import { staffApi } from '@/api/staff'
 import { useJobStore } from '@/stores/jobs'
 import { staffLabel } from '@/utils/staff'
+import { formatAddress } from '@/utils/address'
 import { JobStatus, JOB_TYPES } from '@/types/job'
 import type { HardwareItem } from '@/types/hardware'
 import type { JobDetail, StaffSummary } from '@/types/job'
@@ -447,7 +448,7 @@ onMounted(load)
             {{ job.client.name }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('jobs.detail.address')">
-            {{ job.shop.address ?? t('jobs.detail.notSet') }}
+            {{ formatAddress(job.shop) || t('jobs.detail.notSet') }}
           </el-descriptions-item>
           <el-descriptions-item :label="t('jobs.detail.contact')">
             {{ job.shop.contact ?? t('jobs.detail.notSet') }}

@@ -17,7 +17,9 @@ export interface ClientDetail extends ClientSummary {
   billName: string | null
   maName: string | null
   fax: string | null
-  address: string | null
+  address1: string | null
+  address2: string | null
+  address3: string | null
   warrantyStart: string | null
   warrantyEnd: string | null
   remark: string | null
