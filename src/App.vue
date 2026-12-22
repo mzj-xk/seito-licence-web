@@ -8,6 +8,7 @@ import en from 'element-plus/es/locale/lang/en'
 import { ElMessage } from 'element-plus'
 import { authApi } from '@/api/auth'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import DebugBanner from '@/components/DebugBanner.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
 import {
   connectRealtime,
@@ -104,7 +105,9 @@ const elLocale = computed(() => {
 
 <template>
   <el-config-provider :locale="elLocale">
-    <header v-if="showChrome" class="app-header">
+    <div class="app-top">
+      <DebugBanner />
+      <header v-if="showChrome" class="app-header">
       <div class="app-header__inner">
         <div class="app-header__left">
           <RouterLink class="brand" :to="{ name: 'job-list' }">
@@ -156,7 +159,8 @@ const elLocale = computed(() => {
           <LocaleSwitcher />
         </div>
       </div>
-    </header>
+      </header>
+    </div>
 
     <main class="app-main">
       <RouterView />
@@ -176,11 +180,16 @@ const elLocale = computed(() => {
 </template>
 
 <style scoped>
-/* Apple 风格顶栏：半透明材质 + 细分隔线，内容随滚动在毛玻璃上浮动 */
-.app-header {
+/* 横幅 + 顶栏整体吸顶：横幅折行高度不定，包一层 sticky 容器比给顶栏写死 top 偏移更稳 */
+.app-top {
   position: sticky;
   top: 0;
   z-index: 20;
+  width: 100%;
+}
+
+/* Apple 风格顶栏：半透明材质 + 细分隔线，内容随滚动在毛玻璃上浮动 */
+.app-header {
   width: 100%;
   background: rgb(255 255 255 / 72%);
   border-bottom: 1px solid rgb(15 53 87 / 8%);

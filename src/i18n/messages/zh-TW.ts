@@ -54,6 +54,9 @@ export const zhTW: MessageSchema = {
     database: '資料庫',
     push: '推播測試',
   },
+  banner: {
+    internalOnly: '本網頁為內部除錯版本 · 僅供內部除錯使用，不作為正式用途',
+  },
   clients: {
     list: {
       title: '客戶與門店',

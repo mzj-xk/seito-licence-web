@@ -52,6 +52,9 @@ export const zhCN = {
     database: '数据库',
     push: '推送测试',
   },
+  banner: {
+    internalOnly: '本网页为内部调试版本 · 仅供内部调试使用，不作为正式用途',
+  },
   clients: {
     list: {
       title: '客户与门店',

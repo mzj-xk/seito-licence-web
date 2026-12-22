@@ -54,6 +54,10 @@ export const en: MessageSchema = {
     database: 'Database',
     push: 'Push test',
   },
+  banner: {
+    internalOnly:
+      'Internal Debug Web App · This web client is for internal debugging only, not for production use',
+  },
   clients: {
     list: {
       title: 'Clients & Shops',
