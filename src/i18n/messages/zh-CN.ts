@@ -506,6 +506,11 @@ export const zhCN = {
     mapMeMarker: '我',
     distanceLabel: '与店舖直线距离',
     distanceValue: '{meters} 米',
+    manualTitle: '坐标定位',
+    manualLocate: '在地图定位',
+    manualInvalid: '经纬度格式不正确（纬度 -90~90，经度 -180~180）',
+    manualHint: '输入经纬度（GCJ-02，与高德地图一致）后在地图上标出位置。',
+    mapManualMarker: '输入坐标',
   },
   push: {
     title: '推送测试',

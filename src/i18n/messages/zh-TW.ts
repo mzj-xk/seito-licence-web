@@ -508,6 +508,11 @@ export const zhTW: MessageSchema = {
     mapMeMarker: '我',
     distanceLabel: '與店舖直線距離',
     distanceValue: '{meters} 公尺',
+    manualTitle: '座標定位',
+    manualLocate: '在地圖定位',
+    manualInvalid: '經緯度格式不正確（緯度 -90~90，經度 -180~180）',
+    manualHint: '輸入經緯度（GCJ-02，與高德地圖一致）後在地圖上標出位置。',
+    mapManualMarker: '輸入座標',
   },
   push: {
     title: '推播測試',

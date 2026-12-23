@@ -22,6 +22,7 @@ const mapError = ref<string | null>(null)
 let map: AMapMap | null = null
 let shopMarker: AMapMarker | null = null
 let meMarker: AMapMarker | null = null
+let manualMarker: AMapMarker | null = null
 
 const address1 = ref('')
 const address2 = ref('')
@@ -33,6 +34,10 @@ const geocodeError = ref<string | null>(null)
 const locating = ref(false)
 const current = ref<{ lat: number; lng: number; accuracy: number } | null>(null)
 const locateError = ref<string | null>(null)
+
+const manualLat = ref('')
+const manualLng = ref('')
+const manualPoint = ref<{ lat: number; lng: number } | null>(null)
 
 const distance = computed(() => {
   if (!geocodeResult.value || !current.value) {
@@ -81,6 +86,10 @@ function renderMarkers(): void {
     map.remove(meMarker)
     meMarker = null
   }
+  if (manualMarker) {
+    map.remove(manualMarker)
+    manualMarker = null
+  }
 
   const overlays: AMapMarker[] = []
 
@@ -102,13 +111,22 @@ function renderMarkers(): void {
     overlays.push(meMarker)
   }
 
+  if (manualPoint.value) {
+    manualMarker = new AMap.Marker({
+      position: [manualPoint.value.lng, manualPoint.value.lat],
+      title: t('locationTest.mapManualMarker'),
+      label: { content: t('locationTest.mapManualMarker'), direction: 'top' },
+    })
+    overlays.push(manualMarker)
+  }
+
   if (overlays.length > 0) {
     map.add(overlays)
     map.setFitView(overlays, false, [40, 40, 40, 40])
   }
 }
 
-watch([geocodeResult, current], renderMarkers)
+watch([geocodeResult, current, manualPoint], renderMarkers)
 
 async function geocode(): Promise<void> {
   if (!address1.value.trim()) {
@@ -171,6 +189,26 @@ function locate(): void {
     },
     { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
   )
+}
+
+/** 手输经纬度（GCJ-02，与高德底图一致），在地图上标出 */
+function locateManual(): void {
+  const lat = Number.parseFloat(manualLat.value.trim())
+  const lng = Number.parseFloat(manualLng.value.trim())
+
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    ElMessage.warning(t('locationTest.manualInvalid'))
+    return
+  }
+
+  manualPoint.value = { lat, lng }
 }
 </script>
 
@@ -324,6 +362,47 @@ function locate(): void {
       </el-descriptions>
 
       <p class="location-test__hint">{{ t('locationTest.browserOnly') }}</p>
+    </el-card>
+
+    <el-card class="location-test__card">
+      <h3 class="location-test__section">{{ t('locationTest.manualTitle') }}</h3>
+      <el-form label-position="top" @submit.prevent="locateManual">
+        <el-form-item :label="t('locationTest.lat')">
+          <el-input
+            v-model="manualLat"
+            data-testid="manual-lat"
+            placeholder="22.5431"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item :label="t('locationTest.lng')">
+          <el-input
+            v-model="manualLng"
+            data-testid="manual-lng"
+            placeholder="114.0579"
+            clearable
+          />
+        </el-form-item>
+        <el-button data-testid="manual-locate" @click="locateManual">
+          {{ t('locationTest.manualLocate') }}
+        </el-button>
+      </el-form>
+      <p class="location-test__hint">{{ t('locationTest.manualHint') }}</p>
+
+      <el-descriptions
+        v-if="manualPoint"
+        class="location-test__current"
+        :column="1"
+        border
+        data-testid="manual-point"
+      >
+        <el-descriptions-item :label="t('locationTest.currentLat')">
+          <span data-testid="manual-point-lat">{{ manualPoint.lat }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('locationTest.currentLng')">
+          <span data-testid="manual-point-lng">{{ manualPoint.lng }}</span>
+        </el-descriptions-item>
+      </el-descriptions>
     </el-card>
     </aside>
   </div>

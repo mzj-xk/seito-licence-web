@@ -142,4 +142,25 @@ describe('LocationTestView', () => {
 
     expect(wrapper.find('[data-testid="locate-error"]').exists()).toBe(true)
   })
+
+  it('手输经纬度后显示坐标点', async () => {
+    const wrapper = await mountView()
+    await wrapper.get('[data-testid="manual-lat"]').setValue('22.5431')
+    await wrapper.get('[data-testid="manual-lng"]').setValue('114.0579')
+    await wrapper.get('[data-testid="manual-locate"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="manual-point-lat"]').text()).toBe('22.5431')
+    expect(wrapper.get('[data-testid="manual-point-lng"]').text()).toBe('114.0579')
+  })
+
+  it('手输坐标非法时不显示坐标点', async () => {
+    const wrapper = await mountView()
+    await wrapper.get('[data-testid="manual-lat"]').setValue('abc')
+    await wrapper.get('[data-testid="manual-lng"]').setValue('200')
+    await wrapper.get('[data-testid="manual-locate"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="manual-point"]').exists()).toBe(false)
+  })
 })

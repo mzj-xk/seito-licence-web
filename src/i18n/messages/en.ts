@@ -509,6 +509,11 @@ export const en: MessageSchema = {
     mapMeMarker: 'Me',
     distanceLabel: 'Straight-line distance to shop',
     distanceValue: '{meters} m',
+    manualTitle: 'Locate by coordinates',
+    manualLocate: 'Pin on map',
+    manualInvalid: 'Invalid coordinates (lat -90..90, lng -180..180)',
+    manualHint: 'Enter lat/lng (GCJ-02, same as the Amap basemap) to pin the point on the map.',
+    mapManualMarker: 'Manual point',
   },
   push: {
     title: 'Push test',
