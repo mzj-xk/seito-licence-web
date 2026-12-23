@@ -20,6 +20,8 @@ export interface ShopDetail extends ShopSummary {
   client: ClientRef
   lat: number | null
   lng: number | null
+  /** 坐标的坐标系（与 staff-status 请求的 coordSystem 对齐）；没有坐标时为 null */
+  coordSystem: 'GCJ02' | 'WGS84' | null
   broadbandCompany: string | null
   broadbandExpiry: string | null
   fixedIp: boolean

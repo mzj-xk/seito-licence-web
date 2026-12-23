@@ -31,6 +31,7 @@ const detail: ShopDetail = {
   client: { clientCode: 'C001', name: '稻香集團' },
   lat: 22.2988,
   lng: 114.1722,
+  coordSystem: 'GCJ02',
   broadbandCompany: 'HKT',
   broadbandExpiry: '2027-03-31T00:00:00.000Z',
   fixedIp: true,
