@@ -110,6 +110,12 @@ const router = createRouter({
       meta: { titleKey: 'parts.form.editTitle' } satisfies AppRouteMeta,
     },
     {
+      path: '/charge-rates',
+      name: 'charge-rate-list',
+      component: () => import('@/views/ChargeRateView.vue'),
+      meta: { titleKey: 'chargeRate.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/database',
       name: 'db-browser',
       component: () => import('@/views/DbBrowserView.vue'),

@@ -27,6 +27,9 @@ const auth = useAuthStore()
 /** 登录页等独立页面不渲染顶栏 */
 const showChrome = computed(() => readChrome(route.meta))
 
+/** 数据库导航暂时屏蔽；路由本身保留，直接访问 /database 仍可用 */
+const SHOW_DATABASE_NAV = false
+
 const initials = computed(
   () => auth.staff?.initials ?? auth.staff?.name.slice(0, 1) ?? '',
 )
@@ -123,13 +126,16 @@ const elLocale = computed(() => {
             <RouterLink :to="{ name: 'part-list' }">
               {{ t('nav.parts') }}
             </RouterLink>
+            <RouterLink :to="{ name: 'charge-rate-list' }">
+              {{ t('nav.chargeRate') }}
+            </RouterLink>
             <RouterLink :to="{ name: 'location-test' }">
               {{ t('nav.locationTest') }}
             </RouterLink>
             <RouterLink :to="{ name: 'push-test' }">
               {{ t('nav.push') }}
             </RouterLink>
-            <RouterLink :to="{ name: 'db-browser' }">
+            <RouterLink v-if="SHOW_DATABASE_NAV" :to="{ name: 'db-browser' }">
               {{ t('nav.database') }}
             </RouterLink>
           </nav>
