@@ -53,6 +53,7 @@ export const zhCN = {
     database: '数据库',
     push: '推送测试',
     locationTest: '定位测试',
+    shopLocations: '门店坐标',
   },
   banner: {
     internalOnly: '本网页为内部调试版本 · 仅供内部调试使用，不作为正式用途',
@@ -633,6 +634,23 @@ export const zhCN = {
     rateLimited: '操作太频繁，请稍后再试',
     server: '服务异常，请稍后重试',
   },
+  shopLocations: {
+    title: '门店坐标',
+    subtitle: '门店坐标缓存（li_app_shop_location）：到场校验或调试查询时由地址 geocode 写入，地址变化会重新定位',
+    empty: '暂无缓存的门店坐标',
+    columns: {
+      shopCode: '门店编号',
+      shopName: '门店名称',
+      address: '地址',
+      lat: '纬度',
+      lng: '经度',
+      coordSystem: '坐标系',
+      accuracy: '精度',
+      addressHash: '地址哈希',
+      updatedAt: '更新时间',
+    },
+  },
+
   notFound: {
     title: '页面不存在',
     description: '找不到这个页面',

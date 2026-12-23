@@ -55,6 +55,7 @@ export const en: MessageSchema = {
     database: 'Database',
     push: 'Push test',
     locationTest: 'Location test',
+    shopLocations: 'Shop locations',
   },
   banner: {
     internalOnly:
@@ -637,6 +638,23 @@ export const en: MessageSchema = {
     rateLimited: 'Too many requests. Try again later.',
     server: 'Server error. Please try again later.',
   },
+  shopLocations: {
+    title: 'Shop locations',
+    subtitle: 'Cached shop coordinates (li_app_shop_location), geocoded from the shop address on first arrival check or debug lookup; the address changing triggers a fresh geocode',
+    empty: 'No cached shop coordinates yet',
+    columns: {
+      shopCode: 'Shop code',
+      shopName: 'Shop name',
+      address: 'Address',
+      lat: 'Latitude',
+      lng: 'Longitude',
+      coordSystem: 'Coordinate system',
+      accuracy: 'Accuracy',
+      addressHash: 'Address hash',
+      updatedAt: 'Updated at',
+    },
+  },
+
   notFound: {
     title: 'Page not found',
     description: 'This page does not exist.',

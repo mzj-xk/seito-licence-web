@@ -49,3 +49,16 @@ export interface ShopRef {
   lat: number | null
   lng: number | null
 }
+
+/** 门店坐标缓存行（li_app_shop_location，带门店名与地址） */
+export interface ShopLocationRow {
+  shopCode: string
+  shopName: string | null
+  address: string | null
+  lat: number
+  lng: number
+  coordSystem: string
+  accuracy: string | null
+  addressHash: string
+  updatedAt: string
+}

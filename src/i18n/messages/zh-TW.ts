@@ -55,6 +55,7 @@ export const zhTW: MessageSchema = {
     database: '資料庫',
     push: '推播測試',
     locationTest: '定位測試',
+    shopLocations: '門店坐標',
   },
   banner: {
     internalOnly: '本網頁為內部除錯版本 · 僅供內部除錯使用，不作為正式用途',
@@ -635,6 +636,23 @@ export const zhTW: MessageSchema = {
     rateLimited: '操作過於頻繁，請稍後再試',
     server: '服務異常，請稍後重試',
   },
+  shopLocations: {
+    title: '門店坐標',
+    subtitle: '門店坐標緩存（li_app_shop_location）：到場校驗或調試查詢時由地址 geocode 寫入，地址變更會重新定位',
+    empty: '暫無緩存的門店坐標',
+    columns: {
+      shopCode: '門店編號',
+      shopName: '門店名稱',
+      address: '地址',
+      lat: '緯度',
+      lng: '經度',
+      coordSystem: '坐標系',
+      accuracy: '精度',
+      addressHash: '地址哈希',
+      updatedAt: '更新時間',
+    },
+  },
+
   notFound: {
     title: '頁面不存在',
     description: '找不到這個頁面',
