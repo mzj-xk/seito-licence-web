@@ -54,6 +54,7 @@ export const zhCN = {
     push: '推送测试',
     locationTest: '定位测试',
     signatureTest: '签名测试',
+    deliveryTest: '交付测试',
     shopLocations: '门店坐标',
   },
   banner: {
@@ -673,6 +674,27 @@ export const zhCN = {
     uploadFailed: '签名上传失败，请检查登录状态与后端服务',
     resultTitle: '上传结果',
     resultHint: '签名已作为 PNG 上传，数据库只存这个 URL（li_app_signature.imageUrl）',
+  },
+
+  deliveryTest: {
+    title: '交付测试',
+    subtitle: '生成电子工单 JPG（服务端渲染）并生成客户扫码下载的二维码，手机扫码即可下载',
+    srNo: 'SR 单号',
+    srPlaceholder: 'SR999001',
+    generateDocument: '生成电子工单',
+    generating: '生成中…',
+    createQr: '生成二维码',
+    creating: '生成中…',
+    srRequired: '请输入 SR 单号',
+    documentReady: '电子工单已生成',
+    failed: '操作失败（{code}）',
+    documentTitle: '电子工单',
+    documentSize: '文件大小',
+    sizeKb: '{kb} KB',
+    generatedAt: '生成时间',
+    qrTitle: '下载二维码',
+    qrHint: '用手机相机/微信扫码打开链接即可下载 JPG（链接默认 7 天有效）',
+    expiresAt: '链接有效期至 {time}',
   },
 
   notFound: {

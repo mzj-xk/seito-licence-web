@@ -135,6 +135,9 @@ const elLocale = computed(() => {
             <RouterLink :to="{ name: 'signature-test' }">
               {{ t('nav.signatureTest') }}
             </RouterLink>
+            <RouterLink :to="{ name: 'delivery-test' }">
+              {{ t('nav.deliveryTest') }}
+            </RouterLink>
             <RouterLink :to="{ name: 'shop-location-list' }">
               {{ t('nav.shopLocations') }}
             </RouterLink>

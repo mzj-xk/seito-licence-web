@@ -56,6 +56,7 @@ export const zhTW: MessageSchema = {
     push: '推播測試',
     locationTest: '定位測試',
     signatureTest: '簽名測試',
+    deliveryTest: '交付測試',
     shopLocations: '門店坐標',
   },
   banner: {
@@ -675,6 +676,27 @@ export const zhTW: MessageSchema = {
     uploadFailed: '簽名上傳失敗，請檢查登入狀態與後端服務',
     resultTitle: '上傳結果',
     resultHint: '簽名已作為 PNG 上傳，資料庫只存這個 URL（li_app_signature.imageUrl）',
+  },
+
+  deliveryTest: {
+    title: '交付測試',
+    subtitle: '生成電子維修單 JPG（伺服器渲染）並生成客戶掃碼下載的二維碼，手機掃碼即可下載',
+    srNo: 'SR 單號',
+    srPlaceholder: 'SR999001',
+    generateDocument: '生成電子維修單',
+    generating: '生成中…',
+    createQr: '生成二維碼',
+    creating: '生成中…',
+    srRequired: '請輸入 SR 單號',
+    documentReady: '電子維修單已生成',
+    failed: '操作失敗（{code}）',
+    documentTitle: '電子維修單',
+    documentSize: '檔案大小',
+    sizeKb: '{kb} KB',
+    generatedAt: '生成時間',
+    qrTitle: '下載二維碼',
+    qrHint: '用手機相機/微信掃碼開啟連結即可下載 JPG（連結預設 7 天有效）',
+    expiresAt: '連結有效期至 {time}',
   },
 
   notFound: {

@@ -56,6 +56,7 @@ export const en: MessageSchema = {
     push: 'Push',
     locationTest: 'Location',
     signatureTest: 'Signature',
+    deliveryTest: 'Delivery',
     shopLocations: 'Shop coords',
   },
   banner: {
@@ -677,6 +678,27 @@ export const en: MessageSchema = {
     uploadFailed: 'Upload failed, check the session and backend',
     resultTitle: 'Upload result',
     resultHint: 'The signature was uploaded as PNG; the database only stores this URL (li_app_signature.imageUrl)',
+  },
+
+  deliveryTest: {
+    title: 'Delivery test',
+    subtitle: 'Generate the electronic work order JPG (server-rendered) and a QR code for the customer to download it',
+    srNo: 'SR number',
+    srPlaceholder: 'SR999001',
+    generateDocument: 'Generate document',
+    generating: 'Generating…',
+    createQr: 'Create QR code',
+    creating: 'Creating…',
+    srRequired: 'Enter an SR number',
+    documentReady: 'Document generated',
+    failed: 'Request failed ({code})',
+    documentTitle: 'Document',
+    documentSize: 'File size',
+    sizeKb: '{kb} KB',
+    generatedAt: 'Generated at',
+    qrTitle: 'Download QR code',
+    qrHint: 'Scan with a phone camera / WeChat to download the JPG (link valid for 7 days)',
+    expiresAt: 'Link valid until {time}',
   },
 
   notFound: {
