@@ -80,6 +80,12 @@ const router = createRouter({
       meta: { titleKey: 'locationTest.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/signature-test',
+      name: 'signature-test',
+      component: () => import('@/views/SignatureTestView.vue'),
+      meta: { titleKey: 'signatureTest.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/push-test',
       name: 'push-test',
       component: () => import('@/views/PushTestView.vue'),

@@ -132,6 +132,9 @@ const elLocale = computed(() => {
             <RouterLink :to="{ name: 'location-test' }">
               {{ t('nav.locationTest') }}
             </RouterLink>
+            <RouterLink :to="{ name: 'signature-test' }">
+              {{ t('nav.signatureTest') }}
+            </RouterLink>
             <RouterLink :to="{ name: 'shop-location-list' }">
               {{ t('nav.shopLocations') }}
             </RouterLink>
@@ -211,7 +214,7 @@ const elLocale = computed(() => {
 
 .app-header__inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
@@ -224,7 +227,7 @@ const elLocale = computed(() => {
 .app-header__left {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px 24px;
   min-width: 0;
@@ -232,6 +235,7 @@ const elLocale = computed(() => {
 
 .app-header__right {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 12px;
 }
@@ -289,8 +293,15 @@ const elLocale = computed(() => {
 
 .app-nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.app-nav::-webkit-scrollbar {
+  display: none;
 }
 
 /* 导航做成胶囊，选中态用淡色底而非下划线（更接近 Apple 的分段控件） */

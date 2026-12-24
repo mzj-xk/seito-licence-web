@@ -49,13 +49,14 @@ export const en: MessageSchema = {
   },
   nav: {
     jobs: 'Jobs',
-    clients: 'Clients & Shops',
+    clients: 'Clients',
     parts: 'Parts',
     chargeRate: 'Charge rates',
     database: 'Database',
-    push: 'Push test',
-    locationTest: 'Location test',
-    shopLocations: 'Shop locations',
+    push: 'Push',
+    locationTest: 'Location',
+    signatureTest: 'Signature',
+    shopLocations: 'Shop coords',
   },
   banner: {
     internalOnly:
@@ -658,6 +659,24 @@ export const en: MessageSchema = {
       addressHash: 'Address hash',
       updatedAt: 'Updated at',
     },
+  },
+
+  signatureTest: {
+    title: 'Signature test',
+    subtitle: 'Simulates PRD P21 customer signature: draw on the canvas, export PNG, upload via POST /api/uploads to verify the capture and upload chain',
+    shopLabel: 'Simulated shop',
+    addressLabel: 'Address',
+    shopMissing: 'Failed to load shop',
+    canvasTitle: 'Customer signature',
+    canvasHint: 'Sign inside the dashed box with a mouse or touch (the real app uses a Canvas pad)',
+    clear: 'Clear and re-sign',
+    save: 'Save signature',
+    saving: 'Uploading…',
+    empty: 'Please sign in the box first',
+    exportFailed: 'Failed to export the signature, try again',
+    uploadFailed: 'Upload failed, check the session and backend',
+    resultTitle: 'Upload result',
+    resultHint: 'The signature was uploaded as PNG; the database only stores this URL (li_app_signature.imageUrl)',
   },
 
   notFound: {

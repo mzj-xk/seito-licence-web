@@ -53,6 +53,7 @@ export const zhCN = {
     database: '数据库',
     push: '推送测试',
     locationTest: '定位测试',
+    signatureTest: '签名测试',
     shopLocations: '门店坐标',
   },
   banner: {
@@ -654,6 +655,24 @@ export const zhCN = {
       addressHash: '地址哈希',
       updatedAt: '更新时间',
     },
+  },
+
+  signatureTest: {
+    title: '签名测试',
+    subtitle: '模拟 PRD P21 客户签名：在画布上手写 → 导出 PNG → 走 POST /api/uploads，验证签名采集与上传链路',
+    shopLabel: '模拟门店',
+    addressLabel: '地址',
+    shopMissing: '门店资料加载失败',
+    canvasTitle: '客户签名',
+    canvasHint: '用鼠标或触控在虚线框内签名（真实 App 是 Canvas 手写板）',
+    clear: '清除重签',
+    save: '保存签名',
+    saving: '上传中…',
+    empty: '请先在框内签名',
+    exportFailed: '签名导出失败，请重试',
+    uploadFailed: '签名上传失败，请检查登录状态与后端服务',
+    resultTitle: '上传结果',
+    resultHint: '签名已作为 PNG 上传，数据库只存这个 URL（li_app_signature.imageUrl）',
   },
 
   notFound: {

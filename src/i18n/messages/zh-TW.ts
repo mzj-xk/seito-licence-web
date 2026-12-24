@@ -55,6 +55,7 @@ export const zhTW: MessageSchema = {
     database: '資料庫',
     push: '推播測試',
     locationTest: '定位測試',
+    signatureTest: '簽名測試',
     shopLocations: '門店坐標',
   },
   banner: {
@@ -656,6 +657,24 @@ export const zhTW: MessageSchema = {
       addressHash: '地址哈希',
       updatedAt: '更新時間',
     },
+  },
+
+  signatureTest: {
+    title: '簽名測試',
+    subtitle: '模擬 PRD P21 客戶簽名：在畫布上手寫 → 匯出 PNG → 走 POST /api/uploads，驗證簽名採集與上傳鏈路',
+    shopLabel: '模擬門店',
+    addressLabel: '地址',
+    shopMissing: '門店資料載入失敗',
+    canvasTitle: '客戶簽名',
+    canvasHint: '用滑鼠或觸控在虛線框內簽名（真實 App 是 Canvas 手寫板）',
+    clear: '清除重簽',
+    save: '儲存簽名',
+    saving: '上傳中…',
+    empty: '請先在框內簽名',
+    exportFailed: '簽名匯出失敗，請重試',
+    uploadFailed: '簽名上傳失敗，請檢查登入狀態與後端服務',
+    resultTitle: '上傳結果',
+    resultHint: '簽名已作為 PNG 上傳，資料庫只存這個 URL（li_app_signature.imageUrl）',
   },
 
   notFound: {
