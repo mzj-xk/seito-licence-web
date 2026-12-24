@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import QRCode from 'qrcode'
@@ -9,9 +9,11 @@ import { errorCodeOf } from '@/api/http'
 const { t, d } = useI18n()
 
 const srNo = ref('SR999001')
+const blank = ref(true)
 const generating = ref(false)
 const creating = ref(false)
 const documentInfo = ref<{ sizeBytes: number; generatedAt: string } | null>(null)
+const previewUrl = ref<string | null>(null)
 const qrDataUrl = ref<string | null>(null)
 const downloadUrl = ref<string | null>(null)
 const expiresAt = ref<string | null>(null)
@@ -20,6 +22,15 @@ const errorCode = ref<number | null>(null)
 function normalize(): string {
   return srNo.value.trim().toUpperCase()
 }
+
+function resetPreview(): void {
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+    previewUrl.value = null
+  }
+}
+
+onUnmounted(resetPreview)
 
 async function generateDocument(): Promise<void> {
   const number = normalize()
@@ -31,13 +42,17 @@ async function generateDocument(): Promise<void> {
 
   generating.value = true
   errorCode.value = null
+  resetPreview()
 
   try {
-    const result = await deliveryApi.generateDocument(number, { blank: true })
+    const result = await deliveryApi.generateDocument(number, {
+      blank: blank.value,
+    })
     documentInfo.value = {
       sizeBytes: result.sizeBytes,
       generatedAt: result.generatedAt,
     }
+    previewUrl.value = URL.createObjectURL(await deliveryApi.fetchDocument(number))
     ElMessage.success(t('deliveryTest.documentReady'))
   } catch (error) {
     errorCode.value = errorCodeOf(error) ?? 0
@@ -89,22 +104,18 @@ async function createQr(): Promise<void> {
             clearable
           />
         </el-form-item>
+        <el-form-item>
+          <el-checkbox v-model="blank" data-testid="blank-template">
+            {{ t('deliveryTest.blankTemplate') }}
+          </el-checkbox>
+        </el-form-item>
       </el-form>
 
       <div class="delivery-test__actions">
-        <el-button
-          :loading="generating"
-          data-testid="generate-document"
-          @click="generateDocument"
-        >
+        <el-button :loading="generating" data-testid="generate-document" @click="generateDocument">
           {{ generating ? t('deliveryTest.generating') : t('deliveryTest.generateDocument') }}
         </el-button>
-        <el-button
-          type="primary"
-          :loading="creating"
-          data-testid="create-qr"
-          @click="createQr"
-        >
+        <el-button type="primary" :loading="creating" data-testid="create-qr" @click="createQr">
           {{ creating ? t('deliveryTest.creating') : t('deliveryTest.createQr') }}
         </el-button>
       </div>
@@ -117,6 +128,16 @@ async function createQr(): Promise<void> {
         :title="t('deliveryTest.failed', { code: errorCode })"
         data-testid="delivery-error"
       />
+
+      <template v-if="previewUrl">
+        <h2 class="delivery-test__section">{{ t('deliveryTest.previewTitle') }}</h2>
+        <img
+          class="delivery-test__preview"
+          :src="previewUrl"
+          :alt="t('deliveryTest.previewTitle')"
+          data-testid="document-preview"
+        />
+      </template>
 
       <template v-if="documentInfo">
         <h2 class="delivery-test__section">{{ t('deliveryTest.documentTitle') }}</h2>
@@ -188,6 +209,15 @@ async function createQr(): Promise<void> {
 
 .delivery-test__alert {
   margin-bottom: 12px;
+}
+
+.delivery-test__preview {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  background: #fff;
 }
 
 .delivery-test__qr {

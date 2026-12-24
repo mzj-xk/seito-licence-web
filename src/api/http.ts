@@ -1,7 +1,4 @@
-import axios, {
-  type AxiosRequestConfig,
-  type InternalAxiosRequestConfig,
-} from 'axios'
+import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/stores/auth'
 
 export const OK_CODE = 200000
@@ -56,9 +53,7 @@ const client = axios.create({
  * 登录后为每个请求带上 token。
  * 后端当前还不校验，先带上是为了 SessionGuard 上线时前端无需再改。
  */
-export function applyAuthHeader(
-  config: InternalAxiosRequestConfig,
-): InternalAxiosRequestConfig {
+export function applyAuthHeader(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
   const token = useAuthStore().token
 
   if (token) {
@@ -70,12 +65,7 @@ export function applyAuthHeader(
 
 client.interceptors.request.use(applyAuthHeader)
 
-function fail(
-  code: number,
-  message: string,
-  traceId?: string,
-  details?: unknown,
-): never {
+function fail(code: number, message: string, traceId?: string, details?: unknown): never {
   if (SESSION_INVALID_CODES.has(code)) {
     unauthorizedHandler?.()
   }
@@ -115,10 +105,13 @@ async function request<T>(config: AxiosRequestConfig): Promise<T> {
 export const http = {
   get: <T>(url: string, params?: Record<string, unknown>): Promise<T> =>
     request<T>({ method: 'GET', url, params }),
-  post: <T>(url: string, data?: unknown): Promise<T> =>
-    request<T>({ method: 'POST', url, data }),
-  patch: <T>(url: string, data?: unknown): Promise<T> =>
-    request<T>({ method: 'PATCH', url, data }),
+  /** 二进制响应（如 JPG 预览），不套业务信封 */
+  getBlob: async (url: string): Promise<Blob> => {
+    const response = await client.get<Blob>(url, { responseType: 'blob' })
+    return response.data
+  },
+  post: <T>(url: string, data?: unknown): Promise<T> => request<T>({ method: 'POST', url, data }),
+  patch: <T>(url: string, data?: unknown): Promise<T> => request<T>({ method: 'PATCH', url, data }),
   delete: <T>(url: string): Promise<T> => request<T>({ method: 'DELETE', url }),
   postForm: <T>(url: string, form: FormData): Promise<T> =>
     request<T>({ method: 'POST', url, data: form }),

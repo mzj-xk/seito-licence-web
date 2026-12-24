@@ -38,7 +38,8 @@ export const en: MessageSchema = {
     resendIn: 'Resend in {seconds}s',
     changeStaff: 'Change staff ID',
     sessionActiveTitle: 'Already signed in elsewhere',
-    sessionActiveBody: 'Staff ID {staffId} is already signed in on another device. Continuing will sign that device out. Continue?',
+    sessionActiveBody:
+      'Staff ID {staffId} is already signed in on another device. Continuing will sign that device out. Continue?',
     forceSignIn: 'Sign in anyway',
   },
   auth: {
@@ -253,7 +254,8 @@ export const en: MessageSchema = {
     },
     form: {
       title: 'New job',
-      webOnlyNotice: 'Job writes are for the Web debug tool only. The app must not call them, and no WebSocket events are emitted for create, reassign or status changes.',
+      webOnlyNotice:
+        'Job writes are for the Web debug tool only. The app must not call them, and no WebSocket events are emitted for create, reassign or status changes.',
       shop: 'Shop',
       shopPlaceholder: 'Select a shop',
       jobType: 'Job category',
@@ -330,7 +332,8 @@ export const en: MessageSchema = {
   parts: {
     list: {
       title: 'Parts',
-      subtitle: 'A part can fit multiple device models; pick a model to filter compatible parts. Sorted by minimum stock.',
+      subtitle:
+        'A part can fit multiple device models; pick a model to filter compatible parts. Sorted by minimum stock.',
       create: 'New part',
       searchPlaceholder: 'Search by code, Chinese or English name',
       models: 'Compatible models',
@@ -501,11 +504,14 @@ export const en: MessageSchema = {
     permissionDenied: 'Location permission denied; allow it in browser settings',
     positionUnavailable: 'Position unavailable; check GPS/network or system location services',
     locateTimeout: 'Location timed out; retry in a place with better signal',
-    locateDevHint: 'If it keeps timing out, set a mock position in Chrome DevTools → Sensors → Location; browser geolocation relies on system/Google services, which may be unavailable in mainland China.',
+    locateDevHint:
+      'If it keeps timing out, set a mock position in Chrome DevTools → Sensors → Location; browser geolocation relies on system/Google services, which may be unavailable in mainland China.',
     geolocationUnsupported: 'This browser does not support geolocation',
-    browserOnly: 'Browser location needs no AMap key; only backend geocode needs the Web service key.',
+    browserOnly:
+      'Browser location needs no AMap key; only backend geocode needs the Web service key.',
     mapTitle: 'Map preview',
-    mapKeyMissing: 'VITE_AMAP_JS_KEY is not configured; the map is hidden, other features still work.',
+    mapKeyMissing:
+      'VITE_AMAP_JS_KEY is not configured; the map is hidden, other features still work.',
     mapLoadFailed: 'AMap failed to load; check the key, security code and domain whitelist.',
     mapShopMarker: 'Shop',
     mapMeMarker: 'Me',
@@ -520,7 +526,8 @@ export const en: MessageSchema = {
   push: {
     title: 'Push test',
     subtitle: 'Verify Firebase Cloud Messaging end to end (send to yourself)',
-    requirement: 'Requires HTTPS or localhost, notification permission, a Firebase Web Push key (VITE_FIREBASE_VAPID_KEY), and network access to Google.',
+    requirement:
+      'Requires HTTPS or localhost, notification permission, a Firebase Web Push key (VITE_FIREBASE_VAPID_KEY), and network access to Google.',
     supported: 'Browser support',
     vapid: 'VAPID key',
     configured: 'Configured',
@@ -647,7 +654,8 @@ export const en: MessageSchema = {
   },
   shopLocations: {
     title: 'Shop locations',
-    subtitle: 'Cached shop coordinates (li_app_shop_location), geocoded from the shop address on first arrival check or debug lookup; the address changing triggers a fresh geocode',
+    subtitle:
+      'Cached shop coordinates (li_app_shop_location), geocoded from the shop address on first arrival check or debug lookup; the address changing triggers a fresh geocode',
     empty: 'No cached shop coordinates yet',
     columns: {
       shopCode: 'Shop code',
@@ -664,7 +672,8 @@ export const en: MessageSchema = {
 
   signatureTest: {
     title: 'Signature test',
-    subtitle: 'Simulates PRD P21 customer signature: draw on the canvas, export PNG, upload via POST /api/uploads to verify the capture and upload chain',
+    subtitle:
+      'Simulates PRD P21 customer signature: draw on the canvas, export PNG, upload via POST /api/uploads to verify the capture and upload chain',
     shopLabel: 'Simulated shop',
     addressLabel: 'Address',
     shopMissing: 'Failed to load shop',
@@ -677,12 +686,14 @@ export const en: MessageSchema = {
     exportFailed: 'Failed to export the signature, try again',
     uploadFailed: 'Upload failed, check the session and backend',
     resultTitle: 'Upload result',
-    resultHint: 'The signature was uploaded as PNG; the database only stores this URL (li_app_signature.imageUrl)',
+    resultHint:
+      'The signature was uploaded as PNG; the database only stores this URL (li_app_signature.imageUrl)',
   },
 
   deliveryTest: {
     title: 'Delivery test',
-    subtitle: 'Generate the electronic work order JPG (server-rendered) and a QR code for the customer to download it',
+    subtitle:
+      'Generate the electronic work order JPG (server-rendered) and a QR code for the customer to download it',
     srNo: 'SR number',
     srPlaceholder: 'SR999001',
     generateDocument: 'Generate document',
@@ -691,6 +702,8 @@ export const en: MessageSchema = {
     creating: 'Creating…',
     srRequired: 'Enter an SR number',
     documentReady: 'Document generated',
+    blankTemplate: 'Blank template (layout check)',
+    previewTitle: 'Document preview',
     failed: 'Request failed ({code})',
     documentTitle: 'Document',
     documentSize: 'File size',

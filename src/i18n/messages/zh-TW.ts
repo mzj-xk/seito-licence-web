@@ -252,7 +252,8 @@ export const zhTW: MessageSchema = {
     },
     form: {
       title: '新增工單',
-      webOnlyNotice: '工單寫入只供 Web 測試使用，App 端不得呼叫；建立、改派、改狀態都不會推送 WebSocket 事件。',
+      webOnlyNotice:
+        '工單寫入只供 Web 測試使用，App 端不得呼叫；建立、改派、改狀態都不會推送 WebSocket 事件。',
       shop: '門店',
       shopPlaceholder: '請選擇門店',
       jobType: '工單類別',
@@ -500,7 +501,8 @@ export const zhTW: MessageSchema = {
     permissionDenied: '定位權限被拒絕，請在瀏覽器設定中允許',
     positionUnavailable: '無法取得位置，請檢查 GPS/網路或系統定位服務',
     locateTimeout: '定位逾時，請到訊號更好的位置重試',
-    locateDevHint: '一直逾時可在 Chrome DevTools → Sensors → Location 設定模擬座標；瀏覽器定位依賴系統/Google 定位服務，大陸網路可能不可用。',
+    locateDevHint:
+      '一直逾時可在 Chrome DevTools → Sensors → Location 設定模擬座標；瀏覽器定位依賴系統/Google 定位服務，大陸網路可能不可用。',
     geolocationUnsupported: '目前瀏覽器不支援定位',
     browserOnly: '瀏覽器定位不需要高德 Key；只有後端 geocode 需要 Web 服務 Key。',
     mapTitle: '地圖預覽',
@@ -519,7 +521,8 @@ export const zhTW: MessageSchema = {
   push: {
     title: '推播測試',
     subtitle: '用 Firebase Cloud Messaging 驗證「自己發、自己收」',
-    requirement: '需要 HTTPS 或 localhost、瀏覽器通知權限，以及 Firebase 的 Web 推送憑證（VITE_FIREBASE_VAPID_KEY）；本機網絡必須能連到 Google。',
+    requirement:
+      '需要 HTTPS 或 localhost、瀏覽器通知權限，以及 Firebase 的 Web 推送憑證（VITE_FIREBASE_VAPID_KEY）；本機網絡必須能連到 Google。',
     supported: '瀏覽器支援',
     vapid: 'VAPID 憑證',
     configured: '已設定',
@@ -645,7 +648,8 @@ export const zhTW: MessageSchema = {
   },
   shopLocations: {
     title: '門店坐標',
-    subtitle: '門店坐標緩存（li_app_shop_location）：到場校驗或調試查詢時由地址 geocode 寫入，地址變更會重新定位',
+    subtitle:
+      '門店坐標緩存（li_app_shop_location）：到場校驗或調試查詢時由地址 geocode 寫入，地址變更會重新定位',
     empty: '暫無緩存的門店坐標',
     columns: {
       shopCode: '門店編號',
@@ -662,7 +666,8 @@ export const zhTW: MessageSchema = {
 
   signatureTest: {
     title: '簽名測試',
-    subtitle: '模擬 PRD P21 客戶簽名：在畫布上手寫 → 匯出 PNG → 走 POST /api/uploads，驗證簽名採集與上傳鏈路',
+    subtitle:
+      '模擬 PRD P21 客戶簽名：在畫布上手寫 → 匯出 PNG → 走 POST /api/uploads，驗證簽名採集與上傳鏈路',
     shopLabel: '模擬門店',
     addressLabel: '地址',
     shopMissing: '門店資料載入失敗',
@@ -689,6 +694,8 @@ export const zhTW: MessageSchema = {
     creating: '生成中…',
     srRequired: '請輸入 SR 單號',
     documentReady: '電子維修單已生成',
+    blankTemplate: '空白模板（校對版面）',
+    previewTitle: '維修單預覽',
     failed: '操作失敗（{code}）',
     documentTitle: '電子維修單',
     documentSize: '檔案大小',

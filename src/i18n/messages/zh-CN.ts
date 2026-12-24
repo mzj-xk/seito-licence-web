@@ -250,7 +250,8 @@ export const zhCN = {
     },
     form: {
       title: '新建工单',
-      webOnlyNotice: '工单写入只供 Web 测试使用，App 端不得调用；创建、改派、改状态都不会推送 WebSocket 事件。',
+      webOnlyNotice:
+        '工单写入只供 Web 测试使用，App 端不得调用；创建、改派、改状态都不会推送 WebSocket 事件。',
       shop: '门店',
       shopPlaceholder: '请选择门店',
       jobType: '工单类别',
@@ -498,7 +499,8 @@ export const zhCN = {
     permissionDenied: '定位权限被拒绝，请在浏览器设置中允许',
     positionUnavailable: '无法获取位置，请检查 GPS/网络或系统定位服务',
     locateTimeout: '定位超时，请到信号更好的位置重试',
-    locateDevHint: '一直超时可在 Chrome DevTools → Sensors → Location 设置模拟坐标；浏览器定位依赖系统/Google 定位服务，大陆网络可能不可用。',
+    locateDevHint:
+      '一直超时可在 Chrome DevTools → Sensors → Location 设置模拟坐标；浏览器定位依赖系统/Google 定位服务，大陆网络可能不可用。',
     geolocationUnsupported: '当前浏览器不支持定位',
     browserOnly: '浏览器定位不需要高德 Key；只有后端 geocode 需要 Web 服务 Key。',
     mapTitle: '地图预览',
@@ -517,7 +519,8 @@ export const zhCN = {
   push: {
     title: '推送测试',
     subtitle: '用 Firebase Cloud Messaging 验证「自己发、自己收」',
-    requirement: '需要 HTTPS 或 localhost、浏览器通知权限，以及 Firebase 的 Web 推送证书（VITE_FIREBASE_VAPID_KEY）；本机网络必须能连到 Google。',
+    requirement:
+      '需要 HTTPS 或 localhost、浏览器通知权限，以及 Firebase 的 Web 推送证书（VITE_FIREBASE_VAPID_KEY）；本机网络必须能连到 Google。',
     supported: '浏览器支持',
     vapid: 'VAPID 证书',
     configured: '已配置',
@@ -643,7 +646,8 @@ export const zhCN = {
   },
   shopLocations: {
     title: '门店坐标',
-    subtitle: '门店坐标缓存（li_app_shop_location）：到场校验或调试查询时由地址 geocode 写入，地址变化会重新定位',
+    subtitle:
+      '门店坐标缓存（li_app_shop_location）：到场校验或调试查询时由地址 geocode 写入，地址变化会重新定位',
     empty: '暂无缓存的门店坐标',
     columns: {
       shopCode: '门店编号',
@@ -660,7 +664,8 @@ export const zhCN = {
 
   signatureTest: {
     title: '签名测试',
-    subtitle: '模拟 PRD P21 客户签名：在画布上手写 → 导出 PNG → 走 POST /api/uploads，验证签名采集与上传链路',
+    subtitle:
+      '模拟 PRD P21 客户签名：在画布上手写 → 导出 PNG → 走 POST /api/uploads，验证签名采集与上传链路',
     shopLabel: '模拟门店',
     addressLabel: '地址',
     shopMissing: '门店资料加载失败',
@@ -687,6 +692,8 @@ export const zhCN = {
     creating: '生成中…',
     srRequired: '请输入 SR 单号',
     documentReady: '电子工单已生成',
+    blankTemplate: '空白模板（校对版面）',
+    previewTitle: '维修单预览',
     failed: '操作失败（{code}）',
     documentTitle: '电子工单',
     documentSize: '文件大小',
