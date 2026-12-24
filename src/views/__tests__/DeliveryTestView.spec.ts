@@ -50,7 +50,9 @@ describe('DeliveryTestView', () => {
     await wrapper.get('[data-testid="generate-document"]').trigger('click')
     await flushPromises()
 
-    expect(deliveryApi.generateDocument).toHaveBeenCalledWith('SR999001')
+    expect(deliveryApi.generateDocument).toHaveBeenCalledWith('SR999001', {
+      blank: true,
+    })
     expect(wrapper.get('[data-testid="document-info"]').text()).toContain(
       '84 KB',
     )

@@ -33,7 +33,7 @@ async function generateDocument(): Promise<void> {
   errorCode.value = null
 
   try {
-    const result = await deliveryApi.generateDocument(number)
+    const result = await deliveryApi.generateDocument(number, { blank: true })
     documentInfo.value = {
       sizeBytes: result.sizeBytes,
       generatedAt: result.generatedAt,
