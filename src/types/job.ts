@@ -11,7 +11,11 @@ export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
 /** 历史工单：已关闭 + 跟进中 */
 export type HistoryJobStatus = Extract<JobStatus, 'CLOSED' | 'FOLLOWING'>
 
-export type JobCategory = 'urgent' | 'booked_today' | 'normal'
+export type JobCategory =
+  | 'urgent'
+  | 'booked_today'
+  | 'booked_future'
+  | 'normal'
 
 export type JobPriority = 'NORMAL' | 'URGENT'
 

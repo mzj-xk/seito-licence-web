@@ -209,6 +209,7 @@ export const zhCN = {
     category: {
       urgent: '紧急',
       booked_today: '有预订时间',
+      booked_future: '有预订时间但不是今天',
       normal: '普通维修项目',
     },
     status: {

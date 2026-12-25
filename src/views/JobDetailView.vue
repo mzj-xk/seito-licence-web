@@ -948,6 +948,11 @@ onMounted(load)
   background: var(--job-booked-today-bg);
 }
 
+.card--booked_future {
+  border-color: var(--job-booked-future-border);
+  background: var(--job-booked-future-bg);
+}
+
 .card--normal {
   border-color: var(--job-normal-border);
   background: var(--job-normal-bg);
