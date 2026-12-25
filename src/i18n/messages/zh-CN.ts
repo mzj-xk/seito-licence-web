@@ -205,6 +205,8 @@ export const zhCN = {
       create: '新建工单',
       assignee: '负责人',
       expectedArrive: '预计到达',
+      searchPlaceholder: '搜索工单号 / 门店名称',
+      emptySearch: '没有匹配的工单',
     },
     category: {
       urgent: '紧急',

@@ -207,6 +207,8 @@ export const zhTW: MessageSchema = {
       create: '新增工單',
       assignee: '負責人',
       expectedArrive: '預計到達',
+      searchPlaceholder: '搜尋工單號 / 門店名稱',
+      emptySearch: '沒有符合的工單',
     },
     category: {
       urgent: '緊急',

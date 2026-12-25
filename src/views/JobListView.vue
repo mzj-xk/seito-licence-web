@@ -23,6 +23,21 @@ const statusOptions = computed(() => [
 
 const page = ref(1)
 const pageSize = ref(50)
+const search = ref('')
+
+/** 工单号 / 门店名称筛选（仅过滤当前页已加载的数据，不改接口） */
+const visibleJobs = computed(() => {
+  const keyword = search.value.trim().toLowerCase()
+
+  if (!keyword) {
+    return store.jobs
+  }
+
+  return store.jobs.filter(
+    (job) =>
+      job.jobNo.toLowerCase().includes(keyword) || job.shop.name.toLowerCase().includes(keyword),
+  )
+})
 
 onMounted(() => {
   void store.loadAll('ALL', 1, pageSize.value)
@@ -86,18 +101,25 @@ function arrivalText(job: JobDetail): string {
         data-testid="job-status-filter"
         @update:model-value="changeStatus"
       />
+      <el-input
+        v-model="search"
+        class="status-bar__search"
+        :placeholder="t('jobs.list.searchPlaceholder')"
+        clearable
+        data-testid="job-search"
+      />
     </div>
 
     <PageState
       :loading="store.loading"
       :error-code="store.errorCode"
-      :empty="store.jobs.length === 0"
-      :empty-text="t('jobs.list.empty')"
+      :empty="visibleJobs.length === 0"
+      :empty-text="search.trim() ? t('jobs.list.emptySearch') : t('jobs.list.empty')"
       @retry="retry"
     >
       <ul class="cards">
         <li
-          v-for="job in store.jobs"
+          v-for="job in visibleJobs"
           :key="job.jobId"
           :class="['card', `card--${job.category}`]"
           :data-testid="`job-${job.jobNo}`"
@@ -195,7 +217,15 @@ function arrivalText(job: JobDetail): string {
 }
 
 .status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.status-bar__search {
+  width: 260px;
 }
 
 .cards {

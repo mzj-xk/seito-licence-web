@@ -209,6 +209,8 @@ export const en: MessageSchema = {
       create: 'New job',
       assignee: 'Engineer',
       expectedArrive: 'Expected arrival',
+      searchPlaceholder: 'Search job no. / shop name',
+      emptySearch: 'No matching jobs',
     },
     category: {
       urgent: 'Urgent',

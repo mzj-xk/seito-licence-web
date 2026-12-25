@@ -103,9 +103,7 @@ describe('JobListView', () => {
       offset: 0,
     })
     expect(wrapper.text()).toContain('共 42 張')
-    expect(wrapper.get('[data-testid="job-2612-01024"]').text()).toContain(
-      '稻香-尖沙咀店',
-    )
+    expect(wrapper.get('[data-testid="job-2612-01024"]').text()).toContain('稻香-尖沙咀店')
   })
 
   it('没有预计到达时间时不显示该字段', async () => {
@@ -168,14 +166,52 @@ describe('JobListView', () => {
     const wrapper = mountList()
     await flushPromises()
 
-    const link = wrapper
-      .get('[data-testid="job-2612-01024"]')
-      .findComponent(RouterLinkStub)
+    const link = wrapper.get('[data-testid="job-2612-01024"]').findComponent(RouterLinkStub)
 
     expect(link.props('to')).toEqual({
       name: 'job-detail',
       params: { jobId: '2612-01024' },
     })
+  })
+
+  it('按工单号或门店名称筛选当前列表', async () => {
+    mockListAll([
+      job,
+      {
+        ...job,
+        jobId: '2612-01025',
+        jobNo: '2612-01025',
+        shop: { ...job.shop, shopCode: 'S93002', name: '海底捞天河店' },
+      },
+    ])
+
+    const wrapper = mountList()
+    await flushPromises()
+
+    const input = wrapper.get('[data-testid="job-search"]')
+
+    await input.setValue('海底捞')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="job-2612-01024"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="job-2612-01025"]').exists()).toBe(true)
+
+    await input.setValue('01024')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="job-2612-01024"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="job-2612-01025"]').exists()).toBe(false)
+  })
+
+  it('筛选无结果时显示对应空态', async () => {
+    mockListAll([job])
+
+    const wrapper = mountList()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="job-search"]').setValue('不存在')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="empty"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('沒有符合的工單')
   })
 
   it('无工单时显示空态', async () => {
