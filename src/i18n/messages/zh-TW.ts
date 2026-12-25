@@ -211,6 +211,7 @@ export const zhTW: MessageSchema = {
     category: {
       urgent: '緊急',
       booked_today: '有預訂時間',
+      no_ma: '沒有保養客戶',
       booked_future: '有預訂時間但不是今天',
       normal: '普通維修項目',
     },

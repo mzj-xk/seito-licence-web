@@ -65,11 +65,7 @@ function arrivalText(job: JobDetail): string {
       </div>
 
       <div class="toolbar__actions">
-        <el-button
-          tag="router-link"
-          :to="{ name: 'job-history' }"
-          data-testid="open-history"
-        >
+        <el-button tag="router-link" :to="{ name: 'job-history' }" data-testid="open-history">
           {{ t('jobs.history.entry') }}
         </el-button>
         <el-button
@@ -107,10 +103,7 @@ function arrivalText(job: JobDetail): string {
           :data-testid="`job-${job.jobNo}`"
         >
           <div class="card__head">
-            <RouterLink
-              class="card__no"
-              :to="{ name: 'job-detail', params: { jobId: job.jobId } }"
-            >
+            <RouterLink class="card__no" :to="{ name: 'job-detail', params: { jobId: job.jobId } }">
               {{ job.jobNo }}
             </RouterLink>
             <div class="card__tags">
@@ -141,11 +134,7 @@ function arrivalText(job: JobDetail): string {
             <span data-testid="job-assignee">
               {{ t('jobs.list.assignee') }}: {{ staffLabel(job.assignee) }}
             </span>
-            <span
-              v-if="job.expectedArriveAt"
-              class="card__arrival"
-              data-testid="expected-arrive"
-            >
+            <span v-if="job.expectedArriveAt" class="card__arrival" data-testid="expected-arrive">
               {{ t('jobs.list.expectedArrive') }}:
               <span class="card__arrival-value" data-testid="expected-arrive-value">
                 {{ arrivalText(job) }}
@@ -300,6 +289,11 @@ function arrivalText(job: JobDetail): string {
 .card--booked_today {
   border-color: var(--job-booked-today-border);
   background: var(--job-booked-today-bg);
+}
+
+.card--no_ma {
+  border-color: var(--job-no-ma-border);
+  background: var(--job-no-ma-bg);
 }
 
 .card--booked_future {

@@ -213,6 +213,7 @@ export const en: MessageSchema = {
     category: {
       urgent: 'Urgent',
       booked_today: 'Booked today',
+      no_ma: 'No maintenance',
       booked_future: 'Booked (not today)',
       normal: 'Normal repair',
     },

@@ -70,9 +70,7 @@ const staffOptions = computed(() =>
   })),
 )
 
-const assigneeLabel = computed(() =>
-  job.value ? staffLabel(job.value.assignee) : '',
-)
+const assigneeLabel = computed(() => (job.value ? staffLabel(job.value.assignee) : ''))
 
 const jobTypeOptions = computed(() =>
   JOB_TYPES.map((value) => ({
@@ -89,9 +87,7 @@ const actionTypeOptions = computed(() =>
 )
 
 const rules = computed<FormRules<typeof form>>(() => ({
-  problem: [
-    { required: true, message: t('validation.required'), trigger: 'blur' },
-  ],
+  problem: [{ required: true, message: t('validation.required'), trigger: 'blur' }],
 }))
 
 function toInput(iso: string | null): string | null {
@@ -171,9 +167,7 @@ async function save(): Promise<void> {
 
 /** 改派时排除当前负责人 */
 const reassignOptions = computed(() =>
-  staffOptions.value.filter(
-    (option) => option.value !== job.value?.assignee.staffId,
-  ),
+  staffOptions.value.filter((option) => option.value !== job.value?.assignee.staffId),
 )
 
 async function loadStaff(): Promise<void> {
@@ -351,19 +345,11 @@ onMounted(load)
           {{ t('jobs.detail.backToList') }}
         </el-button>
 
-        <el-button
-          v-if="job && !editing"
-          data-testid="edit-job"
-          @click="startEdit"
-        >
+        <el-button v-if="job && !editing" data-testid="edit-job" @click="startEdit">
           {{ t('jobs.detail.edit') }}
         </el-button>
 
-        <el-button
-          v-if="job && !editing"
-          data-testid="reassign-job"
-          @click="openReassign"
-        >
+        <el-button v-if="job && !editing" data-testid="reassign-job" @click="openReassign">
           {{ t('jobs.detail.reassign') }}
         </el-button>
 
@@ -373,10 +359,7 @@ onMounted(load)
           :teleported="false"
           @command="onCommand"
         >
-          <el-button
-            :aria-label="t('jobs.actions.more')"
-            data-testid="job-actions-trigger"
-          >
+          <el-button :aria-label="t('jobs.actions.more')" data-testid="job-actions-trigger">
             <el-icon><MoreFilled /></el-icon>
           </el-button>
 
@@ -429,11 +412,7 @@ onMounted(load)
           <span class="status-label">{{ t('jobs.detail.status') }}</span>
           <el-tag
             :type="
-              job.status === 'CLOSED'
-                ? 'info'
-                : job.status === 'FOLLOWING'
-                  ? 'warning'
-                  : 'primary'
+              job.status === 'CLOSED' ? 'info' : job.status === 'FOLLOWING' ? 'warning' : 'primary'
             "
             effect="light"
             round
@@ -505,12 +484,7 @@ onMounted(load)
           @submit.prevent="save"
         >
           <el-form-item :label="t('jobs.form.shop')" prop="clientCode">
-            <el-select
-              v-model="form.clientCode"
-              class="control"
-              filterable
-              data-testid="edit-shop"
-            >
+            <el-select v-model="form.clientCode" class="control" filterable data-testid="edit-shop">
               <el-option
                 v-for="shop in shops"
                 :key="shop.shopCode"
@@ -521,11 +495,7 @@ onMounted(load)
           </el-form-item>
 
           <el-form-item :label="t('jobs.form.jobType')" prop="jobType">
-            <el-select
-              v-model="form.jobType"
-              class="control"
-              data-testid="edit-job-type"
-            >
+            <el-select v-model="form.jobType" class="control" data-testid="edit-job-type">
               <el-option
                 v-for="option in jobTypeOptions"
                 :key="option.value"
@@ -536,11 +506,7 @@ onMounted(load)
           </el-form-item>
 
           <el-form-item :label="t('jobs.form.actionType')" prop="actionType">
-            <el-select
-              v-model="form.actionType"
-              class="control"
-              data-testid="edit-action-type"
-            >
+            <el-select v-model="form.actionType" class="control" data-testid="edit-action-type">
               <el-option
                 v-for="option in actionTypeOptions"
                 :key="option.value"
@@ -551,11 +517,7 @@ onMounted(load)
           </el-form-item>
 
           <el-form-item :label="t('jobs.form.contact')" prop="contact">
-            <el-input
-              v-model="form.contact"
-              :maxlength="200"
-              data-testid="edit-contact"
-            />
+            <el-input v-model="form.contact" :maxlength="200" data-testid="edit-contact" />
           </el-form-item>
 
           <el-form-item :label="t('jobs.form.tel')" prop="tel">
@@ -566,10 +528,7 @@ onMounted(load)
             <el-switch v-model="form.urgent" data-testid="edit-urgent" />
           </el-form-item>
 
-          <el-form-item
-            :label="t('jobs.form.expectedArriveAt')"
-            prop="expectedArriveAt"
-          >
+          <el-form-item :label="t('jobs.form.expectedArriveAt')" prop="expectedArriveAt">
             <el-date-picker
               v-model="form.expectedArriveAt"
               class="control"
@@ -581,11 +540,7 @@ onMounted(load)
             />
           </el-form-item>
 
-          <el-form-item
-            class="field--wide"
-            :label="t('jobs.form.problem')"
-            prop="problem"
-          >
+          <el-form-item class="field--wide" :label="t('jobs.form.problem')" prop="problem">
             <el-input
               v-model="form.problem"
               type="textarea"
@@ -600,12 +555,7 @@ onMounted(load)
             <el-button data-testid="cancel-edit" @click="cancelEdit">
               {{ t('jobs.detail.cancelEdit') }}
             </el-button>
-            <el-button
-              native-type="submit"
-              type="primary"
-              data-testid="save-job"
-              :loading="saving"
-            >
+            <el-button native-type="submit" type="primary" data-testid="save-job" :loading="saving">
               {{ saving ? t('jobs.detail.saving') : t('jobs.detail.save') }}
             </el-button>
           </div>
@@ -614,12 +564,7 @@ onMounted(load)
         <ErrorAlert :code="errorCode" test-id="action-error" />
       </article>
 
-      <el-tabs
-        v-if="job"
-        v-model="activeTab"
-        class="sections"
-        data-testid="job-sections"
-      >
+      <el-tabs v-if="job" v-model="activeTab" class="sections" data-testid="job-sections">
         <el-tab-pane :label="t('jobs.detail.tabHardware')" name="hardware">
           <el-empty
             v-if="!job.shop.shopCode"
@@ -655,9 +600,7 @@ onMounted(load)
               <p class="hw-card__model">
                 {{ item.model.nameEn ?? item.model.nameZh }}
               </p>
-              <p class="hw-card__sn">
-                {{ t('hardware.card.sn') }}: {{ item.sn }}
-              </p>
+              <p class="hw-card__sn">{{ t('hardware.card.sn') }}: {{ item.sn }}</p>
             </li>
           </ul>
         </el-tab-pane>
@@ -694,16 +637,8 @@ onMounted(load)
                 {{ row.repairedAt ? d(new Date(row.repairedAt), 'short') : '—' }}
               </template>
             </el-table-column>
-            <el-table-column
-              :label="t('jobs.records.colSrNo')"
-              prop="srNo"
-              width="120"
-            />
-            <el-table-column
-              :label="t('jobs.records.colJobNo')"
-              prop="jobNo"
-              width="120"
-            />
+            <el-table-column :label="t('jobs.records.colSrNo')" prop="srNo" width="120" />
+            <el-table-column :label="t('jobs.records.colJobNo')" prop="jobNo" width="120" />
             <el-table-column :label="t('jobs.records.colDevices')" width="90">
               <template #default="{ row }">{{ row.deviceCount }}</template>
             </el-table-column>
@@ -946,6 +881,11 @@ onMounted(load)
 .card--booked_today {
   border-color: var(--job-booked-today-border);
   background: var(--job-booked-today-bg);
+}
+
+.card--no_ma {
+  border-color: var(--job-no-ma-border);
+  background: var(--job-no-ma-bg);
 }
 
 .card--booked_future {

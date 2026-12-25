@@ -11,37 +11,15 @@ export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
 /** 历史工单：已关闭 + 跟进中 */
 export type HistoryJobStatus = Extract<JobStatus, 'CLOSED' | 'FOLLOWING'>
 
-export type JobCategory =
-  | 'urgent'
-  | 'booked_today'
-  | 'booked_future'
-  | 'normal'
+export type JobCategory = 'urgent' | 'booked_today' | 'no_ma' | 'booked_future' | 'normal'
 
 export type JobPriority = 'NORMAL' | 'URGENT'
 
 /** 负责人进度（App P05） */
-export type MyStatus =
-  | 'pending'
-  | 'enRoute'
-  | 'onSite'
-  | 'repairing'
-  | 'awaitingSign'
-  | 'completed'
-
+export type MyStatus = 'pending' | 'enRoute' | 'onSite' | 'repairing' | 'awaitingSign' | 'completed'
 
 /** 旧库 job_type，对应桌面端 Job Type 下拉 */
-export const JOB_TYPES = [
-  'SC',
-  'TS',
-  'IN',
-  'RE',
-  'PM',
-  'DY',
-  'RQ',
-  'FM',
-  'TR',
-  'PJ',
-] as const
+export const JOB_TYPES = ['SC', 'TS', 'IN', 'RE', 'PM', 'DY', 'RQ', 'FM', 'TR', 'PJ'] as const
 
 /** 旧库 action_type：上门 / 电话 / 远程 / 内修 / 培训 / 取消 / 作废 */
 export const ACTION_TYPES = ['ON', 'PH', 'RM', 'IH', 'TR', 'CL', 'VD'] as const
