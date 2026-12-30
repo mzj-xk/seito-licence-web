@@ -666,10 +666,18 @@ export const en: MessageSchema = {
     tail: 'Lines',
     refresh: 'Refresh',
     autoRefresh: 'Auto refresh (5s)',
+    copy: 'Copy',
+    copied: 'Copied',
     download: 'Download full log',
     empty: 'No logs for this day',
     truncated: 'Showing the latest {count} lines only; download for the full file',
     total: '{count} lines',
+    columns: {
+      time: 'Time',
+      level: 'Level',
+      context: 'Context',
+      message: 'Message',
+    },
     levels: {
       ERROR: 'Error',
       WARN: 'Warning',

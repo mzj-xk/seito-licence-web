@@ -657,10 +657,18 @@ export const zhCN = {
     tail: '行数',
     refresh: '刷新',
     autoRefresh: '自动刷新（5 秒）',
+    copy: '复制',
+    copied: '已复制',
     download: '下载完整日志',
     empty: '当天没有日志',
     truncated: '仅显示最近 {count} 行，完整内容请下载',
     total: '共 {count} 行',
+    columns: {
+      time: '时间',
+      level: '级别',
+      context: '模块',
+      message: '消息',
+    },
     levels: {
       ERROR: '错误',
       WARN: '警告',

@@ -659,10 +659,18 @@ export const zhTW: MessageSchema = {
     tail: '行數',
     refresh: '重新整理',
     autoRefresh: '自動重新整理（5 秒）',
+    copy: '複製',
+    copied: '已複製',
     download: '下載完整日誌',
     empty: '當天沒有日誌',
     truncated: '僅顯示最近 {count} 行，完整內容請下載',
     total: '共 {count} 行',
+    columns: {
+      time: '時間',
+      level: '級別',
+      context: '模組',
+      message: '訊息',
+    },
     levels: {
       ERROR: '錯誤',
       WARN: '警告',

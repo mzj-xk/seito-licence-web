@@ -99,6 +99,24 @@ describe('LogsView', () => {
     expect(wrapper.text()).toContain('當天沒有日誌')
   })
 
+  it('点击复制按钮把整行文本写入剪贴板', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.findAll('[data-testid="log-copy"]')[0]?.trigger('click')
+    await flushPromises()
+
+    expect(writeText).toHaveBeenCalledWith(
+      '2026-12-30 09:00:00.001 [ERROR] [RecordsService] submit failed',
+    )
+  })
+
   it('点击下载调用下载接口', async () => {
     vi.mocked(logsApi.download).mockResolvedValue(new Blob(['log']))
     const createObjectURL = vi.fn<() => string>(() => 'blob:mock')
