@@ -59,6 +59,10 @@ export const en: MessageSchema = {
     signatureTest: 'Signature',
     deliveryTest: 'Delivery',
     shopLocations: 'Shop coords',
+    groupBusiness: 'Business',
+    groupDebug: 'Debug tools',
+    expand: 'Expand navigation',
+    collapse: 'Collapse navigation',
     logs: 'Logs',
   },
   banner: {

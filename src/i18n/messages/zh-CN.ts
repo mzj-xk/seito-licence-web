@@ -56,6 +56,10 @@ export const zhCN = {
     signatureTest: '签名测试',
     deliveryTest: '交付测试',
     shopLocations: '门店坐标',
+    groupBusiness: '业务',
+    groupDebug: '调试工具',
+    expand: '展开导航',
+    collapse: '收起导航',
     logs: '日志',
   },
   banner: {

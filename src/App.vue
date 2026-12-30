@@ -1,11 +1,25 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
 import en from 'element-plus/es/locale/lang/en'
 import { ElMessage } from 'element-plus'
+import {
+  Aim,
+  Bell,
+  Box,
+  Document,
+  EditPen,
+  Expand,
+  Fold,
+  Location,
+  Money,
+  OfficeBuilding,
+  Promotion,
+  Tickets,
+} from '@element-plus/icons-vue'
 import { authApi } from '@/api/auth'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DebugBanner from '@/components/DebugBanner.vue'
@@ -13,6 +27,7 @@ import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
 import { connectRealtime, type JobRealtimeEvent, type RealtimeConnection } from '@/api/realtime'
 import { useAuthStore } from '@/stores/auth'
 import { useJobStore } from '@/stores/jobs'
+import type { MessageKey } from '@/i18n/types'
 import { readChrome } from '@/types/route-meta'
 
 const { t, locale } = useI18n()
@@ -20,10 +35,95 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-/** 登录页等独立页面不渲染顶栏 */
+/** 登录页等独立页面不渲染侧边栏与顶栏 */
 const showChrome = computed(() => readChrome(route.meta))
 
 const initials = computed(() => auth.staff?.initials ?? auth.staff?.name.slice(0, 1) ?? '')
+
+// 窄屏默认收起侧边栏
+const appMark = 'S'
+
+const collapsed = ref(typeof window !== 'undefined' && window.innerWidth < 960)
+
+interface NavItem {
+  to: string
+  labelKey: MessageKey
+  icon: Component
+  /** 归属该菜单的路由名（详情页也高亮对应列表） */
+  names: string[]
+}
+
+const NAV_BUSINESS: NavItem[] = [
+  {
+    to: '/jobs',
+    labelKey: 'nav.jobs',
+    icon: Tickets,
+    names: ['job-list', 'job-create', 'job-detail', 'job-history', 'record-detail'],
+  },
+  {
+    to: '/clients',
+    labelKey: 'nav.clients',
+    icon: OfficeBuilding,
+    names: ['client-list', 'client-detail', 'shop-detail', 'hardware-detail'],
+  },
+  {
+    to: '/parts',
+    labelKey: 'nav.parts',
+    icon: Box,
+    names: ['part-list', 'part-create', 'part-edit'],
+  },
+  {
+    to: '/charge-rates',
+    labelKey: 'nav.chargeRate',
+    icon: Money,
+    names: ['charge-rate-list'],
+  },
+]
+
+const NAV_DEBUG: NavItem[] = [
+  {
+    to: '/shop-locations',
+    labelKey: 'nav.shopLocations',
+    icon: Location,
+    names: ['shop-location-list'],
+  },
+  {
+    to: '/location-test',
+    labelKey: 'nav.locationTest',
+    icon: Aim,
+    names: ['location-test'],
+  },
+  {
+    to: '/signature-test',
+    labelKey: 'nav.signatureTest',
+    icon: EditPen,
+    names: ['signature-test'],
+  },
+  {
+    to: '/delivery-test',
+    labelKey: 'nav.deliveryTest',
+    icon: Promotion,
+    names: ['delivery-test'],
+  },
+  {
+    to: '/push-test',
+    labelKey: 'nav.push',
+    icon: Bell,
+    names: ['push-test'],
+  },
+  {
+    to: '/logs',
+    labelKey: 'nav.logs',
+    icon: Document,
+    names: ['logs'],
+  },
+]
+
+const activeMenu = computed(() => {
+  const name = String(route.name ?? '')
+  const item = [...NAV_BUSINESS, ...NAV_DEBUG].find((entry) => entry.names.includes(name))
+  return item?.to ?? '/jobs'
+})
 
 const sessionRevoked = ref(false)
 let sessionConnection: RealtimeConnection | null = null
@@ -99,52 +199,51 @@ const elLocale = computed(() => {
 
 <template>
   <el-config-provider :locale="elLocale">
-    <div class="app-top">
-      <DebugBanner />
-      <header v-if="showChrome" class="app-header">
-        <div class="app-header__inner">
-          <div class="app-header__left">
-            <RouterLink class="brand" :to="{ name: 'job-list' }">
-              {{ t('common.appName') }}
-            </RouterLink>
-            <nav class="app-nav">
-              <RouterLink :to="{ name: 'job-list' }">
-                {{ t('nav.jobs') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'client-list' }">
-                {{ t('nav.clients') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'part-list' }">
-                {{ t('nav.parts') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'charge-rate-list' }">
-                {{ t('nav.chargeRate') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'location-test' }">
-                {{ t('nav.locationTest') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'signature-test' }">
-                {{ t('nav.signatureTest') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'delivery-test' }">
-                {{ t('nav.deliveryTest') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'shop-location-list' }">
-                {{ t('nav.shopLocations') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'push-test' }">
-                {{ t('nav.push') }}
-              </RouterLink>
-              <RouterLink :to="{ name: 'logs' }">
-                {{ t('nav.logs') }}
-              </RouterLink>
-              <!-- 数据库调试入口暂时屏蔽；路由本身保留，直接访问 /database 仍可用 -->
-              <!-- <RouterLink :to="{ name: 'db-browser' }">
-              {{ t('nav.database') }}
-            </RouterLink> -->
-            </nav>
-          </div>
-          <div class="app-header__right">
+    <DebugBanner />
+
+    <div v-if="showChrome" class="app-shell">
+      <aside class="app-sidebar" :class="{ 'app-sidebar--collapsed': collapsed }">
+        <RouterLink class="brand" :to="{ name: 'job-list' }">
+          <span class="brand__mark" aria-hidden="true">{{ appMark }}</span>
+          <span v-if="!collapsed" class="brand__text">{{ t('common.appName') }}</span>
+        </RouterLink>
+
+        <el-menu
+          class="app-menu"
+          :default-active="activeMenu"
+          :collapse="collapsed"
+          :collapse-transition="false"
+          router
+        >
+          <el-menu-item-group :title="collapsed ? '' : t('nav.groupBusiness')">
+            <el-menu-item v-for="item in NAV_BUSINESS" :key="item.to" :index="item.to">
+              <el-icon><component :is="item.icon" /></el-icon>
+              <template #title>{{ t(item.labelKey) }}</template>
+            </el-menu-item>
+          </el-menu-item-group>
+
+          <el-menu-item-group :title="collapsed ? '' : t('nav.groupDebug')">
+            <el-menu-item v-for="item in NAV_DEBUG" :key="item.to" :index="item.to">
+              <el-icon><component :is="item.icon" /></el-icon>
+              <template #title>{{ t(item.labelKey) }}</template>
+            </el-menu-item>
+          </el-menu-item-group>
+        </el-menu>
+      </aside>
+
+      <div class="app-content">
+        <header class="app-topbar">
+          <el-button
+            class="app-topbar__toggle"
+            link
+            :icon="collapsed ? Expand : Fold"
+            :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
+            :title="collapsed ? t('nav.expand') : t('nav.collapse')"
+            @click="collapsed = !collapsed"
+          />
+
+          <div class="app-topbar__right">
+            <LocaleSwitcher />
             <el-dropdown v-if="auth.signedIn" trigger="click" @command="onAccountCommand">
               <button class="account" type="button" data-testid="account-trigger">
                 <span class="account__avatar" aria-hidden="true">{{ initials }}</span>
@@ -161,13 +260,16 @@ const elLocale = computed(() => {
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-            <LocaleSwitcher />
           </div>
-        </div>
-      </header>
+        </header>
+
+        <main class="app-main">
+          <RouterView />
+        </main>
+      </div>
     </div>
 
-    <main class="app-main">
+    <main v-else class="app-main app-main--bare">
       <RouterView />
     </main>
 
@@ -185,47 +287,106 @@ const elLocale = computed(() => {
 </template>
 
 <style scoped>
-/* 横幅 + 顶栏整体吸顶：横幅折行高度不定，包一层 sticky 容器比给顶栏写死 top 偏移更稳 */
-.app-top {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  width: 100%;
+.app-shell {
+  display: flex;
+  min-height: 100vh;
 }
 
-/* Apple 风格顶栏：半透明材质 + 细分隔线，内容随滚动在毛玻璃上浮动 */
-.app-header {
-  width: 100%;
-  background: rgb(255 255 255 / 72%);
+/* 左侧导航：白底 + 右分隔线，独立滚动 */
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 232px;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  transition: width 0.2s ease;
+}
+
+.app-sidebar--collapsed {
+  width: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 18px 14px;
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.brand__text {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+
+.app-menu {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  border-right: none;
+  padding: 4px 8px 16px;
+}
+
+.app-sidebar--collapsed .app-menu {
+  padding: 4px 6px 16px;
+}
+
+.app-sidebar--collapsed :deep(.el-menu-item-group__title) {
+  display: none;
+}
+
+.app-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 顶栏：毛玻璃材质，滚动时内容在下方浮动 */
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px var(--layout-pad);
+  background: rgb(255 255 255 / 78%);
   border-bottom: 1px solid rgb(15 53 87 / 8%);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 
-.app-header__inner {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 10px var(--layout-pad);
+.app-topbar__toggle {
+  color: var(--color-text-muted);
+  font-size: 18px;
 }
 
-.app-header__left {
+.app-topbar__right {
   display: flex;
-  flex: 1 1 auto;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px 24px;
-  min-width: 0;
-}
-
-.app-header__right {
-  display: flex;
-  flex: 0 0 auto;
   align-items: center;
   gap: 12px;
 }
@@ -272,66 +433,14 @@ const elLocale = computed(() => {
   white-space: nowrap;
 }
 
-.brand {
-  color: var(--color-text);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.app-nav {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 4px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.app-nav::-webkit-scrollbar {
-  display: none;
-}
-
-/* 导航做成胶囊，选中态用淡色底而非下划线（更接近 Apple 的分段控件） */
-.app-nav a {
-  padding: 6px 14px;
-  border-radius: 999px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.app-nav a:hover {
-  background: rgb(15 53 87 / 6%);
-  color: var(--color-text);
-}
-
-.app-nav a.router-link-active {
-  background: rgb(13 99 165 / 10%);
-  color: var(--color-primary-strong);
-}
-
 .app-main {
+  flex: 1 1 auto;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
 }
 
-@media (max-width: 640px) {
-  .app-header__left {
-    gap: 6px 12px;
-  }
-
-  .app-nav a {
-    padding: 5px 10px;
-    font-size: 13px;
-  }
+.app-main--bare {
+  min-height: 100vh;
 }
 </style>

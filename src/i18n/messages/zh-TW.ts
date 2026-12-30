@@ -58,6 +58,10 @@ export const zhTW: MessageSchema = {
     signatureTest: '簽名測試',
     deliveryTest: '交付測試',
     shopLocations: '門店坐標',
+    groupBusiness: '業務',
+    groupDebug: '除錯工具',
+    expand: '展開導航',
+    collapse: '收起導航',
     logs: '日誌',
   },
   banner: {
