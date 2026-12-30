@@ -134,6 +134,12 @@ const router = createRouter({
       meta: { titleKey: 'shopLocations.title' } satisfies AppRouteMeta,
     },
     {
+      path: '/logs',
+      name: 'logs',
+      component: () => import('@/views/LogsView.vue'),
+      meta: { titleKey: 'logs.title' } satisfies AppRouteMeta,
+    },
+    {
       path: '/database',
       name: 'db-browser',
       component: () => import('@/views/DbBrowserView.vue'),

@@ -77,6 +77,7 @@ async function mountApp() {
         component: { template: '<div />' },
       },
       { path: '/push-test', name: 'push-test', component: { template: '<div />' } },
+      { path: '/logs', name: 'logs', component: { template: '<div />' } },
       {
         path: '/database',
         name: 'db-browser',

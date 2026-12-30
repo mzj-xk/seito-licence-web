@@ -10,11 +10,7 @@ import { authApi } from '@/api/auth'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DebugBanner from '@/components/DebugBanner.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
-import {
-  connectRealtime,
-  type JobRealtimeEvent,
-  type RealtimeConnection,
-} from '@/api/realtime'
+import { connectRealtime, type JobRealtimeEvent, type RealtimeConnection } from '@/api/realtime'
 import { useAuthStore } from '@/stores/auth'
 import { useJobStore } from '@/stores/jobs'
 import { readChrome } from '@/types/route-meta'
@@ -27,12 +23,7 @@ const auth = useAuthStore()
 /** 登录页等独立页面不渲染顶栏 */
 const showChrome = computed(() => readChrome(route.meta))
 
-/** 数据库导航暂时屏蔽；路由本身保留，直接访问 /database 仍可用 */
-const SHOW_DATABASE_NAV = false
-
-const initials = computed(
-  () => auth.staff?.initials ?? auth.staff?.name.slice(0, 1) ?? '',
-)
+const initials = computed(() => auth.staff?.initials ?? auth.staff?.name.slice(0, 1) ?? '')
 
 const sessionRevoked = ref(false)
 let sessionConnection: RealtimeConnection | null = null
@@ -111,72 +102,68 @@ const elLocale = computed(() => {
     <div class="app-top">
       <DebugBanner />
       <header v-if="showChrome" class="app-header">
-      <div class="app-header__inner">
-        <div class="app-header__left">
-          <RouterLink class="brand" :to="{ name: 'job-list' }">
-            {{ t('common.appName') }}
-          </RouterLink>
-          <nav class="app-nav">
-            <RouterLink :to="{ name: 'job-list' }">
-              {{ t('nav.jobs') }}
+        <div class="app-header__inner">
+          <div class="app-header__left">
+            <RouterLink class="brand" :to="{ name: 'job-list' }">
+              {{ t('common.appName') }}
             </RouterLink>
-            <RouterLink :to="{ name: 'client-list' }">
-              {{ t('nav.clients') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'part-list' }">
-              {{ t('nav.parts') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'charge-rate-list' }">
-              {{ t('nav.chargeRate') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'location-test' }">
-              {{ t('nav.locationTest') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'signature-test' }">
-              {{ t('nav.signatureTest') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'delivery-test' }">
-              {{ t('nav.deliveryTest') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'shop-location-list' }">
-              {{ t('nav.shopLocations') }}
-            </RouterLink>
-            <RouterLink :to="{ name: 'push-test' }">
-              {{ t('nav.push') }}
-            </RouterLink>
-            <RouterLink v-if="SHOW_DATABASE_NAV" :to="{ name: 'db-browser' }">
+            <nav class="app-nav">
+              <RouterLink :to="{ name: 'job-list' }">
+                {{ t('nav.jobs') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'client-list' }">
+                {{ t('nav.clients') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'part-list' }">
+                {{ t('nav.parts') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'charge-rate-list' }">
+                {{ t('nav.chargeRate') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'location-test' }">
+                {{ t('nav.locationTest') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'signature-test' }">
+                {{ t('nav.signatureTest') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'delivery-test' }">
+                {{ t('nav.deliveryTest') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'shop-location-list' }">
+                {{ t('nav.shopLocations') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'push-test' }">
+                {{ t('nav.push') }}
+              </RouterLink>
+              <RouterLink :to="{ name: 'logs' }">
+                {{ t('nav.logs') }}
+              </RouterLink>
+              <!-- 数据库调试入口暂时屏蔽；路由本身保留，直接访问 /database 仍可用 -->
+              <!-- <RouterLink :to="{ name: 'db-browser' }">
               {{ t('nav.database') }}
-            </RouterLink>
-          </nav>
+            </RouterLink> -->
+            </nav>
+          </div>
+          <div class="app-header__right">
+            <el-dropdown v-if="auth.signedIn" trigger="click" @command="onAccountCommand">
+              <button class="account" type="button" data-testid="account-trigger">
+                <span class="account__avatar" aria-hidden="true">{{ initials }}</span>
+                <span class="account__name">{{ auth.staff?.name }}</span>
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item disabled data-testid="account-staff-id">
+                    {{ auth.staff?.staffId }}
+                  </el-dropdown-item>
+                  <el-dropdown-item command="sign-out" divided data-testid="account-sign-out">
+                    {{ t('auth.signOut') }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+            <LocaleSwitcher />
+          </div>
         </div>
-        <div class="app-header__right">
-          <el-dropdown
-            v-if="auth.signedIn"
-            trigger="click"
-            @command="onAccountCommand"
-          >
-            <button class="account" type="button" data-testid="account-trigger">
-              <span class="account__avatar" aria-hidden="true">{{ initials }}</span>
-              <span class="account__name">{{ auth.staff?.name }}</span>
-            </button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item disabled data-testid="account-staff-id">
-                  {{ auth.staff?.staffId }}
-                </el-dropdown-item>
-                <el-dropdown-item
-                  command="sign-out"
-                  divided
-                  data-testid="account-sign-out"
-                >
-                  {{ t('auth.signOut') }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-          <LocaleSwitcher />
-        </div>
-      </div>
       </header>
     </div>
 

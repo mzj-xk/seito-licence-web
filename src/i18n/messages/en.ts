@@ -59,6 +59,7 @@ export const en: MessageSchema = {
     signatureTest: 'Signature',
     deliveryTest: 'Delivery',
     shopLocations: 'Shop coords',
+    logs: 'Logs',
   },
   banner: {
     internalOnly:
@@ -655,6 +656,27 @@ export const en: MessageSchema = {
     unsupportedMediaType: 'Only PNG / JPG / WEBP / GIF images are supported',
     rateLimited: 'Too many requests. Try again later.',
     server: 'Server error. Please try again later.',
+  },
+  logs: {
+    title: 'Server logs',
+    subtitle:
+      'Browse backend logs by date and filter by level; download the full file for everything',
+    date: 'Date',
+    level: 'Level',
+    tail: 'Lines',
+    refresh: 'Refresh',
+    autoRefresh: 'Auto refresh (5s)',
+    download: 'Download full log',
+    empty: 'No logs for this day',
+    truncated: 'Showing the latest {count} lines only; download for the full file',
+    total: '{count} lines',
+    levels: {
+      ERROR: 'Error',
+      WARN: 'Warning',
+      LOG: 'Info',
+      DEBUG: 'Debug',
+      VERBOSE: 'Verbose',
+    },
   },
   shopLocations: {
     title: 'Shop locations',
