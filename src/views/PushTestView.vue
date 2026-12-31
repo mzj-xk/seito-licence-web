@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { getToken, onMessage, type Messaging } from 'firebase/messaging'
@@ -10,12 +10,22 @@ import { getMessagingIfSupported, vapidKey } from '@/firebase'
 
 const { t } = useI18n()
 
+const insecure =
+  typeof location !== 'undefined' &&
+  location.protocol !== 'https:' &&
+  !['localhost', '127.0.0.1'].includes(location.hostname)
+
 const supported = ref<boolean | null>(null)
 const token = ref('')
+/** 目标工号（单设备登录下，Web 与 App 通常是不同工号） */
+const targetStaff = ref('')
 const enabling = ref(false)
 const sending = ref(false)
 const errorCode = ref<number | null>(null)
 const result = ref<PushTestResult | null>(null)
+
+/** 浏览器推送需要 HTTPS/localhost + VAPID；局域网 HTTP 下直接禁用 */
+const webPushBlocked = computed(() => insecure || !vapidKey)
 
 let messaging: Messaging | null = null
 let unsubscribe: (() => void) | null = null
@@ -44,9 +54,7 @@ async function enable(): Promise<void> {
       return
     }
 
-    const registration = await navigator.serviceWorker.register(
-      '/firebase-messaging-sw.js',
-    )
+    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js')
     const value = await getToken(messaging, {
       vapidKey,
       serviceWorkerRegistration: registration,
@@ -104,6 +112,39 @@ async function send(): Promise<void> {
   }
 }
 
+async function sendJpush(): Promise<void> {
+  sending.value = true
+  errorCode.value = null
+
+  try {
+    result.value = await devicesApi.sendTestPush(
+      undefined,
+      'jpush',
+      targetStaff.value.trim() || undefined,
+    )
+
+    if (result.value.reason === 'disabled') {
+      ElMessage.warning(t('push.disabledHint'))
+    } else if (result.value.reason === 'no-token') {
+      ElMessage.warning(t('push.noTokenHint'))
+    } else if (result.value.dryRun) {
+      ElMessage.info(t('push.dryRunHint'))
+    } else {
+      ElMessage.success(
+        t('push.sent', {
+          success: result.value.successCount,
+          failed: result.value.failureCount,
+        }),
+      )
+    }
+  } catch (error) {
+    errorCode.value = errorCodeOf(error) ?? 0
+    ElMessage.error(t('push.sendFailed'))
+  } finally {
+    sending.value = false
+  }
+}
+
 onMounted(async () => {
   supported.value = (await getMessagingIfSupported().catch(() => null)) !== null
 })
@@ -122,13 +163,7 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <el-alert
-      type="info"
-      :closable="false"
-      show-icon
-      class="hint"
-      :title="t('push.requirement')"
-    />
+    <el-alert type="info" :closable="false" show-icon class="hint" :title="t('push.requirement')" />
 
     <section class="card">
       <el-descriptions :column="1" border>
@@ -149,28 +184,51 @@ onUnmounted(() => {
         <el-button
           type="primary"
           :loading="enabling"
-          :disabled="supported === false"
+          :disabled="supported === false || webPushBlocked"
           data-testid="enable-push"
           @click="enable"
         >
           {{ t('push.enable') }}
         </el-button>
-        <el-button
-          :loading="sending"
-          data-testid="send-test-push"
-          @click="send"
-        >
+        <el-button :loading="sending" data-testid="send-test-push" @click="send">
           {{ t('push.send') }}
+        </el-button>
+        <el-button
+          type="success"
+          :loading="sending"
+          data-testid="send-jpush-test"
+          @click="sendJpush"
+        >
+          {{ t('push.sendJpush') }}
         </el-button>
       </div>
 
-      <el-descriptions
-        v-if="result"
-        :column="2"
-        border
-        class="result"
-        data-testid="push-result"
-      >
+      <el-alert
+        v-if="webPushBlocked"
+        class="web-push-blocked"
+        type="warning"
+        :closable="false"
+        show-icon
+        :title="t('push.webPushUnavailable')"
+      />
+
+      <div class="jpush-target">
+        <el-input
+          v-model="targetStaff"
+          class="jpush-target__input"
+          clearable
+          maxlength="7"
+          :placeholder="t('push.targetStaffPlaceholder')"
+          data-testid="jpush-target-staff"
+        />
+        <span class="jpush-target__hint">{{ t('push.targetStaffHint') }}</span>
+      </div>
+
+      <p class="jpush-hint" data-testid="jpush-hint">
+        {{ t('push.jpushHint') }}
+      </p>
+
+      <el-descriptions v-if="result" :column="2" border class="result" data-testid="push-result">
         <el-descriptions-item :label="t('push.resultEnabled')">
           {{ result.enabled ? t('push.yes') : t('push.no') }}
         </el-descriptions-item>
@@ -214,6 +272,33 @@ onUnmounted(() => {
 .hint {
   max-width: 900px;
   margin-bottom: 16px;
+}
+
+.web-push-blocked {
+  margin-top: 12px;
+}
+
+.jpush-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.jpush-target__input {
+  width: 200px;
+}
+
+.jpush-target__hint {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.jpush-hint {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
 .card {

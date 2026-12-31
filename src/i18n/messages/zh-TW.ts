@@ -541,6 +541,13 @@ export const zhTW: MessageSchema = {
     token: '目前 token',
     tokenEmpty: '尚未取得',
     enable: '啟用推送',
+    sendJpush: '極光推送測試',
+    targetStaffPlaceholder: '目標工號（可選）',
+    targetStaffHint: '不填 = 目前登入工號；單裝置登入下可填 App 的工號',
+    webPushUnavailable:
+      '目前是區域網路 HTTP，瀏覽器推送需要 HTTPS 或 localhost + VAPID 憑證；測試極光請用綠色按鈕',
+    jpushHint:
+      '發送給目前工號已上報的極光裝置（先在 App 設定選單點「極光推送測試」上報 registrationId）',
     send: '發送測試推送',
     registered: '已取得 token 並上報後端',
     received: '收到推送',

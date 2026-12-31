@@ -546,6 +546,13 @@ export const en: MessageSchema = {
     token: 'Current token',
     tokenEmpty: 'Not obtained yet',
     enable: 'Enable push',
+    sendJpush: 'JPush test',
+    targetStaffPlaceholder: 'Target staff (optional)',
+    targetStaffHint: "Empty = current staff; use the App's staff code under single-device login",
+    webPushUnavailable:
+      'Browser push needs HTTPS or localhost with a VAPID key; use the green JPush button for testing',
+    jpushHint:
+      'Send to JPush devices reported by the current staff (run the App\'s settings menu "JPush test" first to report the registrationId)',
     send: 'Send test push',
     registered: 'Token obtained and registered',
     received: 'Push received',

@@ -539,6 +539,13 @@ export const zhCN = {
     token: '当前 token',
     tokenEmpty: '尚未获取',
     enable: '启用推送',
+    sendJpush: '极光推送测试',
+    targetStaffPlaceholder: '目标工号（可选）',
+    targetStaffHint: '不填 = 当前登录工号；单设备登录下可填 App 的工号',
+    webPushUnavailable:
+      '当前是局域网 HTTP，浏览器推送需要 HTTPS 或 localhost + VAPID 证书；测试极光请用绿色按钮',
+    jpushHint:
+      '发送给当前工号已上报的极光设备（先在 App 设置菜单点「极光推送测试」上报 registrationId）',
     send: '发送测试推送',
     registered: '已获取 token 并上报后端',
     received: '收到推送',
